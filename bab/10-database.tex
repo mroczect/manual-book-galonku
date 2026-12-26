@@ -1,0 +1,1450 @@
+
+\chapter{Struktur dan Pengelolaan Database}
+
+\section{Gambaran Umum Database}
+
+Database merupakan komponen utama dalam aplikasi GalonKu yang digunakan untuk menyimpan dan mengelola seluruh informasi sistem. Data yang disimpan mencakup informasi pengguna, hak akses, produk, transaksi pemesanan, voucher, pengajuan agent, tiket pelanggan, pesan percakapan, dan jadwal pengingat.
+
+GalonKu menggunakan sistem manajemen basis data relasional atau \textit{Relational Database Management System} (RDBMS) dengan MySQL sebagai DBMS utama.
+
+Database yang digunakan dalam aplikasi bernama \texttt{db\_toko}. Setiap informasi disimpan dalam tabel yang memiliki struktur kolom dan hubungan tertentu dengan tabel lainnya.
+
+Penyusunan database menggunakan pendekatan relasional. Hubungan antarentitas direpresentasikan melalui \textit{Primary Key} dan \textit{Foreign Key} untuk mengidentifikasi record serta menghubungkan informasi yang berkaitan.
+
+Secara umum, database GalonKu dibagi menjadi beberapa kelompok data utama.
+
+\begin{enumerate}
+	\item \textbf{Data pengguna dan hak akses}
+
+	      Digunakan untuk menyimpan identitas pengguna, jenis role, dan informasi pengajuan menjadi agent.
+
+	\item \textbf{Data produk}
+
+	      Digunakan untuk menyimpan informasi barang yang disediakan oleh setiap agent, termasuk harga, stok, dan gambar.
+
+	\item \textbf{Data transaksi}
+
+	      Digunakan untuk menyimpan informasi pesanan utama, detail produk yang dibeli, serta voucher yang digunakan.
+
+	\item \textbf{Data layanan pelanggan}
+
+	      Digunakan untuk menyimpan tiket pengaduan dan riwayat percakapan antara user dan agent.
+
+	\item \textbf{Data pengingat}
+
+	      Digunakan untuk menyimpan jadwal reminder yang dibuat pelanggan.
+
+	\item \textbf{Data riwayat}
+
+	      Digunakan untuk menyimpan informasi tanggal dan waktu yang berkaitan dengan user dan transaksi.
+\end{enumerate}
+
+Database GalonKu terdiri atas sebelas tabel utama yang saling berhubungan sesuai kebutuhan setiap modul aplikasi.
+
+\section{Spesifikasi Database}
+
+Berdasarkan dump SQL yang digunakan, berikut merupakan spesifikasi database GalonKu.
+
+\begin{table}[H]
+	\centering
+	\caption{Spesifikasi database GalonKu}
+	\label{tab:spesifikasi-db-galonku}
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Komponen}          & \textbf{Keterangan}   \\
+		\hline
+		Nama Database              & \texttt{db\_toko}     \\
+		\hline
+		Database Management System & MySQL                 \\
+		\hline
+		Versi Server pada Dump     & 8.0.30                \\
+		\hline
+		Storage Engine             & InnoDB                \\
+		\hline
+		Character Set              & utf8mb4               \\
+		\hline
+		Collation                  & utf8mb4\_0900\_ai\_ci \\
+		\hline
+		Database Driver            & MySQLi                \\
+		\hline
+		Jumlah Tabel               & 11 tabel              \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Seluruh tabel menggunakan storage engine InnoDB. Engine ini mendukung transaksi database, penguncian baris, dan hubungan referensial melalui foreign key.
+
+Character set \texttt{utf8mb4} digunakan agar database dapat menyimpan berbagai karakter Unicode, sedangkan collation \texttt{utf8mb4\_0900\_ai\_ci} digunakan untuk pengaturan perbandingan dan pengurutan teks.
+
+\subsection{Daftar Tabel}
+
+Berikut adalah seluruh tabel yang terdapat dalam database GalonKu.
+
+\begin{longtable}{|p{4cm}|p{10cm}|}
+	\caption{Daftar tabel database GalonKu}
+	\label{tab:daftar-tabel-galonku}                                             \\
+	\hline
+	\textbf{Nama Tabel}       & \textbf{Fungsi}                                  \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Nama Tabel}       & \textbf{Fungsi}                                  \\
+	\hline
+	\endhead
+
+	\texttt{users}            &
+	Menyimpan identitas dan informasi akun seluruh pengguna aplikasi.            \\
+	\hline
+
+	\texttt{role}             &
+	Menyimpan jenis peran pengguna yang menentukan hak akses aplikasi.           \\
+	\hline
+
+	\texttt{agent\_requests}  &
+	Menyimpan data permohonan pengguna yang ingin menjadi agent.                 \\
+	\hline
+
+	\texttt{product}          &
+	Menyimpan informasi produk yang disediakan oleh agent.                       \\
+	\hline
+
+	\texttt{orders}           &
+	Menyimpan informasi utama transaksi pemesanan.                               \\
+	\hline
+
+	\texttt{order\_detail}    &
+	Menyimpan rincian produk yang terdapat dalam suatu transaksi.                \\
+	\hline
+
+	\texttt{vouchers}         &
+	Menyimpan informasi kode voucher dan ketentuan diskon.                       \\
+	\hline
+
+	\texttt{history}          &
+	Menyimpan informasi tanggal, waktu, pengguna, dan transaksi.                 \\
+	\hline
+
+	\texttt{reminder}         &
+	Menyimpan jadwal pengingat pembelian pelanggan.                              \\
+	\hline
+
+	\texttt{tickets}          &
+	Menyimpan informasi utama tiket pengaduan pelanggan.                         \\
+	\hline
+
+	\texttt{ticket\_messages} &
+	Menyimpan riwayat pesan yang dikirim oleh user dan agent dalam sebuah tiket. \\
+	\hline
+\end{longtable}
+
+\section{Penjelasan Struktur Tabel}
+
+Bagian ini menjelaskan fungsi, kolom, tipe data, dan penggunaan masing-masing tabel dalam database GalonKu.
+
+\subsection{Tabel users}
+
+Tabel \texttt{users} merupakan tabel utama yang digunakan untuk menyimpan seluruh identitas akun pengguna aplikasi.
+
+User, agent, dan admin disimpan dalam tabel yang sama. Perbedaan jenis pengguna ditentukan berdasarkan nilai \texttt{id\_role} yang berhubungan dengan tabel \texttt{role}.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel users}
+	\label{tab:struktur-users}                                                                                                       \\
+	\hline
+	\textbf{Kolom}            & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan}                          \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}            & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan}                          \\
+	\hline
+	\endhead
+
+	\texttt{id\_user}         & INT                & Tidak         & -                & Primary key dan identitas unik pengguna.     \\
+	\hline
+	\texttt{foto}             & VARCHAR(500)       & Ya            & NULL             & URL foto profil pengguna.                    \\
+	\hline
+	\texttt{foto\_public\_id} & VARCHAR(255)       & Ya            & NULL             & Identitas aset foto profil pada Cloudinary.  \\
+	\hline
+	\texttt{username}         & VARCHAR(50)        & Tidak         & -                & Nama akun pengguna.                          \\
+	\hline
+	\texttt{password}         & VARCHAR(255)       & Tidak         & -                & Password pengguna dalam bentuk hash.         \\
+	\hline
+	\texttt{no\_hp}           & VARCHAR(255)       & Tidak         & -                & Nomor telepon pengguna.                      \\
+	\hline
+	\texttt{email}            & VARCHAR(100)       & Ya            & NULL             & Alamat email pengguna.                       \\
+	\hline
+	\texttt{address}          & TEXT               & Ya            & NULL             & Alamat pengguna.                             \\
+	\hline
+	\texttt{depot}            & VARCHAR(50)        & Ya            & NULL             & Nama depot yang berkaitan dengan akun agent. \\
+	\hline
+	\texttt{id\_role}         & INT                & Ya            & NULL             & Identitas role pengguna.                     \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_user}.
+
+\textbf{Foreign Key:} \texttt{id\_role} mengacu pada \texttt{role.id\_role}.
+
+Tabel ini digunakan sebagai pusat identitas pengguna. Setiap akun mempunyai satu identitas unik yang digunakan dalam proses autentikasi, pengelolaan profil, kepemilikan produk, dan transaksi.
+
+Contoh pembagian role:
+
+\begin{table}[H]
+	\centering
+	\caption{Contoh data role pengguna}
+	\label{tab:contoh-role-user}
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\textbf{id\_user} & \textbf{username} & \textbf{id\_role} \\
+		\hline
+		11                & al                & 1                 \\
+		\hline
+		14                & agent             & 2                 \\
+		\hline
+		18                & jaki              & 3                 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Berdasarkan contoh tersebut, akun dengan ID 11 merupakan user, ID 14 merupakan agent, dan ID 18 merupakan admin.
+
+\subsection{Tabel role}
+
+Tabel \texttt{role} digunakan untuk menyimpan daftar jenis peran yang tersedia dalam aplikasi.
+
+Tabel ini menjadi referensi bagi kolom \texttt{id\_role} pada tabel \texttt{users}.
+
+\textbf{Struktur tabel:}
+
+\begin{table}[H]
+	\centering
+	\caption{Struktur kolom tabel role}
+	\label{tab:struktur-role}
+	\begin{tabular}{|p{3cm}|p{3cm}|p{2cm}|p{6cm}|}
+		\hline
+		\textbf{Kolom}      & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Keterangan}     \\
+		\hline
+		\texttt{id\_role}   & INT                & Tidak         & Primary key jenis role. \\
+		\hline
+		\texttt{name\_role} & VARCHAR(50)        & Tidak         & Nama peran pengguna.    \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Primary Key:} \texttt{id\_role}.
+
+Tabel ini mempunyai tiga data role utama.
+
+\begin{table}[H]
+	\centering
+	\caption{Data role pada database GalonKu}
+	\label{tab:data-role-galonku}
+	\begin{tabular}{|c|p{5cm}|p{7cm}|}
+		\hline
+		\textbf{ID Role} & \textbf{Nama Role} & \textbf{Keterangan}                                            \\
+		\hline
+		1                & user               & Pelanggan yang menggunakan aplikasi untuk melakukan pemesanan. \\
+		\hline
+		2                & agent              & Pemilik atau pengelola depot penyedia produk.                  \\
+		\hline
+		3                & admin              & Pengelola administrasi aplikasi.                               \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Satu jenis role dapat dimiliki oleh banyak pengguna, sedangkan setiap akun menggunakan satu nilai role pada kolom \texttt{id\_role}.
+
+\subsection{Tabel agent\_requests}
+
+Tabel \texttt{agent\_requests} digunakan untuk menyimpan pengajuan pendaftaran agent yang dikirimkan oleh user.
+
+Tabel ini memisahkan informasi proses pengajuan dari informasi akun utama yang disimpan dalam tabel \texttt{users}.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel agent\_requests}
+	\label{tab:struktur-agent-requests}                                                                                           \\
+	\hline
+	\textbf{Kolom}          & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                       \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}          & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                       \\
+	\hline
+	\endhead
+
+	\texttt{id\_request}    & INT                & Tidak         & -                  & Primary key pengajuan.                    \\
+	\hline
+	\texttt{id\_user}       & INT                & Tidak         & -                  & Identitas user yang mengajukan.           \\
+	\hline
+	\texttt{nama\_depot}    & VARCHAR(100)       & Tidak         & -                  & Nama depot yang didaftarkan.              \\
+	\hline
+	\texttt{no\_hp}         & VARCHAR(30)        & Tidak         & -                  & Nomor HP depot.                           \\
+	\hline
+	\texttt{alamat\_depot}  & TEXT               & Tidak         & -                  & Alamat lengkap depot.                     \\
+	\hline
+	\texttt{alasan}         & TEXT               & Ya            & NULL               & Keterangan atau alasan pengajuan.         \\
+	\hline
+	\texttt{status}         & ENUM               & Tidak         & PENDING            & Status pemeriksaan pengajuan.             \\
+	\hline
+	\texttt{catatan\_admin} & TEXT               & Ya            & NULL               & Catatan administrator terhadap pengajuan. \\
+	\hline
+	\texttt{created\_at}    & DATETIME           & Tidak         & CURRENT\_TIMESTAMP & Waktu pembuatan pengajuan.                \\
+	\hline
+	\texttt{reviewed\_at}   & DATETIME           & Ya            & NULL               & Waktu pengajuan diperiksa.                \\
+	\hline
+	\texttt{reviewed\_by}   & INT                & Ya            & NULL               & Identitas admin yang meninjau pengajuan.  \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_request}.
+
+\textbf{Foreign Key:} \texttt{id\_user} mengacu pada \texttt{users.id\_user}.
+
+Kolom \texttt{status} menggunakan tiga pilihan nilai:
+
+\begin{itemize}
+	\item \texttt{PENDING}: Pengajuan menunggu pemeriksaan.
+	\item \texttt{APPROVED}: Pengajuan disetujui oleh admin.
+	\item \texttt{REJECTED}: Pengajuan ditolak oleh admin.
+\end{itemize}
+
+Kolom \texttt{reviewed\_at} dan \texttt{reviewed\_by} digunakan untuk mencatat waktu dan identitas administrator yang melakukan pemeriksaan.
+
+Tabel ini menjadi bagian utama dalam proses pendaftaran agent melalui mekanisme pengajuan.
+
+\subsection{Tabel product}
+
+Tabel \texttt{product} menyimpan informasi produk yang dijual oleh agent.
+
+Setiap produk mempunyai hubungan dengan pengguna yang bertindak sebagai pemilik depot melalui kolom \texttt{id\_agent}.
+
+\textbf{Struktur tabel:}
+
+\begin{table}[H]
+	\centering
+	\caption{Struktur kolom tabel product}
+	\label{tab:struktur-product}
+	\begin{tabular}{|p{3cm}|p{3cm}|p{2cm}|p{6cm}|}
+		\hline
+		\textbf{Kolom}           & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Keterangan}               \\
+		\hline
+		\texttt{id\_product}     & INT                & Tidak         & Primary key produk.               \\
+		\hline
+		\texttt{id\_agent}       & INT                & Tidak         & Identitas agent pemilik produk.   \\
+		\hline
+		\texttt{img}             & VARCHAR(500)       & Ya            & URL gambar produk.                \\
+		\hline
+		\texttt{img\_public\_id} & VARCHAR(255)       & Ya            & Identitas gambar pada Cloudinary. \\
+		\hline
+		\texttt{name\_product}   & VARCHAR(100)       & Tidak         & Nama produk.                      \\
+		\hline
+		\texttt{price}           & DECIMAL(10,2)      & Tidak         & Harga jual produk.                \\
+		\hline
+		\texttt{stock}           & INT                & Tidak         & Jumlah persediaan produk.         \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Primary Key:} \texttt{id\_product}.
+
+\textbf{Foreign Key:} \texttt{id\_agent} mengacu pada \texttt{users.id\_user}.
+
+Kolom gambar dibagi menjadi dua bagian:
+
+\begin{itemize}
+	\item \texttt{img}: Menyimpan URL gambar untuk ditampilkan pada halaman aplikasi.
+	\item \texttt{img\_public\_id}: Menyimpan identitas aset gambar yang digunakan untuk pengelolaan media pada Cloudinary.
+\end{itemize}
+
+Harga menggunakan tipe data \texttt{DECIMAL(10,2)} agar nilai harga dapat disimpan dengan dua angka di belakang koma.
+
+Stok menggunakan tipe data \texttt{INT} untuk menyimpan jumlah persediaan barang.
+
+Satu agent dapat mempunyai banyak produk, sedangkan satu produk mempunyai satu identitas pemilik melalui kolom \texttt{id\_agent}.
+
+\subsection{Tabel orders}
+
+Tabel \texttt{orders} merupakan tabel utama transaksi atau \textit{order header}.
+
+Tabel ini menyimpan informasi umum transaksi yang dilakukan pelanggan. Rincian produk dalam transaksi tidak disimpan langsung pada tabel ini, tetapi ditempatkan pada tabel \texttt{order\_detail}.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel orders}
+	\label{tab:struktur-orders}                                                                                                         \\
+	\hline
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                              \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                              \\
+	\hline
+	\endhead
+
+	\texttt{id\_order}     & INT                & Tidak         & -                  & Primary key transaksi.                           \\
+	\hline
+	\texttt{order\_date}   & DATETIME           & Ya            & CURRENT\_TIMESTAMP & Tanggal dan waktu transaksi.                     \\
+	\hline
+	\texttt{total\_price}  & DECIMAL(10,2)      & Ya            & NULL               & Total pembayaran transaksi.                      \\
+	\hline
+	\texttt{id\_user}      & INT                & Ya            & NULL               & Identitas pelanggan yang melakukan pemesanan.    \\
+	\hline
+	\texttt{id\_agent}     & INT                & Ya            & NULL               & Identitas agent yang dikaitkan dengan transaksi. \\
+	\hline
+	\texttt{id\_voucher}   & INT                & Ya            & NULL               & Identitas voucher yang digunakan.                \\
+	\hline
+	\texttt{total\_diskon} & DECIMAL(10,2)      & Ya            & 0.00               & Total diskon transaksi.                          \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_order}.
+
+\textbf{Foreign Key yang didefinisikan:}
+
+\begin{itemize}
+	\item \texttt{id\_user} mengacu pada \texttt{users.id\_user}.
+	\item \texttt{id\_voucher} mengacu pada \texttt{vouchers.id\_voucher}.
+\end{itemize}
+
+Kolom \texttt{id\_agent} memiliki indeks, tetapi tidak didefinisikan sebagai foreign key pada dump SQL.
+
+Informasi transaksi pada tabel ini digunakan untuk mengidentifikasi pelanggan, agent, tanggal pemesanan, voucher, dan nilai akhir transaksi.
+
+Satu record pada tabel \texttt{orders} dapat mempunyai lebih dari satu record pada tabel \texttt{order\_detail}.
+
+\subsection{Tabel order\_detail}
+
+Tabel \texttt{order\_detail} merupakan tabel yang menyimpan rincian setiap produk dalam suatu transaksi.
+
+Dalam struktur transaksi GalonKu, tabel ini berperan sebagai \textit{order item} yang menghubungkan transaksi utama dengan produk yang dibeli.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel order\_detail}
+	\label{tab:struktur-order-detail}                                                                                                              \\
+	\hline
+	\textbf{Kolom}             & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan}                                       \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}             & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan}                                       \\
+	\hline
+	\endhead
+
+	\texttt{id\_order\_detail} & INT                & Tidak         & -                & Primary key detail transaksi.                             \\
+	\hline
+	\texttt{quantity\_item}    & INT                & Tidak         & -                & Jumlah produk yang dibeli.                                \\
+	\hline
+	\texttt{status}            & ENUM               & Tidak         & -                & Status pemenuhan produk.                                  \\
+	\hline
+	\texttt{subtotal}          & DECIMAL(10,2)      & Tidak         & -                & Nilai subtotal produk sebelum alokasi diskon.             \\
+	\hline
+	\texttt{id\_voucher}       & INT                & Ya            & NULL             & Identitas voucher yang berkaitan dengan detail transaksi. \\
+	\hline
+	\texttt{diskon\_item}      & DECIMAL(10,2)      & Ya            & 0.00             & Bagian diskon yang dialokasikan untuk produk.             \\
+	\hline
+	\texttt{id\_order}         & INT                & Ya            & NULL             & Identitas transaksi induk.                                \\
+	\hline
+	\texttt{id\_product}       & INT                & Ya            & NULL             & Identitas produk yang dibeli.                             \\
+	\hline
+	\texttt{snap\_token}       & VARCHAR(255)       & Ya            & NULL             & Token pembayaran Midtrans.                                \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_order\_detail}.
+
+\textbf{Foreign Key yang didefinisikan:}
+
+\begin{itemize}
+	\item \texttt{id\_order} mengacu pada \texttt{orders.id\_order}.
+	\item \texttt{id\_product} mengacu pada \texttt{product.id\_product}.
+	\item \texttt{id\_voucher} mengacu pada \texttt{vouchers.id\_voucher}.
+\end{itemize}
+
+Kolom \texttt{status} menggunakan enam pilihan nilai:
+
+\begin{itemize}
+	\item \texttt{MENUNGGU PEMBAYARAN}
+	\item \texttt{MENUNGGU KONFIRMASI AGENT}
+	\item \texttt{DIPROSES}
+	\item \texttt{PENGANTARAN}
+	\item \texttt{SELESAI}
+	\item \texttt{GAGAL}
+\end{itemize}
+
+Kolom \texttt{snap\_token} digunakan untuk menyimpan token pembayaran yang diperoleh dari Midtrans Snap.
+
+Status transaksi disimpan pada setiap detail produk. Dengan demikian, satu transaksi mempunyai beberapa baris detail yang masing-masing memiliki informasi status pemenuhan.
+
+Pada alur pengelolaan pesanan agent, perubahan status dilakukan terhadap seluruh detail yang berada dalam satu ID order.
+
+\subsection{Tabel vouchers}
+
+Tabel \texttt{vouchers} digunakan untuk menyimpan informasi voucher diskon yang tersedia pada aplikasi.
+
+Setiap voucher mempunyai kode unik yang digunakan pelanggan ketika melakukan pemesanan.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel vouchers}
+	\label{tab:struktur-vouchers}                                                                                                      \\
+	\hline
+	\textbf{Kolom}            & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                          \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}            & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                          \\
+	\hline
+	\endhead
+
+	\texttt{id\_voucher}      & INT                & Tidak         & -                  & Primary key voucher.                         \\
+	\hline
+	\texttt{kode\_voucher}    & VARCHAR(50)        & Tidak         & -                  & Kode unik voucher.                           \\
+	\hline
+	\texttt{judul}            & VARCHAR(100)       & Ya            & NULL               & Nama atau judul voucher.                     \\
+	\hline
+	\texttt{tipe\_diskon}     & ENUM               & Tidak         & NOMINAL            & Jenis diskon voucher.                        \\
+	\hline
+	\texttt{nilai\_diskon}    & DECIMAL(10,2)      & Tidak         & -                  & Nilai potongan harga.                        \\
+	\hline
+	\texttt{minimal\_belanja} & DECIMAL(10,2)      & Ya            & 0.00               & Minimum pembelian untuk menggunakan voucher. \\
+	\hline
+	\texttt{maksimal\_diskon} & DECIMAL(10,2)      & Ya            & NULL               & Batas maksimal potongan harga.               \\
+	\hline
+	\texttt{berlaku\_sampai}  & DATE               & Ya            & NULL               & Tanggal terakhir berlakunya voucher.         \\
+	\hline
+	\texttt{kuota}            & INT                & Ya            & NULL               & Jumlah kuota penggunaan voucher.             \\
+	\hline
+	\texttt{terpakai}         & INT                & Ya            & 0                  & Jumlah penggunaan voucher yang tercatat.     \\
+	\hline
+	\texttt{status\_aktif}    & TINYINT(1)         & Ya            & 1                  & Penanda status aktif voucher.                \\
+	\hline
+	\texttt{created\_at}      & DATETIME           & Ya            & CURRENT\_TIMESTAMP & Waktu pembuatan data voucher.                \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_voucher}.
+
+Tabel voucher menggunakan dua jenis diskon:
+
+\begin{itemize}
+	\item \texttt{PERSEN}: Diskon dalam bentuk persentase dari nilai belanja.
+	\item \texttt{NOMINAL}: Diskon berupa nilai potongan tetap.
+\end{itemize}
+
+Kolom \texttt{kode\_voucher} mempunyai unique index sehingga setiap kode voucher bersifat unik dalam database.
+
+Tabel ini terhubung dengan tabel \texttt{orders} dan \texttt{order\_detail} melalui kolom \texttt{id\_voucher}.
+
+\subsection{Tabel history}
+
+Tabel \texttt{history} digunakan untuk menyimpan informasi tanggal dan waktu yang berkaitan dengan pengguna serta transaksi.
+
+Tabel ini mempunyai hubungan dengan tabel \texttt{users} dan \texttt{orders}.
+
+\textbf{Struktur tabel:}
+
+\begin{table}[H]
+	\centering
+	\caption{Struktur kolom tabel history}
+	\label{tab:struktur-history}
+	\begin{tabular}{|p{3cm}|p{3cm}|p{2cm}|p{6cm}|}
+		\hline
+		\textbf{Kolom}       & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Keterangan}       \\
+		\hline
+		\texttt{id\_history} & INT                & Tidak         & Primary key data history. \\
+		\hline
+		\texttt{date}        & DATE               & Tidak         & Tanggal yang dicatat.     \\
+		\hline
+		\texttt{time}        & TIME               & Tidak         & Waktu yang dicatat.       \\
+		\hline
+		\texttt{id\_user}    & INT                & Ya            & Identitas pengguna.       \\
+		\hline
+		\texttt{id\_order}   & INT                & Ya            & Identitas transaksi.      \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Primary Key:} \texttt{id\_history}.
+
+\textbf{Foreign Key:}
+
+\begin{itemize}
+	\item \texttt{id\_user} mengacu pada \texttt{users.id\_user}.
+	\item \texttt{id\_order} mengacu pada \texttt{orders.id\_order}.
+\end{itemize}
+
+Tabel ini mempunyai struktur yang berbeda dengan tabel transaksi utama. Informasi tanggal dan waktu disimpan dalam dua kolom terpisah, yaitu \texttt{date} dan \texttt{time}.
+
+Pada implementasi halaman riwayat transaksi yang digunakan saat ini, aplikasi mengambil data dari tabel \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}. Tabel \texttt{history} tetap tersedia dalam struktur database sebagai tabel pencatatan terpisah.
+
+\subsection{Tabel reminder}
+
+Tabel \texttt{reminder} digunakan untuk menyimpan jadwal pengingat pembelian yang dibuat oleh pelanggan.
+
+Setiap data reminder dihubungkan dengan identitas pengguna agar jadwal dapat ditampilkan berdasarkan akun yang sedang digunakan.
+
+\textbf{Struktur tabel:}
+
+\begin{table}[H]
+	\centering
+	\caption{Struktur kolom tabel reminder}
+	\label{tab:struktur-reminder}
+	\begin{tabular}{|p{3cm}|p{3cm}|p{2cm}|p{6cm}|}
+		\hline
+		\textbf{Kolom}        & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Keterangan}                  \\
+		\hline
+		\texttt{id\_reminder} & INT                & Tidak         & Primary key reminder.                \\
+		\hline
+		\texttt{date}         & DATE               & Tidak         & Tanggal pengingat.                   \\
+		\hline
+		\texttt{time}         & TIME               & Tidak         & Waktu pengingat.                     \\
+		\hline
+		\texttt{id\_user}     & INT                & Ya            & Identitas pengguna pemilik reminder. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Primary Key:} \texttt{id\_reminder}.
+
+\textbf{Foreign Key:} \texttt{id\_user} mengacu pada \texttt{users.id\_user}.
+
+Tanggal dan waktu disimpan secara terpisah sehingga aplikasi dapat memeriksa jadwal pengingat berdasarkan tanggal berjalan dan waktu yang telah ditentukan.
+
+Tabel ini digunakan bersama komponen reminder pada aplikasi untuk menyediakan pemberitahuan kepada pelanggan.
+
+\subsection{Tabel tickets}
+
+Tabel \texttt{tickets} merupakan tabel utama yang digunakan untuk menyimpan informasi pengaduan atau tiket komunikasi pelanggan.
+
+Setiap tiket dapat dikaitkan dengan pelanggan, agent, dan transaksi tertentu.
+
+\textbf{Struktur tabel:}
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{1.4cm}|p{1.5cm}|p{5.1cm}|}
+	\caption{Struktur kolom tabel tickets}
+	\label{tab:struktur-tickets}                                                                                                    \\
+	\hline
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                          \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}   & \textbf{Keterangan}                          \\
+	\hline
+	\endhead
+
+	\texttt{id\_ticket}    & INT                & Tidak         & -                  & Primary key tiket.                           \\
+	\hline
+	\texttt{ticket\_token} & VARCHAR(64)        & Ya            & NULL               & Token unik untuk mengidentifikasi tiket.     \\
+	\hline
+	\texttt{id\_order}     & INT                & Ya            & NULL               & Identitas order yang berkaitan dengan tiket. \\
+	\hline
+	\texttt{id\_user}      & INT                & Tidak         & -                  & Identitas pelanggan pembuat tiket.           \\
+	\hline
+	\texttt{id\_agent}     & INT                & Ya            & NULL               & Identitas agent yang menangani tiket.        \\
+	\hline
+	\texttt{subject}       & VARCHAR(150)       & Tidak         & -                  & Subjek atau judul pengaduan.                 \\
+	\hline
+	\texttt{message}       & TEXT               & Tidak         & -                  & Pesan awal tiket.                            \\
+	\hline
+	\texttt{status}        & ENUM               & Tidak         & OPEN               & Status penanganan tiket.                     \\
+	\hline
+	\texttt{created\_at}   & DATETIME           & Tidak         & CURRENT\_TIMESTAMP & Waktu pembuatan tiket.                       \\
+	\hline
+	\texttt{updated\_at}   & DATETIME           & Ya            & NULL               & Waktu pembaruan terakhir tiket.              \\
+	\hline
+\end{longtable}
+
+\textbf{Primary Key:} \texttt{id\_ticket}.
+
+\textbf{Foreign Key yang didefinisikan:}
+
+\begin{itemize}
+	\item \texttt{id\_order} mengacu pada \texttt{orders.id\_order}.
+	\item \texttt{id\_user} mengacu pada \texttt{users.id\_user}.
+\end{itemize}
+
+Kolom \texttt{id\_agent} digunakan untuk menghubungkan tiket dengan agent yang menangani pengaduan pada tingkat aplikasi, tetapi tidak mempunyai foreign key dalam dump SQL.
+
+Status tiket menggunakan tiga nilai:
+
+\begin{itemize}
+	\item \texttt{OPEN}: Tiket baru dibuat.
+	\item \texttt{IN\_PROGRESS}: Tiket sedang diproses.
+	\item \texttt{CLOSED}: Tiket telah ditutup.
+\end{itemize}
+
+Kolom \texttt{ticket\_token} mempunyai unique index untuk memastikan token yang digunakan sebagai identitas tiket bersifat unik.
+
+Kolom \texttt{updated\_at} menggunakan atribut \texttt{ON UPDATE CURRENT\_TIMESTAMP} sehingga waktu pembaruan dapat diperbarui secara otomatis ketika record diubah.
+
+\subsection{Tabel ticket\_messages}
+
+Tabel \texttt{ticket\_messages} digunakan untuk menyimpan setiap pesan yang dikirim dalam percakapan sebuah tiket.
+
+Berbeda dengan tabel \texttt{tickets} yang menyimpan informasi utama pengaduan, tabel ini menyimpan riwayat komunikasi antara pelanggan dan agent.
+
+\textbf{Struktur tabel:}
+
+\begin{table}[H]
+	\centering
+	\caption{Struktur kolom tabel ticket\_messages}
+	\label{tab:struktur-ticket-messages}
+	\begin{tabular}{|p{3cm}|p{3cm}|p{2cm}|p{6cm}|}
+		\hline
+		\textbf{Kolom}        & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Keterangan}            \\
+		\hline
+		\texttt{id\_message}  & INT                & Tidak         & Primary key pesan.             \\
+		\hline
+		\texttt{id\_ticket}   & INT                & Tidak         & Identitas tiket pemilik pesan. \\
+		\hline
+		\texttt{sender\_role} & ENUM               & Tidak         & Jenis pengirim pesan.          \\
+		\hline
+		\texttt{sender\_id}   & INT                & Tidak         & Identitas akun pengirim.       \\
+		\hline
+		\texttt{message}      & TEXT               & Tidak         & Isi pesan percakapan.          \\
+		\hline
+		\texttt{created\_at}  & DATETIME           & Tidak         & Waktu pengiriman pesan.        \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Primary Key:} \texttt{id\_message}.
+
+\textbf{Foreign Key:} \texttt{id\_ticket} mengacu pada \texttt{tickets.id\_ticket}.
+
+Kolom \texttt{sender\_role} mempunyai dua nilai yang menunjukkan jenis pengirim.
+
+\begin{itemize}
+	\item \texttt{USER}: Pesan dikirim oleh pelanggan.
+	\item \texttt{AGENT}: Pesan dikirim oleh agent.
+\end{itemize}
+
+Kolom \texttt{sender\_id} menyimpan ID akun pengirim. Identitas ini digunakan oleh logika aplikasi bersama nilai \texttt{sender\_role} untuk mengenali pihak yang mengirim pesan.
+
+Setiap pesan dihubungkan dengan satu tiket melalui kolom \texttt{id\_ticket}. Dengan demikian, satu tiket dapat memiliki banyak pesan.
+
+\section{Primary Key}
+
+\textit{Primary Key} merupakan kolom atau kombinasi kolom yang digunakan untuk mengidentifikasi setiap record secara unik dalam suatu tabel.
+
+Setiap tabel utama pada database GalonKu mempunyai satu primary key yang menggunakan kolom ID.
+
+Berikut adalah daftar primary key yang digunakan.
+
+\begin{table}[H]
+	\centering
+	\caption{Daftar primary key database GalonKu}
+	\label{tab:primary-key-galonku}
+	\begin{tabular}{|p{5cm}|p{5cm}|p{4cm}|}
+		\hline
+		\textbf{Nama Tabel}       & \textbf{Primary Key}       & \textbf{Tipe Data} \\
+		\hline
+		\texttt{users}            & \texttt{id\_user}          & INT                \\
+		\hline
+		\texttt{role}             & \texttt{id\_role}          & INT                \\
+		\hline
+		\texttt{agent\_requests}  & \texttt{id\_request}       & INT                \\
+		\hline
+		\texttt{product}          & \texttt{id\_product}       & INT                \\
+		\hline
+		\texttt{orders}           & \texttt{id\_order}         & INT                \\
+		\hline
+		\texttt{order\_detail}    & \texttt{id\_order\_detail} & INT                \\
+		\hline
+		\texttt{vouchers}         & \texttt{id\_voucher}       & INT                \\
+		\hline
+		\texttt{history}          & \texttt{id\_history}       & INT                \\
+		\hline
+		\texttt{reminder}         & \texttt{id\_reminder}      & INT                \\
+		\hline
+		\texttt{tickets}          & \texttt{id\_ticket}        & INT                \\
+		\hline
+		\texttt{ticket\_messages} & \texttt{id\_message}       & INT                \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Seluruh primary key tersebut menggunakan atribut \texttt{AUTO\_INCREMENT}. Dengan demikian, nilai ID akan bertambah secara otomatis ketika record baru dimasukkan tanpa perlu menentukan ID secara manual.
+
+\section{Foreign Key}
+
+\textit{Foreign Key} merupakan kolom yang digunakan untuk menghubungkan suatu tabel dengan primary key pada tabel lain.
+
+Dalam database GalonKu, foreign key digunakan untuk menjaga hubungan antarentitas seperti pengguna, produk, transaksi, voucher, dan tiket.
+
+Berikut merupakan daftar foreign key yang didefinisikan dalam dump SQL.
+
+\begin{longtable}{|p{4cm}|p{3.5cm}|p{3.5cm}|p{4.5cm}|}
+	\caption{Daftar foreign key database GalonKu}
+	\label{tab:foreign-key-galonku}                                                                                                                      \\
+	\hline
+	\textbf{Tabel Asal}       & \textbf{Kolom Asal}  & \textbf{Tabel Tujuan}         & \textbf{Aturan Penghapusan dan Pembaruan}                         \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Tabel Asal}       & \textbf{Kolom Asal}  & \textbf{Tabel Tujuan}         & \textbf{Aturan Penghapusan dan Pembaruan}                         \\
+	\hline
+	\endhead
+
+	\texttt{users}            & \texttt{id\_role}    & \texttt{role.id\_role}        & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{agent\_requests}  & \texttt{id\_user}    & \texttt{users.id\_user}       & ON DELETE CASCADE.                                                \\
+	\hline
+
+	\texttt{product}          & \texttt{id\_agent}   & \texttt{users.id\_user}       & ON DELETE CASCADE, ON UPDATE CASCADE.                             \\
+	\hline
+
+	\texttt{orders}           & \texttt{id\_user}    & \texttt{users.id\_user}       & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{orders}           & \texttt{id\_voucher} & \texttt{vouchers.id\_voucher} & ON DELETE SET NULL, ON UPDATE CASCADE.                            \\
+	\hline
+
+	\texttt{order\_detail}    & \texttt{id\_order}   & \texttt{orders.id\_order}     & ON DELETE CASCADE dan constraint kedua menggunakan aturan bawaan. \\
+	\hline
+
+	\texttt{order\_detail}    & \texttt{id\_product} & \texttt{product.id\_product}  & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{order\_detail}    & \texttt{id\_voucher} & \texttt{vouchers.id\_voucher} & ON DELETE SET NULL, ON UPDATE CASCADE.                            \\
+	\hline
+
+	\texttt{history}          & \texttt{id\_user}    & \texttt{users.id\_user}       & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{history}          & \texttt{id\_order}   & \texttt{orders.id\_order}     & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{reminder}         & \texttt{id\_user}    & \texttt{users.id\_user}       & Menggunakan aturan bawaan.                                        \\
+	\hline
+
+	\texttt{tickets}          & \texttt{id\_order}   & \texttt{orders.id\_order}     & ON DELETE CASCADE.                                                \\
+	\hline
+
+	\texttt{tickets}          & \texttt{id\_user}    & \texttt{users.id\_user}       & ON DELETE CASCADE, ON UPDATE CASCADE.                             \\
+	\hline
+
+	\texttt{ticket\_messages} & \texttt{id\_ticket}  & \texttt{tickets.id\_ticket}   & ON DELETE CASCADE, ON UPDATE CASCADE.                             \\
+	\hline
+\end{longtable}
+
+Pada constraint yang tidak menyebutkan aturan \texttt{ON DELETE} atau \texttt{ON UPDATE}, MySQL menggunakan perilaku bawaan InnoDB, yaitu \texttt{RESTRICT} atau \texttt{NO ACTION} untuk menolak perubahan yang melanggar hubungan referensial.
+
+\subsection{Aturan ON DELETE CASCADE}
+
+\texttt{ON DELETE CASCADE} digunakan untuk menghapus record turunan secara otomatis ketika record induk dihapus.
+
+Dalam database GalonKu, aturan ini digunakan pada beberapa hubungan berikut:
+
+\begin{itemize}
+	\item Penghapusan pengguna dapat menghapus pengajuan agent yang berkaitan.
+
+	\item Penghapusan akun agent dapat menghapus produk yang dimilikinya.
+
+	\item Penghapusan order dapat menghapus detail transaksi yang berkaitan.
+
+	\item Penghapusan order dapat menghapus tiket yang mempunyai hubungan dengan order tersebut.
+
+	\item Penghapusan user dapat menghapus tiket miliknya.
+
+	\item Penghapusan tiket dapat menghapus seluruh pesan yang terdapat di dalamnya.
+\end{itemize}
+
+\subsection{Aturan ON DELETE SET NULL}
+
+Aturan \texttt{ON DELETE SET NULL} digunakan ketika record referensi dihapus dan kolom foreign key pada tabel yang berelasi diubah menjadi NULL.
+
+Dalam GalonKu, aturan tersebut digunakan pada hubungan voucher dengan transaksi.
+
+Apabila suatu voucher dihapus, ID voucher yang tersimpan pada tabel \texttt{orders} dan \texttt{order\_detail} akan diubah menjadi NULL.
+
+Informasi transaksi tetap berada dalam database tanpa lagi menunjuk pada record voucher yang telah dihapus.
+
+\subsection{Aturan ON UPDATE CASCADE}
+
+Aturan \texttt{ON UPDATE CASCADE} digunakan untuk meneruskan perubahan nilai primary key pada tabel induk ke foreign key yang berkaitan.
+
+Aturan ini digunakan pada beberapa hubungan pengguna, produk, transaksi, voucher, dan tiket dalam database GalonKu.
+
+\section{Hubungan Antarentitas}
+
+Berdasarkan struktur primary key dan foreign key, terdapat beberapa hubungan utama antarentitas dalam database GalonKu.
+
+\subsection{Hubungan role dengan users}
+
+Hubungan antara tabel \texttt{role} dan \texttt{users} adalah satu ke banyak atau \textit{one-to-many}.
+
+Satu jenis role dapat dimiliki oleh banyak akun pengguna, sedangkan satu akun hanya menyimpan satu nilai role melalui kolom \texttt{id\_role}.
+
+\begin{verbatim}
+role
+  |
+  | 1
+  |
+  | N
+  |
+users
+\end{verbatim}
+
+\subsection{Hubungan users dengan agent\_requests}
+
+Hubungan antara tabel \texttt{users} dan \texttt{agent\_requests} adalah satu ke banyak.
+
+Satu pengguna dapat mempunyai beberapa record pengajuan agent sepanjang waktu.
+
+\begin{verbatim}
+users
+  |
+  | 1
+  |
+  | N
+  |
+agent_requests
+\end{verbatim}
+
+\subsection{Hubungan users dengan product}
+
+Hubungan antara tabel \texttt{users} dan \texttt{product} adalah satu ke banyak.
+
+Satu agent dapat mempunyai banyak produk, sedangkan setiap produk dimiliki oleh satu agent melalui kolom \texttt{id\_agent}.
+
+\begin{verbatim}
+users
+  |
+  | 1
+  |
+  | N
+  |
+product
+\end{verbatim}
+
+\subsection{Hubungan users dengan orders}
+
+Hubungan antara tabel \texttt{users} dan \texttt{orders} adalah satu ke banyak.
+
+Satu pelanggan dapat melakukan banyak transaksi, sedangkan setiap order dapat menunjuk pada satu akun pelanggan.
+
+\begin{verbatim}
+users
+  |
+  | 1
+  |
+  | N
+  |
+orders
+\end{verbatim}
+
+\subsection{Hubungan orders dengan order\_detail}
+
+Hubungan antara tabel \texttt{orders} dan \texttt{order\_detail} adalah satu ke banyak.
+
+Satu transaksi dapat mempunyai beberapa detail produk, sedangkan satu detail transaksi berkaitan dengan satu order induk.
+
+\begin{verbatim}
+orders
+  |
+  | 1
+  |
+  | N
+  |
+order_detail
+\end{verbatim}
+
+\subsection{Hubungan product dengan order\_detail}
+
+Hubungan antara tabel \texttt{product} dan \texttt{order\_detail} adalah satu ke banyak.
+
+Satu produk dapat muncul pada banyak detail transaksi apabila produk tersebut dibeli dalam transaksi yang berbeda.
+
+\begin{verbatim}
+product
+  |
+  | 1
+  |
+  | N
+  |
+order_detail
+\end{verbatim}
+
+\subsection{Hubungan vouchers dengan orders}
+
+Satu voucher dapat digunakan pada banyak transaksi, sedangkan satu transaksi dapat menggunakan satu voucher atau tidak menggunakan voucher.
+
+\begin{verbatim}
+vouchers
+  |
+  | 1
+  |
+  | N
+  |
+orders
+\end{verbatim}
+
+\subsection{Hubungan tickets dengan ticket\_messages}
+
+Hubungan antara tabel \texttt{tickets} dan \texttt{ticket\_messages} adalah satu ke banyak.
+
+Satu tiket dapat mempunyai banyak pesan yang dikirim oleh user dan agent.
+
+\begin{verbatim}
+tickets
+  |
+  | 1
+  |
+  | N
+  |
+ticket_messages
+\end{verbatim}
+
+\subsection{Hubungan Entitas Lainnya}
+
+Selain hubungan utama tersebut, database GalonKu mempunyai hubungan berikut:
+
+\begin{itemize}
+	\item \texttt{users} dengan \texttt{history}: satu user dapat mempunyai banyak data history.
+
+	\item \texttt{orders} dengan \texttt{history}: satu order dapat berkaitan dengan banyak data history.
+
+	\item \texttt{users} dengan \texttt{reminder}: satu user dapat mempunyai banyak reminder.
+
+	\item \texttt{users} dengan \texttt{tickets}: satu user dapat mempunyai banyak tiket.
+
+	\item \texttt{orders} dengan \texttt{tickets}: satu order dapat mempunyai banyak tiket.
+
+	\item \texttt{vouchers} dengan \texttt{order\_detail}: satu voucher dapat digunakan pada banyak detail transaksi.
+\end{itemize}
+
+\subsection{Diagram Relasi Database}
+
+Berdasarkan hubungan yang telah dijelaskan, struktur relasi database GalonKu dapat dirangkum sebagai berikut.
+
+\begin{figure}[H]
+	\centering
+	\begin{verbatim}
+                    +-------------+
+                    |    role     |
+                    |-------------|
+                    | PK id_role  |
+                    +------+------+
+                           |
+                           | 1:N
+                           |
+                    +------v------+
+                    |    users    |
+                    |-------------|
+                    | PK id_user  |
+                    | FK id_role  |
+                    +------+------+
+                           |
+           +---------------+----------------+
+           |               |                |
+           |               |                |
+         1:N             1:N              1:N
+           |               |                |
+    +------v------+ +------v------+ +-------v------+
+    | agent       | |   orders    | |   reminder   |
+    | requests    | |-------------| |--------------|
+    |-------------| | PK id_order| | PK id_reminder|
+    | FK id_user  | | FK id_user | | FK id_user   |
+    +-------------+ +------+-----+ +--------------+
+                           |
+                +----------+-----------+
+                |                      |
+                | 1:N                  | 1:N
+                |                      |
+         +------v-------+       +------v------+
+         | order_detail |       |   history   |
+         |--------------|       |-------------|
+         | PK id_detail |       | PK id_history|
+         | FK id_order  |       | FK id_order |
+         | FK id_product|       | FK id_user  |
+         | FK id_voucher|       +-------------+
+         +------+-------+
+                |
+                | N:1
+                |
+         +------v------+
+         |   product   |
+         |-------------|
+         | PK id_product
+         | FK id_agent|
+         +------+------+
+                |
+                | N:1
+                |
+              users
+
+    +-------------+
+    |  vouchers   |
+    |-------------|
+    | PK id_voucher
+    +------+------+
+           |
+           +------> orders
+           |
+           +------> order_detail
+
+    users ------< tickets >------ orders
+                     |
+                     | 1:N
+                     |
+              ticket_messages
+    \end{verbatim}
+	\caption{Gambaran hubungan antarentitas database GalonKu}
+	\label{fig:relasi-database-galonku}
+\end{figure}
+
+Diagram tersebut menggambarkan hubungan konseptual antarentitas. Untuk melihat seluruh nama kolom, tipe data, kardinalitas, dan constraint secara grafis, diagram ERD lengkap disediakan pada Lampiran C.
+
+\section{Penyimpanan Data Transaksi}
+
+Proses transaksi GalonKu menggunakan dua tabel utama, yaitu \texttt{orders} dan \texttt{order\_detail}.
+
+Kedua tabel tersebut mempunyai tanggung jawab berbeda dalam menyimpan informasi pemesanan.
+
+\subsection{Konsep Order Header dan Order Detail}
+
+Tabel \texttt{orders} merupakan \textit{order header} yang menyimpan informasi utama transaksi.
+
+Tabel \texttt{order\_detail} merupakan \textit{order detail} yang menyimpan rincian barang yang dibeli.
+
+Sebagai contoh, seorang pelanggan melakukan pembelian dua jenis produk dalam satu transaksi.
+
+Data pada tabel \texttt{orders} dapat digambarkan sebagai berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Contoh data transaksi pada tabel orders}
+	\label{tab:contoh-orders}
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		\textbf{id\_order} & \textbf{id\_user} & \textbf{id\_agent} & \textbf{id\_voucher} & \textbf{Diskon} & \textbf{Total} \\
+		\hline
+		58                 & 11                & 14                 & 10                   & 5.000           & 89.000         \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Sementara itu, data pada tabel \texttt{order\_detail} mempunyai dua record yang berkaitan dengan transaksi nomor 58.
+
+\begin{table}[H]
+	\centering
+	\caption{Contoh data detail transaksi}
+	\label{tab:contoh-order-detail}
+	\begin{tabular}{|c|c|c|c|c|}
+		\hline
+		\textbf{id\_detail} & \textbf{id\_order} & \textbf{id\_product} & \textbf{Quantity} & \textbf{Subtotal} \\
+		\hline
+		84                  & 58                 & 25                   & 2                 & 50.000            \\
+		\hline
+		85                  & 58                 & 29                   & 2                 & 44.000            \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Kedua detail tersebut merupakan bagian dari satu transaksi yang sama karena mempunyai nilai \texttt{id\_order} yang identik.
+
+\subsection{Perhitungan Total Transaksi}
+
+Berdasarkan contoh data, perhitungan transaksi adalah sebagai berikut.
+
+\begin{verbatim}
+Produk 25:
+2 x Rp25.000 = Rp50.000
+
+Produk 29:
+2 x Rp22.000 = Rp44.000
+
+--------------------------------
+Total sebelum diskon = Rp94.000
+Total diskon         = Rp5.000
+--------------------------------
+Total pembayaran     = Rp89.000
+\end{verbatim}
+
+Secara matematis:
+
+\[
+	T = \sum_{i=1}^{n} S_i - D
+\]
+
+Keterangan:
+
+\begin{itemize}
+	\item \(T\): Total pembayaran.
+	\item \(S_i\): Subtotal masing-masing produk.
+	\item \(D\): Total diskon transaksi.
+\end{itemize}
+
+\subsection{Alokasi Diskon pada Detail Transaksi}
+
+Selain menyimpan total diskon pada tabel \texttt{orders}, GalonKu juga menyimpan alokasi diskon setiap produk pada tabel \texttt{order\_detail}.
+
+Berdasarkan contoh transaksi nomor 58, alokasi diskonnya adalah sebagai berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Contoh alokasi diskon detail transaksi}
+	\label{tab:alokasi-diskon}
+	\begin{tabular}{|c|r|r|}
+		\hline
+		\textbf{ID Detail} & \textbf{Subtotal} & \textbf{Diskon Item} \\
+		\hline
+		84                 & Rp50.000          & Rp2.659,57           \\
+		\hline
+		85                 & Rp44.000          & Rp2.340,43           \\
+		\hline
+		\textbf{Total}     & \textbf{Rp94.000} & \textbf{Rp5.000}     \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Nilai diskon dibagikan berdasarkan proporsi subtotal setiap produk.
+
+Kolom yang digunakan untuk menyimpan informasi tersebut adalah:
+
+\begin{itemize}
+	\item \texttt{total\_diskon} pada tabel \texttt{orders}.
+	\item \texttt{diskon\_item} pada tabel \texttt{order\_detail}.
+\end{itemize}
+
+Dengan pembagian ini, total diskon transaksi dapat ditampilkan bersama informasi diskon masing-masing barang.
+
+\subsection{Penyimpanan Status Pesanan}
+
+Status pemenuhan transaksi disimpan pada kolom \texttt{status} dalam tabel \texttt{order\_detail}.
+
+Nilai status yang tersedia meliputi:
+
+\begin{itemize}
+	\item \texttt{MENUNGGU PEMBAYARAN}
+	\item \texttt{MENUNGGU KONFIRMASI AGENT}
+	\item \texttt{DIPROSES}
+	\item \texttt{PENGANTARAN}
+	\item \texttt{SELESAI}
+	\item \texttt{GAGAL}
+\end{itemize}
+
+Penyimpanan status pada tingkat detail memungkinkan setiap baris produk mempunyai informasi status pemenuhan masing-masing.
+
+Dalam proses pengelolaan pesanan agent yang berjalan pada aplikasi, pembaruan status dilakukan terhadap seluruh detail dalam satu order.
+
+\subsection{Penyimpanan Token Pembayaran}
+
+GalonKu menggunakan Midtrans Snap untuk memproses pembayaran.
+
+Ketika transaksi pembayaran dibuat, Midtrans memberikan Snap Token yang digunakan untuk membuka antarmuka pembayaran.
+
+Token tersebut disimpan pada kolom:
+
+\begin{verbatim}
+order_detail.snap_token
+\end{verbatim}
+
+Berdasarkan implementasi checkout, token disimpan pada detail transaksi pertama dari suatu order.
+
+Dengan mekanisme ini, aplikasi dapat mengambil kembali token pembayaran dari data detail transaksi ketika pelanggan perlu melanjutkan pembayaran.
+
+\section{Indeks dan AUTO\_INCREMENT}
+
+Selain primary key dan foreign key, database GalonKu menggunakan indeks untuk mendukung pencarian data dan menjaga keunikan informasi tertentu.
+
+Indeks digunakan pada kolom yang sering menjadi dasar pencarian maupun penghubung antarentitas.
+
+\subsection{Secondary Index}
+
+Berikut merupakan daftar indeks tambahan yang didefinisikan pada dump SQL GalonKu.
+
+\begin{longtable}{|p{4cm}|p{4cm}|p{2.5cm}|p{4.5cm}|}
+	\caption{Daftar indeks database GalonKu}
+	\label{tab:index-galonku}                                                                                               \\
+	\hline
+	\textbf{Tabel}            & \textbf{Nama Indeks}                  & \textbf{Jenis} & \textbf{Kolom}                     \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{Tabel}            & \textbf{Nama Indeks}                  & \textbf{Jenis} & \textbf{Kolom}                     \\
+	\hline
+	\endhead
+
+	\texttt{agent\_requests}  & \texttt{idx\_user\_status}            & INDEX          & \texttt{id\_user}, \texttt{status} \\
+	\hline
+	\texttt{agent\_requests}  & \texttt{idx\_status}                  & INDEX          & \texttt{status}                    \\
+	\hline
+	\texttt{history}          & \texttt{id\_user}                     & INDEX          & \texttt{id\_user}                  \\
+	\hline
+	\texttt{history}          & \texttt{id\_order}                    & INDEX          & \texttt{id\_order}                 \\
+	\hline
+	\texttt{orders}           & \texttt{id\_user}                     & INDEX          & \texttt{id\_user}                  \\
+	\hline
+	\texttt{orders}           & \texttt{id\_agent}                    & INDEX          & \texttt{id\_agent}                 \\
+	\hline
+	\texttt{orders}           & \texttt{fk\_orders\_voucher}          & INDEX          & \texttt{id\_voucher}               \\
+	\hline
+	\texttt{order\_detail}    & \texttt{fk\_detail\_order}            & INDEX          & \texttt{id\_order}                 \\
+	\hline
+	\texttt{order\_detail}    & \texttt{id\_product}                  & INDEX          & \texttt{id\_product}               \\
+	\hline
+	\texttt{order\_detail}    & \texttt{fk\_od\_voucher}              & INDEX          & \texttt{id\_voucher}               \\
+	\hline
+	\texttt{product}          & \texttt{id\_agent}                    & INDEX          & \texttt{id\_agent}                 \\
+	\hline
+	\texttt{reminder}         & \texttt{id\_user}                     & INDEX          & \texttt{id\_user}                  \\
+	\hline
+	\texttt{tickets}          & \texttt{idx\_ticket\_token}           & UNIQUE         & \texttt{ticket\_token}             \\
+	\hline
+	\texttt{tickets}          & \texttt{fk\_tickets\_order}           & INDEX          & \texttt{id\_order}                 \\
+	\hline
+	\texttt{tickets}          & \texttt{fk\_tickets\_user}            & INDEX          & \texttt{id\_user}                  \\
+	\hline
+	\texttt{ticket\_messages} & \texttt{fk\_ticket\_messages\_ticket} & INDEX          & \texttt{id\_ticket}                \\
+	\hline
+	\texttt{users}            & \texttt{id\_role}                     & INDEX          & \texttt{id\_role}                  \\
+	\hline
+	\texttt{vouchers}         & \texttt{kode\_voucher}                & UNIQUE         & \texttt{kode\_voucher}             \\
+	\hline
+\end{longtable}
+
+Indeks tambahan membantu database ketika melakukan pencarian berdasarkan kolom tertentu dan ketika menjalankan query yang melibatkan hubungan antarentitas.
+
+Indeks dengan jenis UNIQUE digunakan untuk memastikan nilai pada kolom yang ditentukan tidak mempunyai duplikasi.
+
+Pada GalonKu, unique index digunakan untuk kode voucher dan token tiket.
+
+\subsection{AUTO\_INCREMENT}
+
+Kolom primary key pada seluruh tabel utama menggunakan atribut \texttt{AUTO\_INCREMENT}.
+
+Fitur tersebut memungkinkan MySQL menghasilkan nilai ID berikutnya secara otomatis ketika terdapat data baru yang disimpan.
+
+Berikut nilai penghitung AUTO\_INCREMENT yang tercatat dalam dump SQL.
+
+\begin{table}[H]
+	\centering
+	\caption{Nilai AUTO\_INCREMENT pada dump database}
+	\label{tab:auto-increment-galonku}
+	\begin{tabular}{|p{6cm}|p{6cm}|}
+		\hline
+		\textbf{Nama Tabel}       & \textbf{Nilai Berikutnya saat Dump} \\
+		\hline
+		\texttt{agent\_requests}  & 3                                   \\
+		\hline
+		\texttt{history}          & 25                                  \\
+		\hline
+		\texttt{orders}           & 63                                  \\
+		\hline
+		\texttt{order\_detail}    & 90                                  \\
+		\hline
+		\texttt{product}          & 32                                  \\
+		\hline
+		\texttt{reminder}         & 17                                  \\
+		\hline
+		\texttt{role}             & 10                                  \\
+		\hline
+		\texttt{tickets}          & 9                                   \\
+		\hline
+		\texttt{ticket\_messages} & 21                                  \\
+		\hline
+		\texttt{users}            & 19                                  \\
+		\hline
+		\texttt{vouchers}         & 11                                  \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Nilai tersebut merupakan penghitung yang tercatat ketika dump dibuat. Nilai aktual dapat berubah seiring dengan penambahan atau penghapusan record.
+
+\section{Penyimpanan Data di Luar Database}
+
+Tidak seluruh informasi yang digunakan oleh GalonKu disimpan dalam tabel MySQL.
+
+Beberapa informasi disimpan melalui mekanisme lain sesuai kebutuhan setiap fitur.
+
+Berikut merupakan pembagian lokasi penyimpanan data aplikasi.
+
+\begin{table}[H]
+	\centering
+	\caption{Lokasi penyimpanan informasi aplikasi}
+	\label{tab:penyimpanan-data-galonku}
+	\begin{tabular}{|p{5cm}|p{4cm}|p{5cm}|}
+		\hline
+		\textbf{Informasi}     & \textbf{Lokasi Penyimpanan} & \textbf{Keterangan}                                              \\
+		\hline
+		Data akun              & MySQL                       & Disimpan dalam tabel \texttt{users}.                             \\
+		\hline
+		Role pengguna          & MySQL                       & Disimpan dalam tabel \texttt{role}.                              \\
+		\hline
+		Data produk            & MySQL                       & Disimpan dalam tabel \texttt{product}.                           \\
+		\hline
+		Data transaksi         & MySQL                       & Disimpan dalam tabel \texttt{orders} dan \texttt{order\_detail}. \\
+		\hline
+		Keranjang belanja      & PHP Session                 & Menyimpan produk yang dipilih sebelum checkout.                  \\
+		\hline
+		Token pembayaran       & MySQL                       & Disimpan pada kolom \texttt{snap\_token}.                        \\
+		\hline
+		Gambar produk          & Cloudinary                  & Database menyimpan URL dan public ID.                            \\
+		\hline
+		Foto profil            & Cloudinary                  & Database menyimpan URL dan public ID.                            \\
+		\hline
+		Informasi session      & PHP Session                 & Menyimpan identitas pengguna selama sesi berlangsung.            \\
+		\hline
+		Penanda popup reminder & Browser localStorage        & Menyimpan informasi dismissal reminder pada browser.             \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Penyimpanan Keranjang}
+
+Keranjang belanja tidak menggunakan tabel khusus dalam database.
+
+Data produk dan jumlah pembelian disimpan sementara menggunakan PHP Session dengan variabel:
+
+\begin{verbatim}
+$_SESSION['keranjang']
+\end{verbatim}
+
+Ketika pelanggan menyelesaikan checkout, informasi keranjang digunakan untuk membuat record pada tabel transaksi.
+
+\subsection{Penyimpanan Gambar}
+
+Gambar produk dan foto profil disimpan menggunakan layanan Cloudinary.
+
+Database hanya menyimpan referensi berupa URL gambar dan \textit{public ID}. Dengan demikian, isi file gambar tidak disimpan langsung sebagai data BLOB dalam tabel MySQL.
+
+\subsection{Penyimpanan Pembayaran}
+
+GalonKu tidak mempunyai tabel khusus bernama \texttt{payments} atau \texttt{payment\_transactions} dalam struktur database yang digunakan.
+
+Informasi pembayaran direpresentasikan melalui data transaksi, Snap Token, dan status pesanan.
+
+Proses pembayaran yang sebenarnya dilakukan melalui integrasi Midtrans.
+
+\section{Kesimpulan Struktur Database}
+
+Berdasarkan keseluruhan struktur tabel, database GalonKu menggunakan model relasional yang menghubungkan identitas pengguna, produk, transaksi, layanan pelanggan, dan data pendukung lainnya.
+
+Tabel \texttt{users} dan \texttt{role} menjadi dasar pengelolaan identitas serta hak akses. Tabel \texttt{product} digunakan untuk mengelola barang yang disediakan agent, sedangkan tabel \texttt{orders} dan \texttt{order\_detail} menjadi pusat penyimpanan transaksi pemesanan.
+
+Tabel \texttt{vouchers} mendukung perhitungan diskon, sedangkan tabel \texttt{tickets} dan \texttt{ticket\_messages} digunakan untuk mengelola komunikasi pelanggan dengan agent. Di sisi lain, tabel \texttt{agent\_requests} dan \texttt{reminder} mendukung proses pengajuan agent serta pengelolaan pengingat pembelian.
+
+Dengan adanya hubungan primary key, foreign key, dan indeks, informasi yang disimpan dapat dikelompokkan berdasarkan tanggung jawab setiap tabel dan dihubungkan sesuai kebutuhan proses bisnis aplikasi.
+
+Penjelasan struktur database ini menjadi dasar untuk memahami pengelolaan informasi pada GalonKu, mulai dari data akun hingga penyimpanan transaksi dan layanan pelanggan.
