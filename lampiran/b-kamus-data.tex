@@ -1,415 +1,77 @@
 \chapter{Kamus Data Database}
 
-\section{Informasi Umum}
+\section{Informasi Database}
 
-Database GalonKu menggunakan nama \texttt{db\textunderscore toko}. Struktur dump yang dianalisis terdiri atas 11 tabel dengan storage engine InnoDB, character set \texttt{utf8mb4}, dan collation \texttt{utf8mb4\textunderscore 0900\textunderscore ai\textunderscore ci}. Setiap tabel menggunakan primary key berbentuk kolom ID dengan atribut \textit{AUTO\textunderscore INCREMENT}, kecuali kolom relasi yang bukan primary key.
+Database \texttt{db\_toko} terdiri atas 11 tabel, menggunakan InnoDB, \texttt{utf8mb4}, dan collation \texttt{utf8mb4\_0900\_ai\_ci}. Seluruh tabel memiliki primary key berbentuk ID dengan \texttt{AUTO\_INCREMENT}. Tipe, kolom, dan relasi berikut diringkas dari dump yang dianalisis.
 
-Kamus data berikut merangkum nama kolom, tipe data, sifat NULL, nilai bawaan, serta fungsi masing-masing kolom. Tanda ``—'' berarti tidak ada nilai default eksplisit yang dicantumkan pada struktur dump.
+\section{Daftar Kolom}
 
-\section{Keterangan Notasi}
+\small
+\begin{longtable}{p{2.8cm}p{11cm}}
+\toprule
+\textbf{Tabel} & \textbf{Kolom dan Keterangan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabel} & \textbf{Kolom dan Keterangan} \\
+\midrule
+\endhead
+\texttt{agent\_requests} & \texttt{id\_request} int (PK), \texttt{id\_user} int (FK), \texttt{nama\_depot} varchar(100), \texttt{no\_hp} varchar(30), \texttt{alamat\_depot} text, \texttt{alasan} text, \texttt{status} enum(PENDING, APPROVED, REJECTED), \texttt{catatan\_admin} text, \texttt{created\_at} datetime, \texttt{reviewed\_at} datetime, \texttt{reviewed\_by} int. \\
+\texttt{history} & \texttt{id\_history} int (PK), \texttt{date} date, \texttt{time} time, \texttt{id\_user} int (FK, nullable), \texttt{id\_order} int (FK, nullable). \\
+\texttt{orders} & \texttt{id\_order} int (PK), \texttt{order\_date} datetime, \texttt{total\_price} decimal(10,2), \texttt{id\_user} int (FK), \texttt{id\_agent} int (tanpa FK), \texttt{id\_voucher} int (FK), \texttt{total\_diskon} decimal(10,2). \\
+\texttt{order\_detail} & \texttt{id\_order\_detail} int (PK), \texttt{quantity\_item} int, \texttt{status} enum, \texttt{subtotal} decimal(10,2), \texttt{id\_voucher} int (FK), \texttt{diskon\_item} decimal(10,2), \texttt{id\_order} int (FK), \texttt{id\_product} int (FK), \texttt{snap\_token} varchar(255). \\
+\texttt{product} & \texttt{id\_product} int (PK), \texttt{id\_agent} int (FK ke users), \texttt{img} varchar(500), \texttt{img\_public\_id} varchar(255), \texttt{name\_product} varchar(100), \texttt{price} decimal(10,2), \texttt{stock} int. \\
+\texttt{reminder} & \texttt{id\_reminder} int (PK), \texttt{date} date, \texttt{time} time, \texttt{id\_user} int (FK). \\
+\texttt{role} & \texttt{id\_role} int (PK), \texttt{name\_role} varchar(50). \\
+\texttt{tickets} & \texttt{id\_ticket} int (PK), \texttt{ticket\_token} varchar(64), \texttt{id\_order} int (FK), \texttt{id\_user} int (FK), \texttt{id\_agent} int (tanpa FK), \texttt{subject} varchar(150), \texttt{message} text, \texttt{status} enum(OPEN, IN\_PROGRESS, CLOSED), \texttt{created\_at} datetime, \texttt{updated\_at} datetime. \\
+\texttt{ticket\_messages} & \texttt{id\_message} int (PK), \texttt{id\_ticket} int (FK), \texttt{sender\_role} enum(USER, AGENT), \texttt{sender\_id} int (tanpa FK), \texttt{message} text, \texttt{created\_at} datetime. \\
+\texttt{users} & \texttt{id\_user} int (PK), \texttt{foto} varchar(500), \texttt{foto\_public\_id} varchar(255), \texttt{username} varchar(50), \texttt{password} varchar(255) (hash), \texttt{no\_hp} varchar(255), \texttt{email} varchar(100), \texttt{address} text, \texttt{depot} varchar(50), \texttt{id\_role} int (FK). \\
+\texttt{vouchers} & \texttt{id\_voucher} int (PK), \texttt{kode\_voucher} varchar(50), \texttt{judul} varchar(100), \texttt{tipe\_diskon} enum(PERSEN, NOMINAL), \texttt{nilai\_diskon} decimal(10,2), \texttt{minimal\_belanja} decimal(10,2), \texttt{maksimal\_diskon} decimal(10,2), \texttt{berlaku\_sampai} date, \texttt{kuota} int, \texttt{terpakai} int, \texttt{status\_aktif} tinyint(1), \texttt{created\_at} datetime. \\
+\bottomrule
+\end{longtable}
+\normalsize
 
+\section{Relasi Foreign Key}
+
+\begin{longtable}{p{5.2cm}p{8.5cm}}
+\toprule
+\textbf{Kolom} & \textbf{Referensi} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kolom} & \textbf{Referensi} \\
+\midrule
+\endhead
+\texttt{users.id\_role} & \texttt{role.id\_role} \\
+\texttt{agent\_requests.id\_user} & \texttt{users.id\_user} \\
+\texttt{product.id\_agent} & \texttt{users.id\_user} \\
+\texttt{orders.id\_user} & \texttt{users.id\_user} \\
+\texttt{orders.id\_voucher} & \texttt{vouchers.id\_voucher} \\
+\texttt{order\_detail.id\_order} & \texttt{orders.id\_order} \\
+\texttt{order\_detail.id\_product} & \texttt{product.id\_product} \\
+\texttt{order\_detail.id\_voucher} & \texttt{vouchers.id\_voucher} \\
+\texttt{history.id\_user}, \texttt{reminder.id\_user} & \texttt{users.id\_user} \\
+\texttt{history.id\_order} & \texttt{orders.id\_order} \\
+\texttt{tickets.id\_user} & \texttt{users.id\_user} \\
+\texttt{tickets.id\_order} & \texttt{orders.id\_order} \\
+\texttt{ticket\_messages.id\_ticket} & \texttt{tickets.id\_ticket} \\
+\bottomrule
+\end{longtable}
+
+Kolom berikut tidak memiliki foreign key pada dump:
 \begin{itemize}
-    \item \textbf{Tidak} pada kolom NULL berarti kolom didefinisikan \texttt{NOT NULL}.
-    \item \textbf{Ya} pada kolom NULL berarti kolom memperbolehkan nilai \texttt{NULL}.
-    \item Kode \texttt{AI} pada kolom Default berarti atribut \texttt{AUTO\_INCREMENT}.
-    \item Nilai enum hanya dapat diisi dengan salah satu nilai yang tercantum pada tipe kolom.
+    \item \texttt{orders.id\_agent} dan \texttt{tickets.id\_agent}.
+    \item \texttt{ticket\_messages.sender\_id}.
+    \item \texttt{agent\_requests.reviewed\_by}.
 \end{itemize}
-\subsection{Tabel \texttt{agent\_requests}}
+Validasi nilai kolom tersebut bergantung pada aplikasi.
 
-Menyimpan pengajuan pengguna untuk memperoleh peran agent depot.
+Relasi voucher menggunakan \texttt{ON DELETE SET NULL}. Penghapusan user dapat menghapus data terkait pada \texttt{agent\_requests}, \texttt{product}, dan \texttt{tickets}; penghapusan tiket menghapus pesan terkait. Dump juga memuat dua constraint pada \texttt{order\_detail.id\_order}; tinjau sebelum mengubah skema.
 
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_request} & \texttt{int} & Tidak & \texttt{AI} & Primary key pengajuan. \\
-\texttt{id\_user} & \texttt{int} & Tidak & — & ID pengguna yang mengajukan. \\
-\texttt{nama\_depot} & \texttt{varchar(100)} & Tidak & — & Nama depot yang diajukan. \\
-\texttt{no\_hp} & \texttt{varchar(30)} & Tidak & — & Nomor kontak depot. \\
-\texttt{alamat\_depot} & \texttt{text} & Tidak & — & Alamat depot. \\
-\texttt{alasan} & \texttt{text} & Ya & \texttt{NULL} & Alasan atau keterangan pengajuan. \\
-\texttt{status} & \texttt{enum} & Tidak & \texttt{PENDING} & Status pemeriksaan pengajuan: PENDING, APPROVED, atau REJECTED. \\
-\texttt{catatan\_admin} & \texttt{text} & Ya & \texttt{NULL} & Catatan admin ketika memeriksa pengajuan. \\
-\texttt{created\_at} & \texttt{datetime} & Tidak & \shortstack[l]{\texttt{CURRENT\_}\\\texttt{TIMESTAMP}} & Waktu pengajuan dibuat. \\
-\texttt{reviewed\_at} & \texttt{datetime} & Ya & \texttt{NULL} & Waktu pengajuan diperiksa. \\
-\texttt{reviewed\_by} & \texttt{int} & Ya & \texttt{NULL} & ID admin pemeriksa; pada dump tidak didefinisikan sebagai foreign key. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
+\section{Indeks dan Catatan Implementasi}
 
-\subsection{Tabel \texttt{history}}
+Indeks unik terdapat pada \texttt{tickets.ticket\_token} dan \texttt{vouchers.kode\_voucher}. Indeks lain mendukung pencarian berdasarkan ID relasi.
 
-Menyimpan catatan tanggal, waktu, pengguna, dan pesanan.
+Keranjang disimpan pada sesi PHP \texttt{\$\_SESSION['keranjang']}, bukan tabel khusus. Token Midtrans disimpan pada \texttt{order\_detail.snap\_token}, tepatnya pada detail pertama pesanan. Halaman riwayat yang diperiksa membaca data dari \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}; tidak ditemukan penulisan pada tabel \texttt{history} dalam alur tersebut.
 
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_history} & \texttt{int} & Tidak & \texttt{AI} & Primary key catatan riwayat. \\
-\texttt{date} & \texttt{date} & Tidak & — & Tanggal catatan. \\
-\texttt{time} & \texttt{time} & Tidak & — & Waktu catatan. \\
-\texttt{id\_user} & \texttt{int} & Ya & \texttt{NULL} & Referensi pengguna. \\
-\texttt{id\_order} & \texttt{int} & Ya & \texttt{NULL} & Referensi pesanan. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{orders}}
-
-Menyimpan informasi utama transaksi pemesanan.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_order} & \texttt{int} & Tidak & \texttt{AI} & Primary key pesanan. \\
-\texttt{order\_date} & \texttt{datetime} & Ya & \shortstack[l]{\texttt{CURRENT\_}\\\texttt{TIMESTAMP}} & Tanggal dan waktu pesanan. \\
-\texttt{total\_price} & \texttt{decimal(10,2)} & Ya & \texttt{NULL} & Total akhir transaksi. \\
-\texttt{id\_user} & \texttt{int} & Ya & \texttt{NULL} & Pengguna yang membuat pesanan. \\
-\texttt{id\_agent} & \texttt{int} & Ya & \texttt{NULL} & ID agent pada header pesanan; kolom ini tidak memiliki foreign key pada dump. \\
-\texttt{id\_voucher} & \texttt{int} & Ya & \texttt{NULL} & Voucher pada tingkat pesanan. \\
-\texttt{total\_diskon} & \texttt{decimal(10,2)} & Ya & \texttt{0.00} & Total potongan harga pesanan. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{order\_detail}}
-
-Menyimpan item produk, jumlah, subtotal, diskon, status, dan token pembayaran pada pesanan.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_order\_detail} & \texttt{int} & Tidak & \texttt{AI} & Primary key detail pesanan. \\
-\texttt{quantity\_item} & \texttt{int} & Tidak & — & Jumlah unit produk. \\
-\texttt{status} & \texttt{enum} & Tidak & — & Status: SELESAI, DIPROSES, PENGANTARAN, MENUNGGU KONFIRMASI AGENT, MENUNGGU PEMBAYARAN, atau GAGAL. \\
-\texttt{subtotal} & \texttt{decimal(10,2)} & Tidak & — & Subtotal item sebelum alokasi diskon. \\
-\texttt{id\_voucher} & \texttt{int} & Ya & \texttt{NULL} & Referensi voucher pada detail. \\
-\texttt{diskon\_item} & \texttt{decimal(10,2)} & Ya & \texttt{0.00} & Alokasi diskon untuk item. \\
-\texttt{id\_order} & \texttt{int} & Ya & \texttt{NULL} & Referensi pesanan induk. \\
-\texttt{id\_product} & \texttt{int} & Ya & \texttt{NULL} & Produk yang dipesan. \\
-\texttt{snap\_token} & \texttt{varchar(255)} & Ya & \texttt{NULL} & Token Snap yang disimpan pada detail pertama pesanan. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{product}}
-
-Menyimpan informasi produk dan stok yang dikelola agent.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_product} & \texttt{int} & Tidak & \texttt{AI} & Primary key produk. \\
-\texttt{id\_agent} & \texttt{int} & Tidak & — & ID akun agent pemilik produk; foreign key menuju users.id\_user. \\
-\texttt{img} & \texttt{varchar(500)} & Ya & \texttt{NULL} & URL atau nilai lokasi gambar produk. \\
-\texttt{img\_public\_id} & \texttt{varchar(255)} & Ya & \texttt{NULL} & Public ID aset pada Cloudinary. \\
-\texttt{name\_product} & \texttt{varchar(100)} & Tidak & — & Nama produk. \\
-\texttt{price} & \texttt{decimal(10,2)} & Tidak & — & Harga produk. \\
-\texttt{stock} & \texttt{int} & Tidak & — & Jumlah stok produk. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{reminder}}
-
-Menyimpan tanggal dan waktu pengingat pembelian milik pengguna.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_reminder} & \texttt{int} & Tidak & \texttt{AI} & Primary key pengingat. \\
-\texttt{date} & \texttt{date} & Tidak & — & Tanggal pengingat. \\
-\texttt{time} & \texttt{time} & Tidak & — & Waktu pengingat. \\
-\texttt{id\_user} & \texttt{int} & Ya & \texttt{NULL} & Pengguna pemilik pengingat. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{role}}
-
-Menyimpan daftar peran akun aplikasi.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_role} & \texttt{int} & Tidak & \texttt{AI} & Primary key peran. \\
-\texttt{name\_role} & \texttt{varchar(50)} & Tidak & — & Nama peran. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{tickets}}
-
-Menyimpan tiket bantuan yang terkait dengan pengguna dan pesanan.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_ticket} & \texttt{int} & Tidak & \texttt{AI} & Primary key tiket. \\
-\texttt{ticket\_token} & \texttt{varchar(64)} & Ya & \texttt{NULL} & Token untuk mengakses ruang percakapan tiket. \\
-\texttt{id\_order} & \texttt{int} & Ya & \texttt{NULL} & Pesanan yang menjadi konteks tiket. \\
-\texttt{id\_user} & \texttt{int} & Tidak & — & Pengguna pembuat tiket. \\
-\texttt{id\_agent} & \texttt{int} & Ya & \texttt{NULL} & ID agent terkait; tidak memiliki foreign key pada dump. \\
-\texttt{subject} & \texttt{varchar(150)} & Tidak & — & Subjek tiket. \\
-\texttt{message} & \texttt{text} & Tidak & — & Pesan awal atau pesan ringkas terakhir pada tiket. \\
-\texttt{status} & \texttt{enum} & Tidak & \texttt{OPEN} & Status penanganan: OPEN, \texttt{IN\_PROGRESS}, atau CLOSED. \\
-\texttt{created\_at} & \texttt{datetime} & Tidak & \shortstack[l]{\texttt{CURRENT\_}\\\texttt{TIMESTAMP}} & Waktu tiket dibuat. \\
-\texttt{updated\_at} & \texttt{datetime} & Ya & \texttt{NULL} & Waktu pembaruan terakhir; otomatis berubah ketika baris diperbarui. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{ticket\_messages}}
-
-Menyimpan setiap pesan yang dikirim dalam percakapan tiket.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_message} & \texttt{int} & Tidak & \texttt{AI} & Primary key pesan. \\
-\texttt{id\_ticket} & \texttt{int} & Tidak & — & Tiket tempat pesan dikirim. \\
-\texttt{sender\_role} & \texttt{enum} & Tidak & — & Peran pengirim: USER atau AGENT. \\
-\texttt{sender\_id} & \texttt{int} & Tidak & — & ID pengirim; tidak memiliki foreign key karena dapat menunjuk user atau agent. \\
-\texttt{message} & \texttt{text} & Tidak & — & Isi pesan. \\
-\texttt{created\_at} & \texttt{datetime} & Tidak & \shortstack[l]{\texttt{CURRENT\_}\\\texttt{TIMESTAMP}} & Waktu pesan dibuat. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{users}}
-
-Menyimpan akun dan data profil semua peran pengguna.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_user} & \texttt{int} & Tidak & \texttt{AI} & Primary key akun. \\
-\texttt{foto} & \texttt{varchar(500)} & Ya & \texttt{NULL} & URL atau lokasi foto profil. \\
-\texttt{foto\_public\_id} & \texttt{varchar(255)} & Ya & \texttt{NULL} & Public ID foto profil pada Cloudinary. \\
-\texttt{username} & \texttt{varchar(50)} & Tidak & — & Nama akun. \\
-\texttt{password} & \texttt{varchar(255)} & Tidak & — & Hash password akun, bukan password teks biasa. \\
-\texttt{no\_hp} & \texttt{varchar(255)} & Tidak & — & Nomor telepon akun. \\
-\texttt{email} & \texttt{varchar(100)} & Ya & \texttt{NULL} & Alamat email akun. \\
-\texttt{address} & \texttt{text} & Ya & \texttt{NULL} & Alamat pengguna atau depot. \\
-\texttt{depot} & \texttt{varchar(50)} & Ya & \texttt{NULL} & Nama depot yang terkait dengan akun agent. \\
-\texttt{id\_role} & \texttt{int} & Ya & \texttt{NULL} & Peran akun, direlasikan ke tabel role. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\subsection{Tabel \texttt{vouchers}}
-
-Menyimpan kode promosi dan aturan potongan harga.
-
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{3.1cm}p{3.0cm}p{1.5cm}p{2.1cm}p{4.2cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\texttt{id\_voucher} & \texttt{int} & Tidak & \texttt{AI} & Primary key voucher. \\
-\texttt{kode\_voucher} & \texttt{varchar(50)} & Tidak & — & Kode unik voucher. \\
-\texttt{judul} & \texttt{varchar(100)} & Ya & \texttt{NULL} & Judul atau keterangan voucher. \\
-\texttt{tipe\_diskon} & \texttt{enum} & Tidak & \texttt{NOMINAL} & Jenis diskon: PERSEN atau NOMINAL. \\
-\texttt{nilai\_diskon} & \texttt{decimal(10,2)} & Tidak & — & Nilai persentase atau nominal potongan. \\
-\texttt{minimal\_belanja} & \texttt{decimal(10,2)} & Ya & \texttt{0.00} & Nilai minimum belanja. \\
-\texttt{maksimal\_diskon} & \texttt{decimal(10,2)} & Ya & \texttt{NULL} & Batas maksimum potongan. \\
-\texttt{berlaku\_sampai} & \texttt{date} & Ya & \texttt{NULL} & Tanggal akhir masa berlaku. \\
-\texttt{kuota} & \texttt{int} & Ya & \texttt{NULL} & Kolom jumlah kuota voucher. \\
-\texttt{terpakai} & \texttt{int} & Ya & \texttt{0} & Kolom jumlah voucher terpakai. \\
-\texttt{status\_aktif} & \texttt{tinyint(1)} & Ya & \texttt{1} & Penanda aktif atau tidak aktif. \\
-\texttt{created\_at} & \texttt{datetime} & Ya & \shortstack[l]{\texttt{CURRENT\_}\\\texttt{TIMESTAMP}} & Waktu pembuatan voucher. \\
-\bottomrule
-\end{longtable}
-\normalsize
-\setlength{\tabcolsep}{6pt}
-
-\section{Primary Key}
-
-Primary key digunakan sebagai identitas unik setiap baris. Primary key pada seluruh tabel adalah:
-
-\begin{longtable}{p{5cm}p{8.5cm}}
-\toprule
-\textbf{Tabel} & \textbf{Primary Key} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Tabel} & \textbf{Primary Key} \\
-\midrule
-\endhead
-\path{agent_requests} & \texttt{id\_request} \\
-\texttt{history} & \texttt{id\_history} \\
-\texttt{orders} & \texttt{id\_order} \\
-\path{order_detail} & \texttt{id\_order\_detail} \\
-\texttt{product} & \texttt{id\_product} \\
-\texttt{reminder} & \texttt{id\_reminder} \\
-\texttt{role} & \texttt{id\_role} \\
-\texttt{tickets} & \texttt{id\_ticket} \\
-\path{ticket_messages} & \texttt{id\_message} \\
-\texttt{users} & \texttt{id\_user} \\
-\texttt{vouchers} & \texttt{id\_voucher} \\
-\bottomrule
-\end{longtable}
-
-\section{Foreign Key dan Relasi}
-
-Daftar berikut merangkum foreign key yang terdapat pada dump database:
-
-\begin{longtable}{p{3.8cm}p{5.1cm}p{4.6cm}}
-\toprule
-\textbf{Kolom Anak} & \textbf{Kolom Induk} & \textbf{Aturan Referensial} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom Anak} & \textbf{Kolom Induk} & \textbf{Aturan Referensial} \\
-\midrule
-\endhead
-\path{agent_requests.id_user} & \path{users.id_user} & ON DELETE CASCADE \\
-\path{history.id_user} & \path{users.id_user} & Default (RESTRICT/NO ACTION) \\
-\path{history.id_order} & \path{orders.id_order} & Default (RESTRICT/NO ACTION) \\
-\path{orders.id_user} & \path{users.id_user} & Default (RESTRICT/NO ACTION) \\
-\path{orders.id_voucher} & \path{vouchers.id_voucher} & \shortstack[l]{DELETE: SET NULL;\\UPDATE: CASCADE} \\
-\path{order_detail.id_order} & \path{orders.id_order} & Dua constraint: satu CASCADE dan satu aturan default \\
-\path{order_detail.id_voucher} & \path{vouchers.id_voucher} & \shortstack[l]{DELETE: SET NULL;\\UPDATE: CASCADE} \\
-\path{order_detail.id_product} & \path{product.id_product} & Default (RESTRICT/NO ACTION) \\
-\path{product.id_agent} & \path{users.id_user} & \shortstack[l]{DELETE: CASCADE;\\UPDATE: CASCADE} \\
-\path{reminder.id_user} & \path{users.id_user} & Default (RESTRICT/NO ACTION) \\
-\path{tickets.id_order} & \path{orders.id_order} & ON DELETE CASCADE \\
-\path{tickets.id_user} & \path{users.id_user} & \shortstack[l]{DELETE: CASCADE;\\UPDATE: CASCADE} \\
-\path{ticket_messages.id_ticket} & \path{tickets.id_ticket} & \shortstack[l]{DELETE: CASCADE;\\UPDATE: CASCADE} \\
-\path{users.id_role} & \path{role.id_role} & Default (RESTRICT/NO ACTION) \\
-\bottomrule
-\end{longtable}
-
-Beberapa kolom mempunyai makna relasional tetapi tidak diberi foreign key pada dump, yaitu \path{orders.id_agent}, \path{tickets.id_agent}, \path{ticket_messages.sender_id}, dan \path{agent_requests.reviewed_by}. Konsistensi nilai pada kolom tersebut bergantung pada validasi aplikasi atau proses pengelolaan data.
-
-Dump juga memuat dua constraint foreign key yang sama-sama mengacu dari \path{order_detail.id_order} ke \path{orders.id_order}. Kondisi ini dicatat sesuai struktur yang ditemukan dan perlu ditinjau sebelum perubahan skema dilakukan.
-
-\section{Indeks Penting}
-
-Indeks membantu pencarian data berdasarkan kolom tertentu. Selain primary key, dump memuat indeks berikut:
-
-\begin{longtable}{p{4cm}p{4cm}p{5.5cm}}
-\toprule
-\textbf{Tabel} & \textbf{Indeks} & \textbf{Kolom} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Tabel} & \textbf{Indeks} & \textbf{Kolom} \\
-\midrule
-\endhead
-\path{agent_requests} & \path{idx_user_status} & \path{id_user}, status \\
-\path{agent_requests} & \path{idx_status} & status \\
-history & indeks non-unik & \path{id_user}, \path{id_order} \\
-orders & indeks non-unik & \path{id_user}, \path{id_agent}, \path{id_voucher} \\
-\path{order_detail} & indeks non-unik & \path{id_order}, \path{id_product}, \path{id_voucher} \\
-product & indeks non-unik & \path{id_agent} \\
-reminder & indeks non-unik & \path{id_user} \\
-tickets & \path{idx_ticket_token} (UNIQUE) & \path{ticket_token} \\
-tickets & indeks non-unik & \path{id_order}, \path{id_user} \\
-\path{ticket_messages} & indeks non-unik & \path{id_ticket} \\
-users & indeks non-unik & \path{id_role} \\
-vouchers & \path{kode_voucher} (UNIQUE) & \path{kode_voucher} \\
-\bottomrule
-\end{longtable}
-
-\section{Catatan Implementasi}
-
-Keranjang belanja disimpan pada sesi PHP melalui \texttt{\$\_SESSION['keranjang']} dan bukan pada tabel khusus keranjang. Data pesanan yang sudah dibuat disimpan pada tabel \path{orders} dan \path{order_detail}. Token Midtrans disimpan pada kolom \path{order_detail.snap_token}; implementasi checkout menempatkan token pada baris detail pertama dari pesanan.
-
-Aplikasi menggunakan tabel \texttt{history} pada skema database, tetapi halaman riwayat user dan agent yang ditinjau menyusun tampilan riwayat dari tabel pesanan, detail pesanan, dan produk. Tidak ditemukan penulisan data ke tabel \texttt{history} pada alur halaman tersebut dalam source archive.
-
-Kolom \texttt{kuota} dan \texttt{terpakai} tersedia pada tabel voucher. Keberadaan kolom tidak dengan sendirinya membuktikan bahwa pembatasan kuota dijalankan pada setiap proses checkout; aturan yang aktif harus diperiksa pada kode validasi voucher.
+Kolom \texttt{kuota} dan \texttt{terpakai} tersedia pada tabel voucher. Keberadaannya tidak otomatis membuktikan pembatasan kuota diterapkan oleh proses checkout.

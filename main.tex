@@ -1,8 +1,10 @@
 % !TeX program = pdflatex
 % Manual Book Aplikasi GalonKu
-% Kompilasi yang disarankan:
+%
+% Kompilasi:
 %   mkdir -p build
-%   latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+%   latexmk -pdf -interaction=nonstopmode -halt-on-error \
+%       -file-line-error -outdir=build main.tex
 
 \documentclass[12pt,a4paper,oneside]{report}
 
@@ -35,12 +37,53 @@
 \usepackage{enumitem}
 \usepackage{amsmath}
 
-% Hyperref dimuat setelah sebagian besar paket dokumen.
-\usepackage[unicode,hidelinks]{hyperref}
+% =========================================================
+% 4. TIKZ DAN LIBRARY DIAGRAM
+% =========================================================
+\usepackage{tikz}
+
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    shapes.misc,
+    calc,
+    fit,
+    backgrounds,
+    matrix
+}
 
 % =========================================================
-% 4. KONFIGURASI DOKUMEN
+% 5. HYPERREF DAN METADATA PDF
 % =========================================================
+\usepackage[
+    unicode,
+    hidelinks,
+    pdfpagelabels,
+    hypertexnames=false
+]{hyperref}
+
+\hypersetup{
+    pdftitle={Manual Book Aplikasi GalonKu},
+    pdfsubject={
+        Panduan Instalasi, Konfigurasi, dan Penggunaan
+        Aplikasi GalonKu
+    },
+    pdfkeywords={
+        GalonKu,
+        manual book,
+        PHP,
+        MySQL,
+        aplikasi pemesanan
+    },
+    pdfcreator={LaTeX}
+}
+
+% =========================================================
+% 6. KONFIGURASI DOKUMEN
+% =========================================================
+
+% Kedalaman penomoran dan daftar isi.
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
 
@@ -51,46 +94,53 @@
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
 
-% Memberi ruang tambahan bagi LaTeX untuk memecah baris panjang.
-% Ini membantu menghindari teks keluar dari margin tanpa memaksa
-% seluruh paragraf menjadi rata kiri.
+% Ruang tambahan untuk pemenggalan baris.
 \setlength{\emergencystretch}{3em}
 
-% Pengaturan daftar agar konsisten.
-\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+% Pengaturan daftar.
+\setlist{
+    topsep=4pt,
+    itemsep=2pt,
+    parsep=0pt
+}
+
 \setlist[enumerate]{leftmargin=*}
 \setlist[itemize]{leftmargin=*}
 
-% Pengaturan longtable agar mengikuti lebar area teks.
+% Pengaturan longtable.
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
 
-% Lokasi pencarian gambar. File gambar bersifat opsional.
-\graphicspath{{gambar/}{gambar/diagram/}{gambar/screenshot/}}
-
-% Metadata PDF.
-\hypersetup{
-    pdftitle={Manual Book Aplikasi GalonKu},
-    pdfsubject={Panduan Instalasi, Konfigurasi, dan Penggunaan Aplikasi GalonKu},
-    pdfkeywords={GalonKu, manual book, PHP, MySQL, aplikasi pemesanan},
-    pdfcreator={LaTeX}
+% Lokasi pencarian gambar.
+\graphicspath{
+    {gambar/}
+    {gambar/diagram/}
+    {gambar/screenshot/}
 }
 
 % =========================================================
-% 5. IDENTITAS DOKUMEN
+% 7. IDENTITAS DOKUMEN
 % =========================================================
-% Silakan ubah nilai berikut sesuai identitas penyusun.
-\newcommand{\NamaPenyusun}{Galonku Team}
-\newcommand{\ProgramStudi}{Teknologi Rekayasa Perangkat Lunak}
-\newcommand{\Institusi}{Politeknik Negeri Batam}
-\newcommand{\TahunDokumen}{2026}
-\newcommand{\VersiDokumen}{efce1a3a2d53c18e3221253da3262227d294ceab-dirty}
 
-% Nama lampiran pada kelas report berbahasa Indonesia.
+\newcommand{\NamaPenyusun}{Galonku Team}
+
+\newcommand{\ProgramStudi}{
+    Teknologi Rekayasa Perangkat Lunak
+}
+
+\newcommand{\Institusi}{Politeknik Negeri Batam}
+
+\newcommand{\TahunDokumen}{2026}
+
+\newcommand{\VersiDokumen}{
+    efce1a3a2d53c18e3221253da3262227d294ceab-dirty
+}
+
+% Nama lampiran untuk kelas report berbahasa Indonesia.
 \renewcommand{\appendixname}{Lampiran}
 
 % =========================================================
-% 6. AWAL DOKUMEN
+% 8. AWAL DOKUMEN
 % =========================================================
 \begin{document}
 
@@ -150,8 +200,9 @@
 % ---------------------------------------------------------
 % IDENTITAS DOKUMEN DAN BAGIAN AWAL
 % ---------------------------------------------------------
+
+% Nomor halaman bagian awal.
 \pagenumbering{roman}
-\setcounter{page}{1}
 
 \chapter*{Identitas Dokumen}
 \addcontentsline{toc}{chapter}{Identitas Dokumen}
@@ -159,51 +210,76 @@
 \begin{center}
 	\begin{tabular}{|p{4cm}|p{8cm}|}
 		\hline
-		Nama dokumen     & Manual Book Aplikasi GalonKu                   \\
+		Nama dokumen
+		 & Manual Book Aplikasi GalonKu                   \\
 		\hline
-		Jenis dokumen    & Panduan instalasi, konfigurasi, dan penggunaan \\
+		Jenis dokumen
+		 & Panduan instalasi, konfigurasi, dan penggunaan \\
 		\hline
-		Versi dokumen    & \VersiDokumen                                  \\
+		Versi dokumen
+		 & \VersiDokumen                                  \\
 		\hline
-		Tahun penyusunan & \TahunDokumen                                  \\
+		Tahun penyusunan
+		 & \TahunDokumen                                  \\
 		\hline
-		Penyusun         & \NamaPenyusun                                  \\
+		Penyusun
+		 & \NamaPenyusun                                  \\
 		\hline
-		Program studi    & \ProgramStudi                                  \\
+		Program studi
+		 & \ProgramStudi                                  \\
 		\hline
-		Institusi        & \Institusi                                     \\
+		Institusi
+		 & \Institusi                                     \\
 		\hline
 	\end{tabular}
 \end{center}
 
 \clearpage
 
+% ---------------------------------------------------------
+% KATA PENGANTAR
+% ---------------------------------------------------------
+
 \chapter*{Kata Pengantar}
 \addcontentsline{toc}{chapter}{Kata Pengantar}
 
-Manual book ini disusun sebagai panduan penggunaan dan pengelolaan
-aplikasi GalonKu. Dokumen ini mencakup gambaran umum sistem,
-spesifikasi teknis, struktur aplikasi, instalasi, panduan penggunaan
-untuk user, agent, dan admin, alur proses bisnis, struktur database,
-pemeliharaan, serta penyelesaian masalah.
+Manual book ini disusun sebagai panduan penggunaan dan
+pengelolaan aplikasi GalonKu. Dokumen ini mencakup
+gambaran umum sistem, spesifikasi teknis, struktur aplikasi,
+instalasi, panduan penggunaan untuk user, agent, dan admin,
+alur proses bisnis, struktur database, pemeliharaan,
+serta penyelesaian masalah.
 
-Dokumen ini juga dilengkapi dengan lampiran teknis yang memuat
-struktur direktori, kamus data, diagram sistem, alur transaksi,
-status proses, data pengujian, dan referensi teknologi. Informasi
-tersebut dimaksudkan untuk membantu proses instalasi, penggunaan,
-pemeriksaan, dan pemeliharaan aplikasi.
+Dokumen ini juga dilengkapi dengan lampiran teknis yang
+memuat struktur direktori, kamus data, diagram sistem,
+alur transaksi, status proses, data pengujian, dan
+referensi teknologi. Informasi tersebut dimaksudkan untuk
+membantu proses instalasi, penggunaan, pemeriksaan,
+dan pemeliharaan aplikasi.
 
-Isi manual book perlu disesuaikan kembali apabila terdapat perubahan
-pada source code, struktur database, konfigurasi layanan eksternal,
-atau prosedur operasional GalonKu.
+Isi manual book perlu disesuaikan kembali apabila terdapat
+perubahan pada source code, struktur database, konfigurasi
+layanan eksternal, atau prosedur operasional GalonKu.
 
 \clearpage
+
+% ---------------------------------------------------------
+% DAFTAR ISI
+% ---------------------------------------------------------
 
 \tableofcontents
 \clearpage
 
+% ---------------------------------------------------------
+% DAFTAR GAMBAR
+% ---------------------------------------------------------
+
 \listoffigures
 \clearpage
+
+% ---------------------------------------------------------
+% DAFTAR TABEL
+% ---------------------------------------------------------
 
 \listoftables
 \clearpage
@@ -211,8 +287,12 @@ atau prosedur operasional GalonKu.
 % ---------------------------------------------------------
 % ISI UTAMA
 % ---------------------------------------------------------
+
+% Menggunakan nomor halaman Arab.
+% hypertexnames=false mencegah benturan anchor PDF
+% antara halaman romawi dan halaman Arab.
+
 \pagenumbering{arabic}
-\setcounter{page}{1}
 
 \input{bab/01-pendahuluan}
 \input{bab/02-gambaran-umum}
@@ -230,6 +310,7 @@ atau prosedur operasional GalonKu.
 % ---------------------------------------------------------
 % LAMPIRAN
 % ---------------------------------------------------------
+
 \appendix
 
 \input{lampiran/a-struktur-direktori}
@@ -243,4 +324,7 @@ atau prosedur operasional GalonKu.
 \input{lampiran/i-akun-pengujian}
 \input{lampiran/j-referensi}
 
+% =========================================================
+% AKHIR DOKUMEN
+% =========================================================
 \end{document}

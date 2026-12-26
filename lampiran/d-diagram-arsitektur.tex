@@ -2,84 +2,53 @@
 
 \section{Arsitektur Umum}
 
-GalonKu merupakan aplikasi web dengan backend PHP prosedural. Pengguna berinteraksi melalui browser. Halaman dipisahkan berdasarkan peran user, agent, dan admin, sedangkan pemrosesan aksi ditempatkan pada direktori \texttt{action/}. Data operasional disimpan di MySQL. Integrasi layanan eksternal digunakan untuk pembayaran dan penyimpanan media.
+GalonKu menggunakan PHP prosedural sebagai backend, browser sebagai antarmuka, MySQL untuk penyimpanan data, serta Midtrans dan Cloudinary sebagai layanan eksternal.
 
-\clearpage
-{\small
-\begin{verbatim}
-+-------------------+   +-------------------+   +-------------------+
-|       USER        |   |       AGENT       |   |       ADMIN       |
-| katalog, pesanan  |   | produk, pesanan   |   | akun, pengajuan   |
-| checkout, tiket   |   | invoice, tiket    |   | role, dashboard   |
-+---------+---------+   +---------+---------+   +---------+---------+
-          |                       |                       |
-          +-----------------------+-----------------------+
-                                  |
-                           Browser / HTTP
-                                  |
-                                  v
-                    +---------------------------+
-                    |      APLIKASI GALONKU     |
-                    |                           |
-                    | PHP procedural            |
-                    | - root pages              |
-                    | - user/                   |
-                    | - agent/                  |
-                    | - admin/                  |
-                    | - action/                 |
-                    | - layout/                 |
-                    +-------------+-------------+
-                                  |
-                   +--------------+--------------+
-                   |                             |
-                   v                             v
-          +------------------+          +-------------------+
-          |   MySQL          |          | Layanan Eksternal |
-          |   db_toko        |          |                   |
-          |                  |          | Midtrans Snap     |
-          | 11 tabel         |          | Cloudinary        |
-          +------------------+          +-------------------+
-\end{verbatim}
-}
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1.1cm and 1.1cm,
+    box/.style={draw, rounded corners, align=center, minimum width=3.2cm, minimum height=0.9cm, font=\small},
+    flow/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (browser) {Browser\\User, Agent, Admin};
+\node[box, below=of browser] (app) {Aplikasi GalonKu\\PHP: root, user/, agent/, admin/, action/};
+\node[box, below left=1.2cm and 0.2cm of app] (db) {MySQL\\db\_toko};
+\node[box, below=1.2cm of app] (mid) {Midtrans Snap};
+\node[box, below right=1.2cm and 0.2cm of app] (cloud) {Cloudinary};
+\draw[flow] (browser) -- (app);
+\draw[flow] (app) -- (db);
+\draw[flow] (app) -- (mid);
+\draw[flow] (app) -- (cloud);
+\end{tikzpicture}
+\end{center}
 
-\section{Komponen Aplikasi}
+\section{Komponen}
 
 \begin{longtable}{p{3.5cm}p{9.8cm}}
 \toprule
-\textbf{Komponen} & \textbf{Tanggung Jawab} \\
+\textbf{Komponen} & \textbf{Fungsi} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Komponen} & \textbf{Tanggung Jawab} \\
+\textbf{Komponen} & \textbf{Fungsi} \\
 \midrule
 \endhead
-Browser & Menampilkan antarmuka dan menjalankan interaksi sisi klien menggunakan HTML, CSS, serta JavaScript. \\
-PHP pages & Menangani autentikasi, pemeriksaan sesi/peran, pengambilan data, dan penyajian halaman berdasarkan peran. \\
-Direktori \texttt{action/} & Menangani proses yang dikirim melalui form atau permintaan AJAX, termasuk notifikasi pembayaran. \\
-MySQL / \texttt{db\textunderscore toko} & Menyimpan akun, peran, produk, pesanan, detail pesanan, voucher, pengajuan agent, tiket, pesan tiket, dan reminder. \\
-Midtrans Snap & Menyediakan halaman atau antarmuka pembayaran dan mengirim notifikasi status transaksi ke endpoint aplikasi. \\
-Cloudinary & Menyimpan dan menyediakan aset media yang digunakan untuk gambar produk dan foto profil. \\
-Composer & Mengelola dependensi PHP; arsip \texttt{composer.lock} mengunci \texttt{midtrans/midtrans-php} versi 2.6.2. \\
+Browser & Menampilkan halaman dan menjalankan HTML, CSS, serta JavaScript. \\
+PHP & Menangani halaman, sesi, hak akses, dan proses aplikasi. \\
+\texttt{action/} & Memproses form, AJAX, transaksi, dan webhook pembayaran. \\
+MySQL & Menyimpan akun, produk, pesanan, voucher, reminder, dan tiket. \\
+Midtrans Snap & Menyediakan proses pembayaran dan notifikasi transaksi. \\
+Cloudinary & Menyimpan dan menyajikan gambar produk serta foto profil. \\
+Composer & Mengelola dependensi PHP, termasuk Midtrans PHP SDK. \\
 \bottomrule
 \end{longtable}
 
-\section{Pemetaan Peran ke Modul}
+\section{Modul Berdasarkan Peran}
 
-\begin{longtable}{p{2.5cm}p{10.8cm}}
-\toprule
-\textbf{Peran} & \textbf{Modul Utama} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Peran} & \textbf{Modul Utama} \\
-\midrule
-\endhead
-User & Registrasi dan login, katalog produk, detail produk, keranjang, checkout, pembayaran, pesanan, invoice, riwayat, profil, pengajuan agent, reminder, dan tiket bantuan. \\
-Agent & Dashboard, pengelolaan produk dan stok, pesanan masuk, pembaruan status pesanan, invoice, riwayat, profil, serta tiket pelanggan. \\
-Admin & Dashboard administrasi, pengelolaan akun pengguna, serta peninjauan dan keputusan pengajuan agent. \\
-\bottomrule
-\end{longtable}
+\begin{itemize}
+    \item \textbf{User:} katalog, keranjang, checkout, pembayaran, pesanan, profil, reminder, dan tiket.
+    \item \textbf{Agent:} produk, stok, pesanan, invoice, profil, dan tiket.
+    \item \textbf{Admin:} dashboard, akun pengguna, dan pengajuan agent.
+\end{itemize}
 
-\section{Batas Integrasi}
-
-Komunikasi aplikasi dengan MySQL dilakukan melalui koneksi yang didefinisikan pada \texttt{koneksi.php}. Proses pembayaran menggunakan pustaka PHP Midtrans yang dipasang melalui Composer. Proses unggah dan penghapusan aset Cloudinary bergantung pada konfigurasi eksternal yang tidak disertakan dalam arsip source yang diperiksa.
+Koneksi database diatur melalui \texttt{koneksi.php}. Konfigurasi Midtrans dan Cloudinary berada pada file eksternal yang tidak disertakan dalam arsip source.
