@@ -1,0 +1,494 @@
+
+\chapter{Gambaran Umum Aplikasi}
+
+\section{Gambaran Umum Sistem}
+
+GalonKu merupakan aplikasi berbasis web yang mengintegrasikan aktivitas pemesanan produk depot, pengelolaan produk, administrasi pengguna, dan pelayanan pelanggan dalam satu sistem. Aplikasi ini menghubungkan pelanggan sebagai pihak yang melakukan pemesanan dengan pemilik depot sebagai pihak yang menyediakan produk.
+
+Sistem memiliki tiga jenis pengguna utama, yaitu \textit{user}, \textit{agent}, dan \textit{admin}. Setiap jenis pengguna memiliki halaman dan hak akses yang disesuaikan dengan fungsi masing-masing.
+
+Secara umum, interaksi antar pengguna dalam aplikasi GalonKu dapat digambarkan sebagai berikut.
+
+\begin{figure}[H]
+	\centering
+	\begin{verbatim}
+                    GALONKU
+                       |
+          +------------+------------+
+          |            |            |
+         USER         AGENT        ADMIN
+          |            |            |
+      Pemesanan     Produk       Pengguna
+      Pembayaran    Stok         Pengajuan
+      Riwayat       Pesanan      Hak Akses
+      Reminder      Tiket
+      Tiket         Profil
+          |            |            |
+          +------------+------------+
+                       |
+                    DATABASE
+                       |
+              +--------+--------+
+              |                 |
+           MIDTRANS         CLOUDINARY
+          Pembayaran       Penyimpanan
+                            Gambar
+    \end{verbatim}
+	\caption{Gambaran umum sistem GalonKu}
+	\label{fig:gambaran-umum-galonku}
+\end{figure}
+
+Dalam operasionalnya, aplikasi menerima permintaan dari pengguna melalui browser. Permintaan tersebut diproses oleh aplikasi PHP, kemudian aplikasi berkomunikasi dengan database MySQL untuk mengambil atau menyimpan informasi yang dibutuhkan.
+
+Selain database, GalonKu terhubung dengan dua layanan eksternal. Midtrans digunakan untuk menangani proses pembayaran, sedangkan Cloudinary digunakan untuk penyimpanan dan pengelolaan gambar produk maupun foto profil pengguna.
+
+Dengan susunan tersebut, masing-masing bagian mempunyai tanggung jawab yang saling berkaitan dalam mendukung proses bisnis aplikasi.
+
+\section{Tujuan dan Fungsi Sistem}
+
+Secara operasional, GalonKu menyediakan beberapa fungsi utama yang digunakan oleh pelanggan, pemilik depot, dan administrator.
+
+\subsection{Pengelolaan Pengguna}
+
+Sistem menyediakan fasilitas registrasi dan autentikasi untuk mengidentifikasi pengguna yang mengakses aplikasi. Setiap akun memiliki identitas dan jenis peran yang menentukan halaman serta fitur yang dapat digunakan.
+
+Pengelolaan pengguna juga mencakup proses pengajuan pendaftaran agent dan pengaturan hak akses melalui halaman administrasi.
+
+\subsection{Pengelolaan Produk}
+
+Sistem menyediakan fasilitas bagi agent untuk mengelola produk yang disediakan oleh depot. Informasi produk meliputi nama produk, harga, stok, dan gambar.
+
+Informasi tersebut digunakan oleh aplikasi untuk menampilkan katalog kepada pelanggan dan menjadi referensi dalam proses pemesanan.
+
+\subsection{Pengelolaan Transaksi}
+
+Sistem menyediakan proses pemesanan yang dimulai dari pemilihan produk, pengelolaan keranjang, penggunaan voucher, hingga checkout.
+
+Setiap transaksi yang berhasil dibuat disimpan dalam database. Informasi transaksi terdiri atas data utama pesanan dan rincian produk yang dipesan.
+
+\subsection{Pembayaran}
+
+GalonKu menggunakan layanan Midtrans Snap untuk menghubungkan transaksi dengan proses pembayaran elektronik. Sistem menyediakan mekanisme pembuatan transaksi pembayaran dan penerimaan notifikasi pembayaran melalui webhook.
+
+Informasi hasil pembayaran digunakan untuk menentukan status pesanan sebelum dilanjutkan ke proses pemenuhan oleh agent.
+
+\subsection{Pelayanan Pelanggan}
+
+Sistem menyediakan fasilitas tiket sebagai media komunikasi antara pelanggan dan agent. Pelanggan dapat membuat tiket berdasarkan transaksi yang dilakukan, sedangkan agent dapat melihat dan membalas pesan melalui halaman pengelolaan tiket.
+
+\subsection{Pengingat Pembelian}
+
+Sistem menyediakan fitur reminder yang memungkinkan pelanggan mengatur jadwal pengingat pembelian. Pengguna dapat menentukan jadwal secara manual dan memanfaatkan rekomendasi waktu pembelian berdasarkan riwayat transaksi yang tersedia.
+
+\section{Aktor dan Hak Akses}
+
+Aplikasi GalonKu menggunakan pembagian hak akses berdasarkan jenis peran atau \textit{role}. Pembagian ini digunakan untuk membedakan aktivitas dan fasilitas yang tersedia bagi setiap pengguna.
+
+Terdapat tiga aktor utama dalam sistem, yaitu sebagai berikut.
+
+\subsection{User}
+
+User merupakan pelanggan yang menggunakan aplikasi untuk mencari dan melakukan pemesanan produk depot.
+
+Hak akses dan aktivitas user meliputi:
+
+\begin{enumerate}
+	\item Melakukan registrasi dan login.
+	\item Melihat katalog dan detail produk.
+	\item Mencari dan menyaring produk.
+	\item Melihat informasi depot.
+	\item Mengelola keranjang belanja.
+	\item Menggunakan voucher diskon.
+	\item Melakukan checkout dan pembayaran.
+	\item Melihat status serta riwayat pesanan.
+	\item Melihat dan mencetak invoice.
+	\item Mengelola informasi profil.
+	\item Mengajukan pendaftaran sebagai agent.
+	\item Mengelola jadwal reminder.
+	\item Membuat tiket dan mengirim pesan kepada agent.
+\end{enumerate}
+
+\subsection{Agent}
+
+Agent merupakan pemilik atau pengelola depot yang menyediakan produk dalam aplikasi GalonKu.
+
+Hak akses dan aktivitas agent meliputi:
+
+\begin{enumerate}
+	\item Melakukan login ke halaman agent.
+	\item Melihat ringkasan aktivitas melalui dashboard.
+	\item Mengelola data produk.
+	\item Mengatur harga dan stok produk.
+	\item Mengunggah dan mengelola gambar produk.
+	\item Melihat pesanan pelanggan.
+	\item Memproses pesanan dan memperbarui statusnya.
+	\item Melihat riwayat transaksi.
+	\item Melihat dan mencetak invoice.
+	\item Melihat serta membalas tiket pelanggan.
+	\item Mengelola informasi profil dan depot.
+\end{enumerate}
+
+\subsection{Admin}
+
+Admin merupakan pengguna yang bertanggung jawab terhadap pengelolaan administrasi aplikasi.
+
+Hak akses dan aktivitas admin meliputi:
+
+\begin{enumerate}
+	\item Melakukan login ke halaman administrasi.
+	\item Melihat dashboard admin.
+	\item Melihat data pengguna.
+	\item Menambahkan dan mengubah data pengguna.
+	\item Menghapus akun pengguna.
+	\item Mengelola hak akses berdasarkan role.
+	\item Melihat pengajuan pendaftaran agent.
+	\item Menyetujui pengajuan pendaftaran agent.
+	\item Menolak pengajuan pendaftaran agent.
+	\item Melihat status dan informasi pengajuan yang telah diproses.
+\end{enumerate}
+
+\subsection{Matriks Hak Akses}
+
+Untuk memperlihatkan perbedaan hak akses setiap aktor, berikut matriks pembagian fitur dalam aplikasi GalonKu.
+
+\begin{table}[H]
+	\centering
+	\caption{Matriks hak akses pengguna GalonKu}
+	\label{tab:hak-akses-galonku}
+	\small
+	\begin{tabular}{|p{7cm}|c|c|c|}
+		\hline
+		\textbf{Fitur}               & \textbf{User} & \textbf{Agent} & \textbf{Admin} \\
+		\hline
+		Registrasi dan login         & Ya            & Ya             & Ya             \\
+		\hline
+		Melihat katalog produk       & Ya            & -              & -              \\
+		\hline
+		Melihat detail produk        & Ya            & -              & -              \\
+		\hline
+		Mengelola keranjang          & Ya            & -              & -              \\
+		\hline
+		Menggunakan voucher          & Ya            & -              & -              \\
+		\hline
+		Checkout dan pembayaran      & Ya            & -              & -              \\
+		\hline
+		Mengelola produk             & -             & Ya             & -              \\
+		\hline
+		Mengelola stok               & -             & Ya             & -              \\
+		\hline
+		Mengelola pesanan            & -             & Ya             & -              \\
+		\hline
+		Melihat riwayat transaksi    & Ya            & Ya             & -              \\
+		\hline
+		Melihat invoice              & Ya            & Ya             & -              \\
+		\hline
+		Menggunakan sistem tiket     & Ya            & Ya             & -              \\
+		\hline
+		Mengelola reminder           & Ya            & -              & -              \\
+		\hline
+		Mengelola profil             & Ya            & Ya             & -              \\
+		\hline
+		Mengelola data pengguna      & -             & -              & Ya             \\
+		\hline
+		Mengelola hak akses pengguna & -             & -              & Ya             \\
+		\hline
+		Meninjau pengajuan agent     & -             & -              & Ya             \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Keterangan:
+
+\begin{itemize}
+	\item Ya: Fitur tersedia untuk jenis pengguna tersebut.
+	\item -: Fitur tidak termasuk dalam hak akses utama pengguna tersebut.
+\end{itemize}
+
+\section{Modul Utama Aplikasi}
+
+Aplikasi GalonKu terdiri atas beberapa modul yang saling berhubungan untuk mendukung keseluruhan proses operasional sistem.
+
+\subsection{Modul Autentikasi dan Pengguna}
+
+Modul autentikasi menangani proses registrasi, login, pengelolaan session, serta identifikasi jenis pengguna.
+
+Informasi akun dan hak akses disimpan dalam tabel \texttt{users} dan \texttt{role}. Selain itu, proses pengajuan menjadi agent dikelola melalui tabel \texttt{agent\_requests}.
+
+\subsection{Modul Katalog dan Produk}
+
+Modul katalog menyediakan informasi produk yang dapat dilihat pelanggan. Data yang ditampilkan berasal dari produk yang dikelola oleh agent.
+
+Modul pengelolaan produk digunakan agent untuk menambahkan, mengubah, dan menghapus produk, termasuk mengatur harga, jumlah stok, serta gambar produk.
+
+Data produk disimpan dalam tabel \texttt{product}, sedangkan gambar dikelola melalui layanan Cloudinary.
+
+\subsection{Modul Keranjang dan Pemesanan}
+
+Modul keranjang digunakan untuk menampung produk yang dipilih pelanggan sebelum melakukan checkout.
+
+Data keranjang disimpan sementara menggunakan session PHP. Ketika pelanggan menyelesaikan checkout, sistem membuat transaksi ke dalam tabel \texttt{orders} dan menyimpan rincian barang dalam tabel \texttt{order\_detail}.
+
+\subsection{Modul Voucher}
+
+Modul voucher digunakan untuk memberikan potongan harga berdasarkan ketentuan voucher yang tersedia.
+
+Sistem mengenali dua jenis diskon, yaitu diskon persentase dan diskon nominal. Ketentuan voucher mencakup kode voucher, minimal belanja, nilai diskon, maksimal diskon, dan masa berlaku.
+
+Informasi voucher disimpan dalam tabel \texttt{vouchers} dan digunakan pada proses transaksi.
+
+\subsection{Modul Pembayaran}
+
+Modul pembayaran menghubungkan GalonKu dengan Midtrans Snap.
+
+Sistem membuat transaksi pembayaran berdasarkan pesanan pelanggan, menerima Snap Token, dan menyediakan antarmuka pembayaran melalui Midtrans.
+
+Pemberitahuan hasil pembayaran diterima melalui mekanisme webhook untuk memperbarui status pesanan dalam database.
+
+\subsection{Modul Pemenuhan Pesanan}
+
+Modul ini digunakan agent untuk menangani pesanan yang telah masuk ke sistem.
+
+Agent dapat memperbarui status pemenuhan pesanan sesuai tahapan yang tersedia, yaitu:
+
+\begin{itemize}
+	\item \texttt{MENUNGGU PEMBAYARAN}
+	\item \texttt{MENUNGGU KONFIRMASI AGENT}
+	\item \texttt{DIPROSES}
+	\item \texttt{PENGANTARAN}
+	\item \texttt{SELESAI}
+	\item \texttt{GAGAL}
+\end{itemize}
+
+Status tersebut disimpan pada tabel \texttt{order\_detail}.
+
+\subsection{Modul Riwayat dan Invoice}
+
+Modul ini menyediakan informasi transaksi yang telah dilakukan pelanggan maupun transaksi yang dikelola agent.
+
+Informasi ditampilkan berdasarkan data pesanan dan rincian produk yang tersimpan dalam database. Invoice menyajikan informasi transaksi yang dapat dilihat dan dicetak melalui browser.
+
+\subsection{Modul Layanan Pelanggan}
+
+Modul layanan pelanggan menggunakan sistem tiket untuk menghubungkan pelanggan dengan agent.
+
+Data utama tiket disimpan dalam tabel \texttt{tickets}, sedangkan riwayat percakapan disimpan dalam tabel \texttt{ticket\_messages}.
+
+Setiap tiket memiliki status yang menunjukkan kondisi penanganannya, yaitu \texttt{OPEN}, \texttt{IN\_PROGRESS}, dan \texttt{CLOSED}.
+
+\subsection{Modul Reminder}
+
+Modul reminder digunakan pelanggan untuk mengatur jadwal pengingat pembelian.
+
+Informasi jadwal disimpan dalam tabel \texttt{reminder}. Sistem menampilkan pengingat melalui komponen popup pada halaman aplikasi yang mendukung fitur tersebut.
+
+Modul ini juga menyediakan perhitungan rekomendasi interval pembelian berdasarkan riwayat transaksi pelanggan.
+
+\subsection{Modul Administrasi}
+
+Modul administrasi digunakan admin untuk mengelola akun pengguna dan proses pengajuan agent.
+
+Admin dapat melihat data pengguna, mengelola informasi akun dan role, serta memberikan keputusan terhadap pengajuan pendaftaran agent.
+
+\section{Alur Kerja Sistem}
+
+Alur kerja GalonKu melibatkan interaksi antara pelanggan, pemilik depot, administrator, database, dan layanan eksternal.
+
+Berikut beberapa proses utama yang menggambarkan hubungan antarbagian dalam aplikasi.
+
+\subsection{Alur Pemesanan Produk}
+
+Proses pemesanan dimulai ketika pelanggan memilih produk dari katalog sampai transaksi berhasil dibuat.
+
+Tahapannya adalah sebagai berikut.
+
+\begin{enumerate}
+	\item Pelanggan melakukan login ke aplikasi.
+	\item Pelanggan membuka katalog dan memilih produk.
+	\item Produk ditambahkan ke keranjang.
+	\item Pelanggan mengatur jumlah produk yang akan dibeli.
+	\item Pelanggan dapat menggunakan voucher jika memenuhi ketentuan.
+	\item Pelanggan melanjutkan ke halaman checkout.
+	\item Sistem memeriksa data produk dan ketersediaan stok.
+	\item Sistem menghitung subtotal, diskon, dan total transaksi.
+	\item Sistem menyimpan transaksi dan rincian produk ke database.
+	\item Sistem memperbarui stok berdasarkan jumlah produk yang dipesan.
+	\item Transaksi dilanjutkan ke proses pembayaran.
+\end{enumerate}
+
+\subsection{Alur Pembayaran}
+
+Setelah transaksi dibuat, pelanggan melanjutkan pembayaran melalui Midtrans Snap.
+
+Tahapan pembayaran meliputi:
+
+\begin{enumerate}
+	\item Aplikasi menyiapkan data transaksi pembayaran.
+	\item Aplikasi meminta Snap Token kepada Midtrans.
+	\item Midtrans memberikan token pembayaran.
+	\item Pelanggan membuka antarmuka pembayaran Midtrans.
+	\item Pelanggan memilih metode pembayaran yang tersedia.
+	\item Midtrans memproses transaksi pembayaran.
+	\item Midtrans mengirim notifikasi hasil transaksi melalui webhook.
+	\item Aplikasi menerima notifikasi dan memperbarui status pesanan.
+\end{enumerate}
+
+\subsection{Alur Pemenuhan Pesanan}
+
+Setelah pembayaran berhasil, pesanan akan masuk ke proses penanganan agent.
+
+Tahapannya meliputi:
+
+\begin{enumerate}
+	\item Agent membuka halaman pesanan.
+	\item Agent melihat pesanan yang menunggu konfirmasi.
+	\item Agent mulai memproses pesanan.
+	\item Agent memperbarui status menjadi \texttt{DIPROSES}.
+	\item Pesanan dilanjutkan ke tahap \texttt{PENGANTARAN}.
+	\item Setelah proses pemenuhan selesai, status diperbarui menjadi \texttt{SELESAI}.
+	\item Pelanggan dapat melihat perubahan status melalui halaman pesanan.
+\end{enumerate}
+
+\subsection{Alur Pengelolaan Agent}
+
+Pengelolaan agent melibatkan pelanggan yang mengajukan pendaftaran dan admin yang memeriksa pengajuan tersebut.
+
+Prosesnya dimulai ketika user mengisi formulir pengajuan agent. Sistem kemudian menyimpan informasi pengajuan dengan status \texttt{PENDING}.
+
+Admin dapat memberikan salah satu dari dua keputusan:
+
+\begin{itemize}
+	\item \texttt{APPROVED}: Pengajuan disetujui dan data akun diperbarui menjadi agent.
+	\item \texttt{REJECTED}: Pengajuan ditolak dan status peninjauan disimpan.
+\end{itemize}
+
+Selain mekanisme pengajuan tersebut, aplikasi juga menyediakan jalur pendaftaran depot yang membuat akun dengan role agent secara langsung.
+
+\subsection{Alur Layanan Pelanggan}
+
+Proses layanan pelanggan dimulai ketika user membuat tiket berdasarkan pesanan yang berkaitan dengan pengaduan.
+
+Sistem menyimpan informasi tiket dan pesan awal. Agent kemudian dapat membuka tiket, membaca pesan pelanggan, dan memberikan balasan.
+
+Seluruh komunikasi disimpan berdasarkan identitas tiket sehingga riwayat percakapan dapat ditampilkan kembali oleh aplikasi.
+
+\subsection{Alur Reminder}
+
+Proses reminder dimulai ketika pelanggan menentukan jadwal pengingat atau menggunakan rekomendasi berdasarkan riwayat pembelian.
+
+Sistem menyimpan jadwal tersebut dan memeriksa waktu pengingat melalui komponen popup pada halaman aplikasi yang mendukung fitur reminder.
+
+Ketika waktu pengingat tercapai, aplikasi menampilkan pemberitahuan kepada pelanggan melalui browser.
+
+\section{Struktur Navigasi Aplikasi}
+
+Struktur navigasi menggambarkan hubungan halaman yang dapat diakses pengguna berdasarkan jenis perannya.
+
+Setiap jenis pengguna diarahkan ke halaman utama yang berbeda setelah berhasil melakukan autentikasi.
+
+\subsection{Navigasi User}
+
+Navigasi user berpusat pada aktivitas pencarian produk, pemesanan, dan pengelolaan transaksi.
+
+Struktur halaman utama user dapat digambarkan sebagai berikut.
+
+\begin{verbatim}
+USER
+ |
+ +-- Dashboard
+ |
+ +-- Katalog
+ |    |
+ |    +-- Detail Produk
+ |    |
+ |    +-- Portofolio Depot
+ |
+ +-- Keranjang
+ |    |
+ |    +-- Voucher
+ |    |
+ |    +-- Checkout
+ |         |
+ |         +-- Pembayaran
+ |
+ +-- Pesanan
+ |    |
+ |    +-- Detail Pesanan
+ |    |
+ |    +-- Invoice
+ |    |
+ |    +-- Ticket
+ |
+ +-- Riwayat
+ |
+ +-- Daftar Agent
+ |
+ +-- Reminder
+ |
+ +-- Profile
+ |
+ +-- Logout
+\end{verbatim}
+
+\subsection{Navigasi Agent}
+
+Navigasi agent berpusat pada pengelolaan depot, produk, pesanan, dan pelayanan pelanggan.
+
+Struktur halaman utama agent dapat digambarkan sebagai berikut.
+
+\begin{verbatim}
+AGENT
+ |
+ +-- Dashboard
+ |
+ +-- Produk
+ |
+ +-- Pesanan
+ |    |
+ |    +-- Detail Pesanan
+ |    |
+ |    +-- Invoice
+ |
+ +-- Riwayat
+ |
+ +-- Ticket
+ |    |
+ |    +-- Balas Ticket
+ |
+ +-- Profile
+ |
+ +-- Logout
+\end{verbatim}
+
+\subsection{Navigasi Admin}
+
+Navigasi admin berpusat pada pengelolaan akun pengguna dan pengajuan pendaftaran agent.
+
+Struktur halaman utama admin dapat digambarkan sebagai berikut.
+
+\begin{verbatim}
+ADMIN
+ |
+ +-- Dashboard
+ |
+ +-- Data User
+ |    |
+ |    +-- Tambah Pengguna
+ |    |
+ |    +-- Ubah Pengguna
+ |    |
+ |    +-- Hapus Pengguna
+ |    |
+ |    +-- Pengaturan Role
+ |
+ +-- Pengajuan Agent
+ |    |
+ |    +-- Detail Pengajuan
+ |    |
+ |    +-- Persetujuan
+ |    |
+ |    +-- Penolakan
+ |
+ +-- Logout
+\end{verbatim}
+
+Struktur navigasi tersebut menunjukkan pembagian fungsi utama aplikasi berdasarkan jenis pengguna. Dengan pembagian ini, setiap pengguna dapat menjalankan aktivitas sesuai dengan tanggung jawab dan hak akses yang dimiliki.
