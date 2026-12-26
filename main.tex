@@ -1,0 +1,227 @@
+% !TeX program = pdflatex
+% Manual Book Aplikasi GalonKu
+% Kompilasi yang disarankan:
+%   mkdir -p build
+%   latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% 1. BAHASA DAN ENCODING
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+
+% =========================================================
+% 2. TATA LETAK HALAMAN
+% =========================================================
+\usepackage[
+    a4paper,
+    left=3cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+]{geometry}
+
+% =========================================================
+% 3. PAKET DOKUMEN
+% =========================================================
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+% Hyperref dimuat setelah sebagian besar paket dokumen.
+\usepackage[unicode,hidelinks]{hyperref}
+
+% =========================================================
+% 4. KONFIGURASI DOKUMEN
+% =========================================================
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% Jarak baris tabel.
+\renewcommand{\arraystretch}{1.25}
+
+% Jarak dan indentasi paragraf.
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+% Memberi ruang tambahan bagi LaTeX untuk memecah baris panjang.
+% Ini membantu menghindari teks keluar dari margin tanpa memaksa
+% seluruh paragraf menjadi rata kiri.
+\setlength{\emergencystretch}{3em}
+
+% Pengaturan daftar agar konsisten.
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=*}
+\setlist[itemize]{leftmargin=*}
+
+% Pengaturan longtable agar mengikuti lebar area teks.
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+
+% Lokasi pencarian gambar. File gambar bersifat opsional.
+\graphicspath{{gambar/}{gambar/diagram/}{gambar/screenshot/}}
+
+% Metadata PDF.
+\hypersetup{
+    pdftitle={Manual Book Aplikasi GalonKu},
+    pdfsubject={Panduan Instalasi, Konfigurasi, dan Penggunaan Aplikasi GalonKu},
+    pdfkeywords={GalonKu, manual book, PHP, MySQL, aplikasi pemesanan},
+    pdfcreator={LaTeX}
+}
+
+% =========================================================
+% 5. IDENTITAS DOKUMEN
+% =========================================================
+% Silakan ubah nilai berikut sesuai identitas penyusun.
+\newcommand{\NamaPenyusun}{[Nama Penyusun]}
+\newcommand{\ProgramStudi}{[Program Studi]}
+\newcommand{\Institusi}{[Nama Institusi]}
+\newcommand{\TahunDokumen}{2026}
+\newcommand{\VersiDokumen}{1.0}
+
+% Nama lampiran pada kelas report berbahasa Indonesia.
+\renewcommand{\appendixname}{Lampiran}
+
+% =========================================================
+% 6. AWAL DOKUMEN
+% =========================================================
+\begin{document}
+
+% ---------------------------------------------------------
+% COVER
+% ---------------------------------------------------------
+\begin{titlepage}
+	\centering
+	\vspace*{1cm}
+
+	% Logo hanya ditampilkan jika file tersedia.
+	\IfFileExists{gambar/logo-galonku.png}{%
+		\includegraphics[width=3cm]{gambar/logo-galonku.png}\par
+		\vspace{1cm}
+	}{}
+
+	{\Huge\bfseries MANUAL BOOK\par}
+	\vspace{0.4cm}
+	{\LARGE\bfseries APLIKASI GALONKU\par}
+
+	\vspace{0.8cm}
+	{\large Panduan Instalasi, Konfigurasi, dan Penggunaan\par}
+
+	\vfill
+
+	{\large
+		\textbf{Disusun oleh}\par
+		\NamaPenyusun\par
+		\vspace{0.5cm}
+		\ProgramStudi\par
+		\Institusi\par
+		\vspace{0.5cm}
+		Versi \VersiDokumen\par
+		\TahunDokumen\par
+	}
+\end{titlepage}
+
+% ---------------------------------------------------------
+% IDENTITAS DOKUMEN DAN BAGIAN AWAL
+% ---------------------------------------------------------
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Identitas Dokumen}
+\addcontentsline{toc}{chapter}{Identitas Dokumen}
+
+\begin{center}
+	\begin{tabular}{|p{4cm}|p{8cm}|}
+		\hline
+		Nama dokumen     & Manual Book Aplikasi GalonKu                   \\
+		\hline
+		Jenis dokumen    & Panduan instalasi, konfigurasi, dan penggunaan \\
+		\hline
+		Versi dokumen    & \VersiDokumen                                  \\
+		\hline
+		Tahun penyusunan & \TahunDokumen                                  \\
+		\hline
+		Penyusun         & \NamaPenyusun                                  \\
+		\hline
+		Program studi    & \ProgramStudi                                  \\
+		\hline
+		Institusi        & \Institusi                                     \\
+		\hline
+	\end{tabular}
+\end{center}
+
+\clearpage
+
+\chapter*{Kata Pengantar}
+\addcontentsline{toc}{chapter}{Kata Pengantar}
+
+Manual book ini disusun sebagai panduan penggunaan dan pengelolaan
+aplikasi GalonKu. Dokumen ini mencakup gambaran umum sistem,
+spesifikasi teknis, struktur aplikasi, instalasi, panduan penggunaan
+untuk user, agent, dan admin, alur proses bisnis, struktur database,
+pemeliharaan, serta penyelesaian masalah.
+
+Dokumen ini juga dilengkapi dengan lampiran teknis yang memuat
+struktur direktori, kamus data, diagram sistem, alur transaksi,
+status proses, data pengujian, dan referensi teknologi. Informasi
+tersebut dimaksudkan untuk membantu proses instalasi, penggunaan,
+pemeriksaan, dan pemeliharaan aplikasi.
+
+Isi manual book perlu disesuaikan kembali apabila terdapat perubahan
+pada source code, struktur database, konfigurasi layanan eksternal,
+atau prosedur operasional GalonKu.
+
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+% ---------------------------------------------------------
+% ISI UTAMA
+% ---------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{bab/01-pendahuluan}
+\input{bab/02-gambaran-umum}
+\input{bab/03-spesifikasi-teknis}
+\input{bab/04-struktur-aplikasi}
+\input{bab/05-instalasi}
+\input{bab/06-panduan-user}
+\input{bab/07-panduan-agent}
+\input{bab/08-panduan-admin}
+\input{bab/09-alur-bisnis}
+\input{bab/10-database}
+\input{bab/11-pemeliharaan}
+\input{bab/12-penyelesaian-masalah}
+
+% ---------------------------------------------------------
+% LAMPIRAN
+% ---------------------------------------------------------
+\appendix
+
+\input{lampiran/a-struktur-direktori}
+\input{lampiran/b-kamus-data}
+\input{lampiran/c-erd}
+\input{lampiran/d-diagram-arsitektur}
+\input{lampiran/e-diagram-checkout}
+\input{lampiran/f-status-transaksi}
+\input{lampiran/g-pengajuan-agent}
+\input{lampiran/h-proses-tiket}
+\input{lampiran/i-akun-pengujian}
+\input{lampiran/j-referensi}
+
+\end{document}

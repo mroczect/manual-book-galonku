@@ -1,0 +1,97 @@
+\chapter{Diagram Status Transaksi}
+
+\section{Status pada Database}
+
+Kolom \path{order_detail.status} menggunakan tipe enum dengan enam nilai berikut:
+
+\begin{longtable}{p{5cm}p{8.3cm}}
+\toprule
+\textbf{Status} & \textbf{Makna Operasional} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Status} & \textbf{Makna Operasional} \\
+\midrule
+\endhead
+\texttt{MENUNGGU PEMBAYARAN} & Transaksi belum terkonfirmasi berhasil atau masih menunggu penyelesaian pembayaran. \\
+\texttt{MENUNGGU KONFIRMASI AGENT} & Pembayaran telah diterima atau memenuhi kondisi yang dipetakan ke tahap konfirmasi agent. \\
+\texttt{DIPROSES} & Agent sedang menyiapkan pesanan. \\
+\texttt{PENGANTARAN} & Pesanan berada pada tahap pengantaran. \\
+\texttt{SELESAI} & Pemenuhan pesanan telah ditandai selesai oleh agent. \\
+\texttt{GAGAL} & Transaksi berakhir dengan kondisi deny, expire, atau cancel dari Midtrans. \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\section{Alur Pembayaran}
+
+{\small
+\begin{verbatim}
+              Checkout dibuat
+                    |
+                    v
+          MENUNGGU PEMBAYARAN
+                    |
+           Notifikasi Midtrans
+                    |
+       +------------+------------+
+       |            |            |
+       v            v            v
+   pending /     settlement   deny / expire /
+   challenge     atau capture    cancel
+                 accept           |
+       |            |             |
+       v            v             v
+ MENUNGGU       MENUNGGU         GAGAL
+ PEMBAYARAN     KONFIRMASI
+                AGENT
+\end{verbatim}
+}
+
+\section{Alur Pemenuhan oleh Agent}
+
+\begin{verbatim}
+MENUNGGU KONFIRMASI AGENT
+             |
+             v
+          DIPROSES
+             |
+             v
+        PENGANTARAN
+             |
+             v
+          SELESAI
+\end{verbatim}
+
+Agent dapat memperbarui status pesanan melalui halaman pengelolaan pesanan. Urutan di atas menggambarkan alur operasional yang diharapkan. Form pembaruan pada source menyediakan pilihan status pemenuhan bagi agent; diagram ini bukan bukti adanya mesin status terpisah yang menolak seluruh lompatan status.
+
+\section{Pemetaan Notifikasi Midtrans}
+
+\begin{longtable}{p{5cm}p{8cm}}
+\toprule
+\textbf{Kondisi Notifikasi} & \textbf{Status pada GalonKu} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kondisi Notifikasi} & \textbf{Status pada GalonKu} \\
+\midrule
+\endhead
+\texttt{capture} dengan \path{fraud_status = accept} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+\texttt{capture} dengan \path{fraud_status = challenge} & \texttt{MENUNGGU PEMBAYARAN} \\
+\texttt{settlement} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+\texttt{pending} & \texttt{MENUNGGU PEMBAYARAN} \\
+\texttt{deny}, \texttt{expire}, atau \texttt{cancel} & \texttt{GAGAL} \\
+\bottomrule
+\end{longtable}
+
+Endpoint webhook yang ditemukan pada source adalah:
+
+\begin{quote}
+\texttt{action/midtrans\_webhook.php}
+\end{quote}
+
+Endpoint ini memeriksa nilai signature sebelum memperbarui status pada tabel \texttt{order\_detail}.
+
+\section{Pembatalan Pesanan}
+
+Pada halaman detail pesanan, user dapat melakukan pembatalan ketika status detail pesanan adalah \texttt{GAGAL} atau \texttt{MENUNGGU PEMBAYARAN}. Proses tersebut bukan status enum baru bernama ``DIBATALKAN'' pada struktur dump. Implementasi yang diperiksa menghapus data pesanan terkait setelah pemeriksaan kondisi pembatalan dan menangani pengembalian stok. Oleh karena itu, diagram status database tetap menggunakan enam nilai enum yang benar-benar terdefinisi.

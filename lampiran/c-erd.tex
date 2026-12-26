@@ -1,0 +1,94 @@
+\chapter{Diagram Relasi Entitas (ERD)}
+
+\section{Gambaran Relasi}
+
+ERD GalonKu menggambarkan hubungan akun, peran, produk, pesanan, voucher, pengingat, pengajuan agent, dan tiket bantuan. Diagram berikut ditulis dalam bentuk relasi tekstual agar dapat dibaca dan dicetak tanpa dependensi perangkat gambar tambahan.
+
+{\small
+\begin{verbatim}
+role (1) ---- (N) users
+                  |---- (1:N) agent_requests
+                  |---- (1:N) product
+                  |---- (1:N) orders ---- (1:N) order_detail
+                  |                       |             |
+                  |                       |             +---- (N:1) product
+                  |                       +------------------ (N:1) vouchers
+                  |---- (1:N) reminder
+                  |---- (1:N) tickets ---- (1:N) ticket_messages
+                  |             |
+                  |             +---- (N:1) orders
+                  |---- (1:N) history ---- (N:1) orders
+
+vouchers (1) ---- (N) orders
+vouchers (1) ---- (N) order_detail
+\end{verbatim}
+}
+
+
+\textbf{Keterangan:} angka 1 dan N menunjukkan kardinalitas satu-ke-banyak. Diagram ringkas ini menampilkan relasi utama; rincian foreign key yang benar-benar didefinisikan tetap mengacu pada daftar constraint di bawah.
+
+\section{Relasi Antar Entitas}
+
+\begin{longtable}{p{3.8cm}p{4.4cm}p{5.1cm}}
+\toprule
+\textbf{Entitas Induk} & \textbf{Entitas Anak} & \textbf{Hubungan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Entitas Induk} & \textbf{Entitas Anak} & \textbf{Hubungan} \\
+\midrule
+\endhead
+role & users & Satu peran dapat digunakan oleh banyak akun melalui \texttt{id\textunderscore role}. \\
+users & agent\textunderscore requests & Satu pengguna dapat mempunyai beberapa riwayat pengajuan agent. \\
+users & orders & Satu pengguna dapat membuat banyak pesanan. \\
+users & product & Satu akun agent dapat memiliki banyak produk. \\
+users & reminder & Satu pengguna dapat mempunyai beberapa pengingat. \\
+users & tickets & Satu pengguna dapat membuat beberapa tiket. \\
+orders & order\textunderscore detail & Satu pesanan mempunyai satu atau lebih baris detail. \\
+product & order\textunderscore detail & Satu produk dapat muncul pada banyak detail pesanan. \\
+vouchers & orders & Satu voucher dapat direferensikan oleh banyak pesanan. \\
+vouchers & order\textunderscore detail & Satu voucher dapat direferensikan oleh banyak detail pesanan. \\
+orders & tickets & Satu pesanan dapat menjadi konteks tiket bantuan. \\
+tickets & ticket\textunderscore messages & Satu tiket dapat memiliki banyak pesan. \\
+users & history & Satu pengguna dapat direferensikan oleh banyak catatan history. \\
+orders & history & Satu pesanan dapat direferensikan oleh catatan history. \\
+\bottomrule
+\end{longtable}
+
+\section{Relasi yang Didefinisikan sebagai Foreign Key}
+
+Relasi yang benar-benar memiliki constraint database adalah:
+
+\begin{itemize}
+    \item \texttt{users.id\textunderscore role} menuju \texttt{role.id\textunderscore role}.
+    \item \texttt{agent\textunderscore requests.id\textunderscore user} menuju \path{users.id_user}.
+    \item \texttt{product.id\textunderscore agent} menuju \path{users.id_user}.
+    \item \texttt{orders.id\textunderscore user} menuju \path{users.id_user}.
+    \item \texttt{orders.id\textunderscore voucher} menuju \texttt{vouchers.id\textunderscore voucher}.
+    \item \path{order_detail.id_order} menuju \path{orders.id_order}.
+    \item \texttt{order\textunderscore detail.id\textunderscore product} menuju \texttt{product.id\textunderscore product}.
+    \item \texttt{order\textunderscore detail.id\textunderscore voucher} menuju \texttt{vouchers.id\textunderscore voucher}.
+    \item Kolom \texttt{history.id\_user} merujuk ke \texttt{users.id\_user}.
+    \item Kolom \texttt{history.id\_order} merujuk ke \texttt{orders.id\_order}.
+    \item Kolom \texttt{reminder.id\_user} merujuk ke \texttt{users.id\_user}.
+    \item Kolom \texttt{tickets.id\_user} merujuk ke \texttt{users.id\_user}.
+    \item Kolom \texttt{tickets.id\_order} merujuk ke \texttt{orders.id\_order}.
+    \item Kolom \texttt{ticket\_messages.id\_ticket} merujuk ke \texttt{tickets.id\_ticket}.
+\end{itemize}
+
+\section{Relasi Logis Tanpa Foreign Key}
+
+Beberapa kolom menyimpan identitas yang secara logis merujuk ke entitas lain, tetapi constraint foreign key tidak ditemukan pada dump:
+
+\begin{itemize}
+    \item \texttt{orders.id\textunderscore agent} secara logis menunjuk akun agent pada tabel \texttt{users}.
+    \item \texttt{tickets.id\textunderscore agent} secara logis menunjuk akun agent pada tabel \texttt{users}.
+    \item Kolom \texttt{ticket\_messages.sender\_id} menyimpan ID pengirim. Peran pengirim ditentukan oleh kolom \texttt{sender\_role}.
+    \item Kolom \texttt{agent\_requests.reviewed\_by} menyimpan ID admin pemeriksa.
+\end{itemize}
+
+Relasi logis tersebut tidak boleh digambarkan seolah-olah dijaga oleh constraint database. Validasi aplikasi tetap diperlukan untuk memastikan nilai ID mengacu pada akun yang benar.
+
+\section{Catatan Konsistensi ERD}
+
+Dump database memuat dua foreign key pada kolom \path{order_detail.id_order} yang sama. Salah satunya memakai aturan \texttt{ON DELETE CASCADE}; satu constraint lainnya menggunakan aturan default. Hal ini perlu ditinjau ketika melakukan normalisasi atau migrasi skema.

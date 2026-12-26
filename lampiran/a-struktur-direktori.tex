@@ -1,0 +1,154 @@
+\chapter{Struktur Direktori Aplikasi}
+
+\section{Gambaran Struktur Proyek}
+
+Lampiran ini menjelaskan susunan direktori dan file pada arsip source code GalonKu yang diperiksa. Struktur berikut menggambarkan source code yang tersedia pada arsip, bukan seluruh konfigurasi server tempat aplikasi dijalankan.
+
+\clearpage
+{\small
+\begin{verbatim}
+galonku/
+|-- .agents/
+|   `-- skills/
+|-- .claude/
+|   `-- skills/
+|-- .github/
+|   `-- copilot-instructions.md
+|-- action/
+|   |-- action_belilangsung.php
+|   |-- actionkeranjang.php
+|   |-- actionlogin.php
+|   |-- actionregister.php
+|   |-- actionregisterdepot.php
+|   |-- midtrans_webhook.php
+|   |-- update_status_midtrans.php
+|   `-- updateprofile.php
+|-- admin/
+|   |-- dashboard.php
+|   |-- datauser.php
+|   |-- logout.php
+|   `-- pengajuan_agent.php
+`-- agent/
+    |-- balasticket.php
+    |-- dashboard.php
+    |-- invoice.php
+    |-- logout.php
+    |-- pesanan.php
+    |-- produk.php
+    |-- profile.php
+    |-- riwayat.php
+    `-- ticket.php
+\end{verbatim}
+}
+
+\clearpage
+\textbf{Kelanjutan struktur direktori dan file root:}
+
+{\small
+\begin{verbatim}
+galonku/
+|-- anti-slop/
+|   |-- audit-001-2026-11-17.md
+|   `-- audit-002-2026-11-17.md
+|-- layout/
+|   |-- assets.php
+|   |-- footer.php
+|   `-- navbar.php
+|-- poto/
+|   |-- galon.png
+|   |-- prod_14_*.jpg
+|   `-- user_*.jpg
+|-- user/
+|   |-- _reminder_popup.php
+|   |-- checkout.php
+|   |-- daftar_agent.php
+|   |-- dashboard.php
+|   |-- detail_pesanan.php
+|   |-- detail_produk.php
+|   |-- invoice.php
+|   |-- katalog.php
+|   |-- keranjang.php
+|   |-- logout.php
+|   |-- pesanan.php
+|   |-- portofolio_depot.php
+|   |-- profile.php
+|   |-- reminder.php
+|   |-- riwayat.php
+|   |-- ticket_chat.php
+|   `-- updatekeranjang.php
+|-- vendor/
+|   |-- autoload.php
+|   |-- composer/
+|   `-- midtrans/midtrans-php/
+|       |-- Midtrans/
+|       `-- SnapBi/
+|-- .gitignore
+|-- AGENTS.md
+|-- CLAUDE.md
+|-- composer.json
+|-- composer.lock
+|-- koneksi.php
+|-- login.php
+|-- media_helper.php
+|-- migrate_cloudinary.php
+|-- register.php
+`-- registerdepot.php
+\end{verbatim}
+}
+
+
+\section{Fungsi Direktori}
+
+\begin{longtable}{p{3.2cm}p{10.5cm}}
+\toprule
+\textbf{Direktori} & \textbf{Fungsi} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Direktori} & \textbf{Fungsi} \\
+\midrule
+\endhead
+\texttt{action/} & Menangani proses autentikasi, registrasi, keranjang, pembaruan profil, dan notifikasi pembayaran. \\
+\texttt{admin/} & Menyediakan halaman administrasi, pengelolaan pengguna, serta pemeriksaan pengajuan agent. \\
+\texttt{agent/} & Menyediakan dashboard agent, pengelolaan produk, pesanan, invoice, riwayat, profil, dan tiket. \\
+\texttt{user/} & Menyediakan fitur pelanggan, katalog, checkout, pesanan, reminder, profil, dan tiket bantuan. \\
+\texttt{layout/} & Menyimpan komponen tampilan bersama seperti aset CSS/JavaScript, navigasi, dan footer. \\
+\texttt{poto/} & Menyimpan aset gambar lokal yang disertakan dalam source code. \\
+\texttt{vendor/} & Menyimpan autoloader Composer dan dependensi PHP, termasuk pustaka Midtrans. \\
+\texttt{anti-slop/} & Menyimpan catatan audit internal yang ikut disertakan pada arsip source. \\
+\texttt{.agents/}, \texttt{.claude/}, \texttt{.github/} & Menyimpan instruksi dan konfigurasi pendukung proses pengembangan. Direktori ini bukan halaman fitur yang diakses pengguna. \\
+\bottomrule
+\end{longtable}
+
+\section{File Utama pada Direktori Root}
+
+\begin{longtable}{p{4.2cm}p{9.5cm}}
+\toprule
+\textbf{File} & \textbf{Fungsi} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{File} & \textbf{Fungsi} \\
+\midrule
+\endhead
+\texttt{koneksi.php} & Membuat koneksi aplikasi ke database MySQL. \\
+\texttt{login.php} & Menyediakan halaman login. \\
+\texttt{register.php} & Menyediakan pendaftaran akun pengguna. \\
+\texttt{registerdepot.php} & Menyediakan pendaftaran depot melalui jalur registrasi depot. \\
+\path{media_helper.php} & Menyediakan fungsi bantu untuk memeriksa dan membentuk URL gambar, termasuk fallback ke aset lokal. \\
+\path{migrate_cloudinary.php} & Skrip migrasi aset media lokal menuju Cloudinary. \\
+\texttt{composer.json} & Mendeklarasikan dependensi PHP proyek. \\
+\texttt{composer.lock} & Mengunci versi dependensi yang dipasang. \\
+\texttt{.gitignore} & Menentukan file yang tidak disertakan dalam Git. \\
+\bottomrule
+\end{longtable}
+
+\section{File Konfigurasi Eksternal}
+
+Source code memanggil file \texttt{midtrans\textunderscore config.php} dan \texttt{cloudinary\textunderscore config.php}. Kedua file tersebut tidak terdapat pada arsip source yang diperiksa. File konfigurasi harus disediakan secara terpisah oleh pengelola lingkungan aplikasi dan tidak boleh diisi dengan kredensial contoh yang tidak valid.
+
+File konfigurasi tersebut memuat informasi koneksi layanan eksternal. Simpan di luar akses publik bila konfigurasi server memungkinkan, batasi hak aksesnya, dan jangan memasukkan Server Key, Signature Secret Key, atau API Secret ke dalam repositori publik.
+
+\section{Batas Struktur Arsip}
+
+Arsip source yang diperiksa tidak menyertakan file dump database. Karena itu, struktur database pada Lampiran B dan Lampiran C merujuk pada dump \texttt{db\textunderscore toko} yang dianalisis terpisah. Isi direktori \texttt{vendor/} diringkas pada diagram karena direktori tersebut berisi file internal pustaka pihak ketiga yang jumlahnya jauh lebih banyak daripada file aplikasi.

@@ -1,0 +1,86 @@
+\chapter{Akun dan Data Pengujian}
+
+\section{Tujuan Pengujian}
+
+Akun pengujian digunakan untuk memeriksa fitur GalonKu berdasarkan hak akses setiap peran. Akun yang dicatat pada lampiran ini harus merupakan akun dummy yang secara khusus disiapkan untuk demonstrasi atau pengujian. Data akun pelanggan sebenarnya dan kredensial produksi tidak boleh dicantumkan.
+
+\section{Pemetaan Peran}
+
+Berdasarkan struktur tabel \texttt{role} dan pemeriksaan akses pada source aplikasi, pemetaan role yang digunakan adalah:
+
+\begin{longtable}{p{2.2cm}p{3cm}p{8cm}}
+\toprule
+\textbf{ID Role} & \textbf{Peran} & \textbf{Ruang Lingkup Pengujian} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID Role} & \textbf{Peran} & \textbf{Ruang Lingkup Pengujian} \\
+\midrule
+\endhead
+1 & User & Registrasi/login, katalog, keranjang, checkout, pembayaran Sandbox, pesanan, invoice, profil, pengajuan agent, reminder, dan tiket. \\
+2 & Agent & Dashboard agent, CRUD produk, stok, pesanan masuk, pembaruan status, invoice, riwayat, profil, dan balasan tiket. \\
+3 & Admin & Dashboard admin, data pengguna, pengelolaan akun, serta persetujuan dan penolakan pengajuan agent. \\
+\bottomrule
+\end{longtable}
+
+\section{Daftar Akun Dummy}
+
+Tabel berikut disediakan untuk diisi setelah akun pengujian dibuat dan diverifikasi pada lingkungan pengujian. Lampiran ini sengaja tidak memuat password atau secret key.
+
+\begin{longtable}{p{2cm}p{3cm}p{2.2cm}p{2.8cm}p{3.2cm}}
+\toprule
+\textbf{Kode} & \textbf{Username Dummy} & \textbf{ID Role} & \textbf{Status Akun} & \textbf{Catatan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode} & \textbf{Username Dummy} & \textbf{ID Role} & \textbf{Status Akun} & \textbf{Catatan} \\
+\midrule
+\endhead
+USR-TEST-01 & Diisi setelah dibuat & 1 & Belum diisi & Akun pengujian user. \\
+AGT-TEST-01 & Diisi setelah dibuat & 2 & Belum diisi & Akun pengujian agent. \\
+ADM-TEST-01 & Diisi setelah dibuat & 3 & Belum diisi & Akun pengujian admin. \\
+\bottomrule
+\end{longtable}
+
+\section{Matriks Skenario Pengujian}
+
+\begin{longtable}{p{2cm}p{3.2cm}p{7.8cm}}
+\toprule
+\textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
+\midrule
+\endhead
+T-USER-01 & User & Login dan logout dengan akun valid. \\
+T-USER-02 & User & Melihat katalog dan detail produk. \\
+T-USER-03 & User & Menambah produk ke keranjang dan mengubah kuantitas. \\
+T-USER-04 & User & Checkout ketika stok mencukupi. \\
+T-USER-05 & User & Checkout ketika stok tidak mencukupi. \\
+T-USER-06 & User & Membuat pembayaran pada lingkungan Midtrans Sandbox. \\
+T-USER-07 & User & Membuat dan mengirim pesan tiket bantuan. \\
+T-AGENT-01 & Agent & Menambah, mengubah, dan menghapus produk dummy. \\
+T-AGENT-02 & Agent & Memproses pesanan uji sampai status selesai. \\
+T-AGENT-03 & Agent & Membalas tiket dan menutup tiket uji. \\
+T-ADMIN-01 & Admin & Melihat daftar pengguna dan mengubah data akun uji. \\
+T-ADMIN-02 & Admin & Menyetujui pengajuan agent dummy. \\
+T-ADMIN-03 & Admin & Menolak pengajuan agent dummy. \\
+T-ACCESS-01 & Semua peran & Memastikan halaman peran lain tidak dapat diakses tanpa hak yang sesuai. \\
+\bottomrule
+\end{longtable}
+
+\section{Ketentuan Keamanan Data Pengujian}
+
+\begin{enumerate}
+    \item Gunakan database dan layanan pembayaran Sandbox yang terpisah dari produksi.
+    \item Gunakan alamat email, nomor telepon, dan identitas dummy yang tidak mewakili pelanggan sebenarnya.
+    \item Jangan menyalin password produksi ke dokumen, screenshot, log, atau repositori.
+    \item Jangan mencantumkan Client Key, Server Key, Signature Secret Key, atau API Secret Cloudinary pada tabel akun.
+    \item Simpan kredensial dummy pada pengelola rahasia atau lokasi terbatas yang terpisah dari manual book.
+    \item Setelah pengujian, hapus atau nonaktifkan data uji sesuai kebijakan pengelola lingkungan.
+\end{enumerate}
+
+\section{Bukti Pengujian}
+
+Status skenario hanya boleh ditandai lulus setelah pengujian benar-benar dijalankan dan hasil aktual sesuai dengan hasil yang diharapkan. Simpan bukti berupa tangkapan layar, catatan waktu, log yang sudah disanitasi, atau rekaman pengujian. Keberadaan tabel ini sendiri bukan bukti bahwa pengujian telah berhasil dilakukan.

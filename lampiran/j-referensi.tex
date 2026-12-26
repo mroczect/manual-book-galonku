@@ -1,0 +1,81 @@
+\chapter{Referensi dan Dokumentasi Teknologi}
+
+\section{Dokumentasi Resmi}
+
+Daftar berikut memuat dokumentasi resmi teknologi yang digunakan atau berkaitan dengan implementasi GalonKu. Versi yang disebutkan pada manual book mengacu pada source code atau metadata dump yang diperiksa, bukan pernyataan bahwa versi tersebut merupakan versi terbaru.
+
+\begin{enumerate}
+    \item \textbf{PHP Manual}. Referensi bahasa PHP, sesi, fungsi password, dan ekstensi database.\newline
+    \url{https://www.php.net/manual/en/}
+
+    \item \textbf{PHP Session Handling}. Dokumentasi mekanisme penyimpanan data lintas permintaan melalui \texttt{\$\_SESSION}.\newline
+    \url{https://www.php.net/manual/en/book.session.php}
+
+    \item \textbf{PHP MySQLi}. Dokumentasi ekstensi MySQLi yang digunakan untuk koneksi dan query database.\newline
+    \url{https://www.php.net/manual/en/book.mysqli.php}
+
+    \item \textbf{MySQL 8.0 Reference Manual}. Referensi server database MySQL 8.0, tipe data, indeks, InnoDB, dan foreign key.\newline
+    \url{https://dev.mysql.com/doc/refman/8.0/en/}
+
+    \item \textbf{Composer Documentation}. Referensi pengelolaan dependensi PHP melalui \texttt{composer.json} dan \texttt{composer.lock}.\newline
+    \url{https://getcomposer.org/doc/}
+
+    \item \textbf{Midtrans Documentation}. Dokumentasi utama integrasi pembayaran dan produk Midtrans.\newline
+    \url{https://docs.midtrans.com/}
+
+    \item \textbf{Midtrans Access Keys}. Dokumentasi Client Key, Server Key, dan Signature Secret Key, termasuk perubahan mekanisme signature pada 28 Oktober 2026.\newline
+    \url{https://docs.midtrans.com/docs/access-keys}
+
+    \item \textbf{Midtrans HTTP(S) Notification / Webhooks}. Dokumentasi format notifikasi dan verifikasi signature.\newline
+    \url{https://docs.midtrans.com/docs/https-notification-webhooks}
+
+    \item \textbf{Midtrans Notification Best Practices}. Pedoman HTTPS, idempotensi, verifikasi signature, dan pemeriksaan status transaksi.\newline
+    \href{https://docs.midtrans.com/reference/best-practices-to-handle-notification}{Dokumentasi resmi}
+
+    \item \textbf{Midtrans PHP SDK}. Repository resmi library PHP Midtrans.\newline
+    Arsip source GalonKu mengunci paket \texttt{midtrans/midtrans-php} versi 2.6.2 pada file \texttt{composer.lock}.\newline
+    \url{https://github.com/Midtrans/midtrans-php}
+
+    \item \textbf{Cloudinary PHP Integration}. Dokumentasi pengelolaan upload, transformasi, dan delivery aset melalui Cloudinary.\newline
+    \url{https://cloudinary.com/documentation/php_integration}
+
+    \item \textbf{Tailwind CSS Documentation}. Dokumentasi framework CSS utility yang dimuat pada layout melalui CDN.\newline
+    \url{https://tailwindcss.com/docs}
+
+    \item \textbf{Font Awesome 6 Web Documentation}. Referensi ikon Font Awesome. Source layout menggunakan CDN Font Awesome versi 6.4.0.\newline
+    \url{https://docs-v6.fontawesome.com/web}
+
+    \item \textbf{Plus Jakarta Sans}. Informasi keluarga font yang digunakan pada antarmuka.\newline
+    \url{https://fonts.google.com/specimen/Plus+Jakarta+Sans}
+\end{enumerate}
+
+\section{Versi Teknologi yang Teridentifikasi}
+
+\begin{longtable}{p{4cm}p{4cm}p{5.3cm}}
+\toprule
+\textbf{Komponen} & \textbf{Versi / Cara Penggunaan} & \textbf{Dasar Identifikasi} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Komponen} & \textbf{Versi / Cara Penggunaan} & \textbf{Dasar Identifikasi} \\
+\midrule
+\endhead
+PHP & Metadata dump 8.4.25 & Metadata ekspor database; bukan verifikasi versi server produksi saat ini. \\
+MySQL & Metadata server dump 8.0.30 & Metadata dump database yang dianalisis. \\
+Midtrans PHP SDK & 2.6.2 & Versi pada \texttt{composer.lock}. \\
+Tailwind CSS & CDN & Script \texttt{cdn.tailwindcss.com} pada \texttt{layout/assets.php}; tidak ada nomor versi yang dikunci pada source tersebut. \\
+Font Awesome & 6.4.0 & URL CDN pada \texttt{layout/assets.php}. \\
+Plus Jakarta Sans & Google Fonts & URL font pada \texttt{layout/assets.php}. \\
+Cloudinary & Layanan eksternal & Dipanggil melalui helper dan konfigurasi yang tidak disertakan dalam arsip source. \\
+\bottomrule
+\end{longtable}
+
+\section{Catatan Kompatibilitas Midtrans}
+
+Pada source archive, endpoint \texttt{action/midtrans\textunderscore webhook.php} menghitung signature notifikasi menggunakan \texttt{Midtrans\textbackslash{}Config} dengan properti \texttt{\$serverKey}. Dokumentasi access keys Midtrans yang berlaku saat penyusunan lampiran ini menjelaskan pemisahan \textit{Server Key} dan \textit{Signature Secret Key}; dokumentasi tersebut mencatat perubahan pada 28 Oktober 2026. Untuk konfigurasi kunci yang mengikuti skema baru, Server Key digunakan untuk otorisasi API server, sedangkan Signature Secret Key digunakan untuk memverifikasi \texttt{signature\textunderscore key} pada notifikasi.
+
+Karena file \texttt{midtrans\textunderscore config.php} tidak disertakan pada arsip, konfigurasi aktual tidak dapat diverifikasi dari source archive. Sebelum penggunaan Production, pengelola wajib mencocokkan kode verifikasi webhook, jenis kunci pada dashboard Midtrans, dan konfigurasi lingkungan. Jangan menyalin kredensial ke manual book.
+
+\section{Catatan Batas Dokumentasi}
+
+Dokumentasi teknologi menjelaskan fungsi dan spesifikasi yang teridentifikasi pada source archive dan dump database. Jika versi server, CDN, layanan eksternal, atau konfigurasi deployment berubah, informasi pada manual book perlu diperbarui berdasarkan lingkungan aktual. Tautan resmi digunakan sebagai rujukan teknis; detail konfigurasi akun tetap mengikuti pengaturan proyek yang dipakai.

@@ -1,0 +1,86 @@
+\chapter{Diagram Proses Checkout}
+
+\section{Alur Checkout}
+
+Checkout dimulai setelah user login dan mempunyai barang pada keranjang. Keranjang disimpan pada sesi PHP, sedangkan harga dan stok diperiksa kembali dari database sebelum transaksi dibuat.
+
+\clearpage
+{\small
+\begin{verbatim}
+User login
+    |
+    v
+Baca $_SESSION['keranjang']
+    |
+    v
+Keranjang kosong? -- Ya --> Kembali ke keranjang
+    |
+  Tidak
+    v
+Ambil produk, harga, dan stok dari database
+    |
+    v
+Stok cukup? -- Tidak --> Kembali ke keranjang
+    |
+   Ya
+    v
+Hitung subtotal dan voucher
+    |
+    v
+BEGIN TRANSACTION
+    |
+    v
+SELECT produk FOR UPDATE
+    |
+    v
+Validasi ulang stok dan harga
+    |
+    v
+Semua valid? -- Tidak --> ROLLBACK
+    |                         |
+   Ya                         v
+    v                  Kembali ke keranjang
+INSERT orders dan order_detail
+UPDATE stok produk
+    |
+    v
+COMMIT TRANSACTION
+    |
+    v
+Minta Snap Token ke Midtrans
+    |
+    v
+Token berhasil? -- Tidak --> Tampilkan kegagalan integrasi
+    |                          (order dan stok sudah ter-commit)
+   Ya
+    v
+Simpan token pada detail pertama
+    |
+    v
+Tampilkan pembayaran
+\end{verbatim}
+}
+
+
+\section{Penjelasan Tahapan}
+
+\begin{enumerate}
+    \item Aplikasi memeriksa sesi login dan memastikan keranjang tidak kosong.
+    \item Data produk dibaca dari tabel \texttt{product}. Harga dihitung kembali berdasarkan nilai database, bukan hanya nilai yang dikirim browser.
+    \item Aplikasi menghitung subtotal dan diskon voucher yang memenuhi syarat, termasuk batas maksimum diskon apabila berlaku.
+    \item Ketika form checkout dikirim, aplikasi memulai transaksi database dan mengambil baris produk menggunakan \texttt{SELECT ... FOR UPDATE}.
+    \item Stok diperiksa kembali. Jika ada produk yang tidak tersedia atau stok tidak mencukupi, transaksi dibatalkan menggunakan \texttt{ROLLBACK}.
+    \item Jika validasi berhasil, aplikasi membuat satu baris pada \texttt{orders}, membuat baris detail pada \texttt{order\textunderscore detail}, lalu mengurangi stok setiap produk.
+    \item Transaksi database diselesaikan dengan \texttt{COMMIT} sebelum permintaan token Midtrans dilakukan.
+    \item Setelah token berhasil dibuat, token disimpan pada kolom \path{snap_token} milik baris detail pertama pada pesanan tersebut.
+\end{enumerate}
+
+\section{Catatan Penanganan Kegagalan}
+
+Ada dua titik kegagalan yang perlu dibedakan. Kegagalan sebelum \texttt{COMMIT} menyebabkan perubahan database dibatalkan. Sebaliknya, permintaan token Midtrans dilakukan setelah transaksi database di-commit. Apabila permintaan token gagal, data pesanan dan pengurangan stok yang sudah di-commit tidak otomatis dibatalkan oleh blok transaksi checkout. Kondisi tersebut harus diperiksa dan ditangani berdasarkan status pesanan serta informasi transaksi sebelum pengguna mengulangi checkout.
+
+Diskon voucher dialokasikan secara proporsional ke kolom \path{order_detail.diskon_item}. Kolom \path{orders.total_price} menyimpan total akhir sesudah diskon, sedangkan \path{orders.total_diskon} menyimpan nilai potongan total.
+
+\section{Catatan Relasi Agent}
+
+Pada source yang diperiksa, nilai \path{orders.id_agent} diisi dari agent produk pertama yang diproses dalam keranjang. Setiap item tetap menyimpan referensi produk masing-masing melalui \path{order_detail.id_product}. Karena itu, jangan menafsirkan kolom agent pada header pesanan sebagai pemetaan agent per item.

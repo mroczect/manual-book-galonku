@@ -1,0 +1,98 @@
+\chapter{Diagram Proses Pengajuan Agent}
+
+\section{Alur Pengajuan dari Akun User}
+
+Fitur pengajuan agent ditujukan kepada akun user yang telah login. User mengisi identitas depot dan mengirimkan pengajuan. Data disimpan pada tabel \path{agent_requests} dengan status awal \texttt{PENDING}.
+
+\clearpage
+\textbf{Tahap pengiriman pengajuan oleh user:}
+
+{\small
+\begin{verbatim}
+User login dengan role User
+          |
+          v
+Buka menu Daftar Agent
+          |
+          v
+Isi nama depot, nomor HP,
+alamat depot, dan alasan
+          |
+          v
+Validasi formulir
+          |
+          v
+INSERT agent_requests
+status = PENDING
+          |
+          v
+Menunggu pemeriksaan admin
+\end{verbatim}
+}
+
+\textbf{Tahap keputusan admin:}
+
+{\small
+\begin{verbatim}
+Admin memeriksa pengajuan
+          |
+          v
+      Keputusan admin
+          |
+   +------+------+
+   |             |
+   v             v
+APPROVED      REJECTED
+   |             |
+   v             v
+Update users   Simpan status,
+id_role=2,     reviewed_at,
+depot, no_hp,  reviewed_by,
+address        catatan_admin
+   |             |
+   v             v
+Akses Agent    User melihat hasil
+               dan dapat mengajukan
+               ulang setelah ditolak
+\end{verbatim}
+}
+
+\section{Data yang Disimpan}
+
+\begin{longtable}{p{4.2cm}p{9.1cm}}
+\toprule
+\textbf{Kolom} & \textbf{Keterangan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Kolom} & \textbf{Keterangan} \\
+\midrule
+\endhead
+\texttt{id\textunderscore user} & Menghubungkan pengajuan dengan akun user yang mengajukan. \\
+\texttt{nama\textunderscore depot} & Nama depot yang diajukan. \\
+\texttt{no\textunderscore hp} & Nomor telepon depot. \\
+\texttt{alamat\textunderscore depot} & Alamat lengkap depot. \\
+\texttt{alasan} & Alasan atau keterangan dari pengaju. \\
+\texttt{status} & Salah satu nilai \texttt{PENDING}, \texttt{APPROVED}, atau \texttt{REJECTED}. \\
+\texttt{catatan\textunderscore admin} & Catatan yang diberikan admin ketika memeriksa permohonan. \\
+\texttt{reviewed\textunderscore at} & Waktu pemeriksaan admin. \\
+\texttt{reviewed\textunderscore by} & ID akun admin yang memeriksa pengajuan. \\
+\bottomrule
+\end{longtable}
+
+\section{Aturan Keputusan Admin}
+
+Apabila disetujui, proses pembaruan status pengajuan dan pembaruan role pengguna dijalankan di dalam transaksi database. Role akun diubah menjadi ID role 2, sedangkan nama depot, nomor HP, dan alamat diperbarui dari data pengajuan. Jika transaksi gagal, perubahan dibatalkan.
+
+Apabila ditolak, status pengajuan diubah menjadi \texttt{REJECTED} dan catatan pemeriksaan disimpan. User dapat melihat hasil pengajuan dan mengirim pengajuan baru setelah status sebelumnya ditolak. Pengajuan yang masih \texttt{PENDING} tidak dapat dikirim ulang.
+
+\section{Jalur Registrasi Depot Terpisah}
+
+Selain pengajuan dari akun user, arsip source juga menyediakan jalur registrasi depot langsung. Jalur tersebut menggunakan file berikut:
+
+\begin{itemize}
+    \item \texttt{registerdepot.php}
+    \item \texttt{action/actionregisterdepot.php}
+\end{itemize}
+
+Jalur registrasi ini membuat akun dengan role agent secara langsung dan tidak melalui tabel \texttt{agent\_requests}. Kedua mekanisme harus dibedakan ketika menjelaskan proses bisnis.
