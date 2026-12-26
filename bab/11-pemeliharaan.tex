@@ -1,137 +1,57 @@
+
 \chapter{Pemeliharaan dan Perawatan Aplikasi}
 
 \section{Tujuan Pemeliharaan}
 
-Pemeliharaan merupakan kegiatan yang dilakukan untuk menjaga aplikasi
-GalonKu agar tetap berfungsi sesuai kebutuhan. Kegiatan ini meliputi
-pemeriksaan aplikasi, pengelolaan database, pencadangan data,
-pemeriksaan integrasi layanan eksternal, serta perbaikan apabila
-ditemukan gangguan.
+Pemeliharaan dilakukan untuk menjaga aplikasi GalonKu tetap berfungsi, melindungi data, dan mengurangi risiko gangguan operasional.
 
-Pemeliharaan diperlukan untuk mengurangi risiko kehilangan data,
-mencegah kesalahan operasional, dan menjaga kestabilan aplikasi ketika
-digunakan oleh pengguna, agent, maupun admin.
-
-Tujuan pemeliharaan aplikasi GalonKu meliputi:
-\begin{enumerate}
-	\item Memastikan fitur utama aplikasi dapat digunakan dengan baik.
-	\item Menjaga konsistensi dan keamanan data pada database.
-	\item Mengurangi risiko kehilangan data akibat kerusakan sistem.
-	\item Memastikan integrasi Midtrans dan Cloudinary tetap berfungsi.
-	\item Mengidentifikasi kesalahan aplikasi sebelum mengganggu
-	      aktivitas pengguna.
-	\item Menjaga keamanan konfigurasi dan kredensial aplikasi.
-\end{enumerate}
-
-\section{Pemeliharaan Aplikasi}
-
-Pemeliharaan aplikasi dilakukan dengan memeriksa komponen yang digunakan
-oleh GalonKu, mulai dari file program, konfigurasi, dependensi, hingga
-layanan web yang menjalankan aplikasi.
-
-\subsection{Pemeriksaan Fitur Utama}
-
-Pemeriksaan fitur perlu dilakukan secara berkala untuk memastikan
-fungsi aplikasi berjalan sesuai perannya.
-
-Beberapa fitur yang perlu diperiksa meliputi:
-
-\begin{longtable}{p{3.5cm}p{9.5cm}}
-	\toprule
-	\textbf{Komponen}  & \textbf{Hal yang Diperiksa}      \\
-	\midrule
-	\endfirsthead
-
-	\toprule
-	\textbf{Komponen}  & \textbf{Hal yang Diperiksa}      \\
-	\midrule
-	\endhead
-
-	Autentikasi        &
-	Proses registrasi, login, logout, dan pembatasan akses berdasarkan
-	peran pengguna.                                       \\
-
-	Pengelolaan produk &
-	Proses menambah, mengubah, dan menghapus produk serta pengelolaan
-	stok oleh agent.                                      \\
-
-	Keranjang          &
-	Penambahan produk, perubahan jumlah barang, penghapusan barang,
-	dan perhitungan harga.                                \\
-
-	Checkout           &
-	Validasi stok, perhitungan subtotal, penggunaan voucher, serta
-	pembuatan transaksi.                                  \\
-
-	Pembayaran         &
-	Pembuatan token pembayaran dan pembaruan status transaksi melalui
-	integrasi Midtrans.                                   \\
-
-	Pesanan            &
-	Pemeriksaan status pesanan dari proses konfirmasi agent hingga
-	pesanan selesai.                                      \\
-
-	Tiket bantuan      &
-	Pembuatan tiket, pengiriman pesan, perubahan status tiket, dan
-	riwayat percakapan.                                   \\
-
-	Reminder           &
-	Penyimpanan jadwal pengingat serta penampilan pengingat pada
-	halaman aplikasi.                                     \\
-
-	Profil             &
-	Perubahan informasi akun dan pengelolaan foto profil. \\
-
-	\bottomrule
-\end{longtable}
-
-Pemeriksaan sebaiknya dilakukan menggunakan akun pengujian untuk setiap
-peran. Pengujian tidak boleh menggunakan transaksi atau akun produksi
-tanpa prosedur yang telah ditentukan.
-
-\subsection{Pemeriksaan File Aplikasi}
-
-File aplikasi perlu diperiksa apabila terjadi perubahan kode, pembaruan
-dependensi, atau pemindahan server.
-
-Beberapa file dan direktori penting yang perlu diperhatikan adalah:
-
+Kegiatan pemeliharaan meliputi:
 \begin{itemize}
-	\item \texttt{koneksi.php}, digunakan untuk mengatur koneksi database.
-	\item \texttt{action/}, berisi proses autentikasi, transaksi, dan
-	      pemrosesan data.
-	\item \texttt{user/}, berisi halaman dan proses untuk pengguna.
-	\item \texttt{agent/}, berisi halaman dan proses untuk agent.
-	\item \texttt{admin/}, berisi halaman pengelolaan oleh admin.
-	\item \texttt{layout/}, berisi komponen tampilan yang digunakan
-	      bersama.
-	\item \texttt{poto/}, menyimpan aset gambar yang tersedia secara
-	      lokal.
-	\item \texttt{vendor/}, berisi dependensi PHP yang dikelola oleh
-	      Composer.
+	\item Pemeriksaan fitur dan komponen aplikasi.
+	\item Pemeriksaan serta pencadangan database.
+	\item Pemeriksaan integrasi Midtrans dan Cloudinary.
+	\item Pengelolaan keamanan akun dan konfigurasi.
+	\item Penanganan gangguan dan pembaruan aplikasi.
 \end{itemize}
 
-File konfigurasi layanan eksternal juga perlu dijaga. Kredensial
-database, Midtrans, dan Cloudinary tidak boleh dibagikan kepada pihak
-yang tidak berwenang atau dimasukkan ke dalam repositori publik.
+\section{Pemeriksaan Aplikasi}
+
+Pemeriksaan dilakukan secara berkala untuk memastikan fitur utama berjalan sesuai fungsinya.
+
+\begin{table}[H]
+	\centering
+	\caption{Komponen pemeriksaan aplikasi}
+	\label{tab:pemeriksaan-aplikasi}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
+		\hline
+		\textbf{Komponen} & \textbf{Hal yang Diperiksa}                                       \\
+		\hline
+		Autentikasi       & Registrasi, login, logout, dan pembatasan akses berdasarkan role. \\
+		\hline
+		Produk            & Penambahan, perubahan, penghapusan produk, dan pembaruan stok.    \\
+		\hline
+		Transaksi         & Keranjang, checkout, voucher, dan penyimpanan pesanan.            \\
+		\hline
+		Pembayaran        & Pembuatan Snap Token, webhook, dan pembaruan status transaksi.    \\
+		\hline
+		Pesanan           & Perubahan status pemenuhan oleh agent.                            \\
+		\hline
+		Tiket             & Pembuatan tiket, pengiriman pesan, dan perubahan status.          \\
+		\hline
+		Reminder          & Penyimpanan jadwal dan penampilan popup pengingat.                \\
+		\hline
+		Profil            & Perubahan informasi akun dan pengelolaan gambar.                  \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Pengujian sebaiknya menggunakan akun untuk masing-masing role, yaitu user, agent, dan admin. Gunakan data serta transaksi pengujian agar tidak mengubah data produksi secara tidak sengaja.
 
 \section{Pemeliharaan Database}
 
-Database GalonKu menggunakan MySQL dengan nama database
-\texttt{db\_toko}. Database menyimpan informasi akun, produk, pesanan,
-detail pesanan, voucher, pengajuan agent, tiket bantuan, pesan tiket,
-serta data pengingat.
+Database utama GalonKu bernama \texttt{db\_toko} dan menggunakan MySQL. Pemeriksaan dapat dilakukan melalui DBeaver atau MySQL client.
 
-Pemeliharaan database dilakukan untuk menjaga integritas data,
-mengurangi risiko kerusakan, dan memastikan aplikasi dapat mengakses
-informasi yang dibutuhkan.
-
-\subsection{Pemeriksaan Kondisi Database}
-
-Pemeriksaan database dapat dilakukan melalui aplikasi pengelola
-database seperti DBeaver atau melalui MySQL command-line client.
-
-Pemeriksaan dasar dapat dilakukan dengan perintah berikut:
+Untuk memeriksa database dan tabel:
 
 \begin{verbatim}
 SHOW DATABASES;
@@ -141,382 +61,180 @@ USE db_toko;
 SHOW TABLES;
 \end{verbatim}
 
-Untuk memeriksa struktur tabel, gunakan perintah:
+Untuk memeriksa struktur tabel:
 
 \begin{verbatim}
 DESCRIBE users;
 DESCRIBE product;
 DESCRIBE orders;
 DESCRIBE order_detail;
-DESCRIBE vouchers;
 DESCRIBE tickets;
 \end{verbatim}
 
-Pemeriksaan tersebut membantu memastikan tabel dan kolom yang
-dibutuhkan oleh aplikasi masih tersedia.
+Pemeriksaan juga perlu memperhatikan hubungan antar tabel, terutama pengguna, produk, transaksi, voucher, dan tiket.
 
-Apabila terjadi perubahan struktur database, perubahan tersebut harus
-disesuaikan dengan kode aplikasi. Struktur tabel tidak boleh diubah
-secara langsung pada database produksi tanpa pencadangan dan pengujian
-terlebih dahulu.
-
-\subsection{Pemeriksaan Relasi Data}
-
-Database GalonKu menggunakan primary key dan foreign key untuk
-menghubungkan data antar tabel.
-
-Relasi yang perlu diperhatikan antara lain:
-
-\begin{itemize}
-	\item Data pengguna berhubungan dengan data peran melalui
-	      \texttt{users.id\_role}.
-	\item Data produk berhubungan dengan akun agent melalui
-	      \texttt{product.id\_agent}.
-	\item Data pesanan berhubungan dengan pengguna melalui
-	      \texttt{orders.id\_user}.
-	\item Detail pesanan berhubungan dengan pesanan melalui
-	      \texttt{order\_detail.id\_order}.
-	\item Detail pesanan berhubungan dengan produk melalui
-	      \texttt{order\_detail.id\_product}.
-	\item Tiket bantuan berhubungan dengan pesanan dan pengguna melalui
-	      kolom referensi yang tersedia pada tabel \texttt{tickets}.
-	\item Pesan tiket berhubungan dengan tiket melalui
-	      \texttt{ticket\_messages.id\_ticket}.
-\end{itemize}
-
-Pemeriksaan relasi diperlukan untuk mengidentifikasi data yang tidak
-konsisten. Tidak semua kolom yang secara logis merujuk ke tabel lain
-memiliki foreign key pada struktur database saat ini. Karena itu,
-pemeriksaan integritas juga perlu memperhatikan validasi yang
-dilakukan oleh kode aplikasi.
-
-\subsection{Pembersihan Data}
-
-Pembersihan data dilakukan apabila ditemukan data yang tidak lagi
-diperlukan atau data yang tidak konsisten.
-
-Sebelum menghapus data, perlu diperiksa terlebih dahulu hubungan data
-tersebut dengan tabel lain. Penghapusan data pesanan, detail pesanan,
-produk, atau tiket dapat memengaruhi informasi yang masih dibutuhkan
-oleh pengguna maupun agent.
-
-Beberapa hal yang perlu diperhatikan:
-
-\begin{enumerate}
-	\item Periksa data yang akan dihapus beserta relasinya.
-	\item Pastikan data tersebut tidak sedang digunakan oleh proses
-	      transaksi.
-	\item Buat pencadangan database sebelum melakukan penghapusan
-	      dalam jumlah besar.
-	\item Gunakan transaksi database apabila perubahan melibatkan
-	      beberapa tabel.
-	\item Periksa kembali hasil penghapusan setelah proses selesai.
-\end{enumerate}
-
-Data pesanan dan pembayaran sebaiknya tidak dihapus hanya untuk
-membersihkan database. Data tersebut dapat dibutuhkan untuk pemeriksaan
-transaksi, riwayat pesanan, dan penanganan masalah pengguna.
+Perubahan struktur database harus disesuaikan dengan source code. Jangan mengubah tabel pada server produksi tanpa pencadangan dan pengujian terlebih dahulu.
 
 \section{Pencadangan dan Pemulihan Data}
 
-Pencadangan atau \textit{backup} merupakan proses membuat salinan data
-untuk mengurangi risiko kehilangan informasi apabila terjadi kerusakan
-server, kesalahan pengelolaan database, atau gangguan lainnya.
+Pencadangan atau \textit{backup} dilakukan untuk mengurangi risiko kehilangan data akibat kerusakan server, kesalahan pengelolaan, atau gangguan sistem.
 
-Pencadangan perlu mencakup database dan file aplikasi yang diperlukan
-untuk menjalankan sistem.
+\subsection{Backup Database}
 
-\subsection{Pencadangan Database}
-
-Pencadangan database dapat dilakukan menggunakan perintah
-\texttt{mysqldump}.
-
-Contoh perintah pencadangan:
+Gunakan perintah \texttt{mysqldump} untuk mencadangkan database:
 
 \begin{verbatim}
 mysqldump -u root -p \
     --single-transaction \
-    --routines \
-    --triggers \
     db_toko > db_toko_backup.sql
 \end{verbatim}
 
-Perintah tersebut membuat file \texttt{db\_toko\_backup.sql} yang
-berisi hasil ekspor database.
+Masukkan password database ketika diminta. File \texttt{db\_toko\_backup.sql} berisi struktur dan data database.
 
-Apabila database menggunakan akun selain \texttt{root}, sesuaikan
-parameter pengguna pada perintah tersebut dengan akun database yang
-digunakan.
+Simpan hasil backup pada lokasi terpisah yang aman dan tidak dapat diakses langsung melalui browser.
 
-File hasil pencadangan harus disimpan pada lokasi yang aman dan tidak
-dapat diakses secara langsung melalui direktori publik aplikasi.
+\subsection{Backup File Aplikasi}
 
-\subsection{Pencadangan File Aplikasi}
-
-Selain database, file aplikasi juga perlu dicadangkan agar sistem
-dapat dipulihkan apabila file program mengalami kerusakan.
-
-Direktori dan file yang perlu diperhatikan meliputi:
+Selain database, cadangkan file yang diperlukan untuk menjalankan aplikasi, meliputi:
 
 \begin{itemize}
-	\item File PHP utama dan seluruh direktori aplikasi.
-	\item File konfigurasi koneksi database dan layanan eksternal.
-	\item File aset lokal yang digunakan aplikasi.
-	\item File \texttt{composer.json} dan \texttt{composer.lock}.
-	\item File lain yang diperlukan untuk menjalankan aplikasi.
+	\item Source code dan direktori aplikasi.
+	\item \texttt{composer.json} dan \texttt{composer.lock}.
+	\item File konfigurasi koneksi database.
+	\item Konfigurasi Midtrans dan Cloudinary.
+	\item Aset gambar lokal pada direktori \texttt{poto/}.
 \end{itemize}
 
-Direktori \texttt{vendor/} dapat dibuat kembali melalui Composer apabila
-file manifest dan file lock tersedia serta dependensinya masih dapat
-diakses.
+Direktori \texttt{vendor/} dapat dibuat kembali menggunakan Composer selama file manifest dan dependency masih tersedia.
 
-File konfigurasi yang berisi kredensial harus disimpan secara terpisah
-dengan hak akses terbatas.
+File yang berisi kredensial harus disimpan secara terpisah dengan hak akses terbatas.
 
-\subsection{Pencadangan Gambar}
+\subsection{Backup Media}
 
-GalonKu menggunakan Cloudinary untuk pengelolaan gambar produk dan
-foto profil. Informasi URL gambar dan \textit{public ID} disimpan pada
-database.
+Gambar produk dan foto profil dikelola melalui Cloudinary. Database hanya menyimpan URL dan \textit{public ID}, bukan isi file gambar.
 
-Karena gambar yang dikelola Cloudinary tidak tersimpan sebagai file
-gambar biasa di dalam hasil ekspor database, pencadangan database saja
-tidak mencakup seluruh konten gambar.
+Oleh karena itu, backup SQL tidak mencakup seluruh aset gambar. Pastikan akun Cloudinary tetap dapat diakses dan lakukan pencadangan atau ekspor media sesuai fasilitas layanan yang digunakan. Aset gambar lokal pada direktori \texttt{poto/} juga perlu dicadangkan.
 
-Pengelolaan pencadangan gambar perlu memperhatikan hal berikut:
+\subsection{Restore Database}
 
-\begin{enumerate}
-	\item Simpan informasi akun dan konfigurasi Cloudinary secara aman.
-	\item Pertahankan data URL dan \textit{public ID} gambar pada
-	      database.
-	\item Pastikan aset pada Cloudinary tidak dihapus ketika masih
-	      digunakan oleh data produk atau profil.
-	\item Cadangkan aset gambar lokal yang berada di direktori
-	      \texttt{poto/}.
-	\item Pastikan akun Cloudinary tetap dapat diakses oleh pengelola
-	      aplikasi.
-\end{enumerate}
+Pemulihan dilakukan dengan mengimpor file backup ke database tujuan.
 
-Prosedur pencadangan atau ekspor aset Cloudinary perlu disesuaikan
-dengan fasilitas yang tersedia pada akun Cloudinary yang digunakan.
+Apabila database belum tersedia, buat terlebih dahulu:
 
-\subsection{Pemulihan Database}
+\begin{verbatim}
+CREATE DATABASE db_toko
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_0900_ai_ci;
+\end{verbatim}
 
-Pemulihan database dilakukan dengan mengimpor kembali file hasil
-pencadangan ke MySQL.
-
-Contoh perintah pemulihan:
+Kemudian jalankan:
 
 \begin{verbatim}
 mysql -u root -p db_toko < db_toko_backup.sql
 \end{verbatim}
 
-Database tujuan harus sudah tersedia sebelum perintah dijalankan.
-Apabila database belum dibuat, buat database terlebih dahulu melalui
-MySQL.
+Setelah proses selesai, periksa tabel, data, relasi, dan koneksi aplikasi. Lakukan pengujian login, katalog, transaksi, serta fitur utama lainnya.
 
-\begin{verbatim}
-CREATE DATABASE db_toko
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_0900_ai_ci;
-\end{verbatim}
+Pemulihan sebaiknya diuji pada lingkungan terpisah sebelum diterapkan pada server produksi.
 
-Setelah proses pemulihan selesai, lakukan pemeriksaan berikut:
+\section{Pemeliharaan Layanan Eksternal}
 
-\begin{enumerate}
-	\item Pastikan seluruh tabel berhasil diimpor.
-	\item Periksa jumlah dan konsistensi data penting.
-	\item Pastikan relasi antar tabel tetap tersedia.
-	\item Periksa koneksi aplikasi ke database.
-	\item Uji fitur login, katalog, pesanan, dan fitur utama lainnya.
-\end{enumerate}
-
-Pemulihan sebaiknya diuji pada lingkungan terpisah sebelum diterapkan
-pada server produksi. Pengujian pemulihan penting untuk memastikan
-file pencadangan benar-benar dapat digunakan.
-
-\section{Pemeliharaan Integrasi Eksternal}
-
-GalonKu menggunakan layanan eksternal untuk mendukung beberapa
-fungsionalitas aplikasi. Layanan tersebut perlu diperiksa karena
-gangguan pada penyedia layanan dapat memengaruhi fitur aplikasi.
+GalonKu menggunakan Midtrans untuk pembayaran dan Cloudinary untuk penyimpanan gambar. Kedua layanan perlu diperiksa secara berkala.
 
 \subsection{Midtrans}
 
-Midtrans digunakan untuk menangani proses pembayaran melalui
-\textit{Snap}. Aplikasi membuat token pembayaran dan menyimpan token
-tersebut pada data detail pesanan.
+Pemeriksaan integrasi Midtrans meliputi:
 
-Pemeliharaan integrasi Midtrans meliputi:
+\begin{itemize}
+	\item Memastikan Server Key dan Client Key sesuai dengan lingkungan yang digunakan.
+	\item Memeriksa konfigurasi Sandbox atau Production.
+	\item Memastikan endpoint webhook dapat diakses.
+	\item Memeriksa verifikasi signature notifikasi.
+	\item Memastikan hasil pembayaran dipetakan ke status pesanan dengan benar.
+\end{itemize}
 
-\begin{enumerate}
-	\item Pastikan konfigurasi Server Key dan Client Key sesuai dengan
-	      lingkungan yang digunakan.
-	\item Periksa penggunaan mode Sandbox atau Production.
-	\item Pastikan URL \textit{webhook} mengarah ke endpoint aplikasi
-	      yang benar.
-	\item Pastikan endpoint \textit{webhook} dapat menerima permintaan
-	      dari Midtrans.
-	\item Pastikan proses verifikasi tanda tangan notifikasi berjalan
-	      dengan benar.
-	\item Periksa pemetaan status pembayaran ke status detail pesanan.
-\end{enumerate}
-
-Endpoint \textit{webhook} yang digunakan aplikasi adalah:
+Endpoint yang digunakan adalah:
 
 \begin{verbatim}
 action/midtrans_webhook.php
-\end{verbatim}
-
-Pembaruan status pembayaran juga melibatkan proses yang terdapat pada:
-
-\begin{verbatim}
 action/update_status_midtrans.php
 \end{verbatim}
 
-Status pembayaran yang diterima harus diproses sesuai dengan hasil
-verifikasi. Notifikasi yang tidak valid tidak boleh langsung digunakan
-untuk mengubah status pesanan.
+Notifikasi yang tidak valid tidak boleh digunakan untuk memperbarui status pesanan.
 
 \subsection{Cloudinary}
 
-Cloudinary digunakan untuk menyimpan gambar produk dan foto profil.
-Aplikasi menggunakan URL gambar dan \textit{public ID} untuk mengelola
-aset tersebut.
+Pemeriksaan Cloudinary meliputi:
 
-Pemeliharaan Cloudinary meliputi:
+\begin{itemize}
+	\item Memastikan kredensial akun masih valid.
+	\item Memeriksa keberhasilan unggah dan penghapusan gambar.
+	\item Memastikan gambar produk dan foto profil dapat ditampilkan.
+	\item Memeriksa kesesuaian URL dan \textit{public ID} pada database.
+\end{itemize}
 
-\begin{enumerate}
-	\item Pastikan konfigurasi Cloudinary masih sesuai dengan akun
-	      yang digunakan.
-	\item Pastikan kredensial Cloudinary tidak terekspos kepada
-	      pengguna.
-	\item Periksa apakah gambar produk dan foto profil dapat
-	      ditampilkan.
-	\item Pastikan proses unggah gambar berjalan dengan baik.
-	\item Periksa proses penghapusan gambar agar tidak menghapus
-	      aset yang masih digunakan.
-\end{enumerate}
-
-Apabila gambar tidak dapat ditampilkan, periksa koneksi internet,
-URL gambar pada database, dan ketersediaan aset pada Cloudinary.
+Apabila gambar tidak dapat ditampilkan, periksa koneksi internet, referensi gambar pada database, dan ketersediaan aset di Cloudinary.
 
 \section{Pemeliharaan Keamanan}
 
-Keamanan merupakan bagian penting dalam pemeliharaan aplikasi.
-Perubahan konfigurasi, pengelolaan akun, dan pembaruan kode harus
-memperhatikan perlindungan data pengguna.
+Keamanan aplikasi perlu diperhatikan ketika mengelola akun, konfigurasi, dan akses server.
 
-\subsection{Pengelolaan Kredensial}
-
-Kredensial merupakan informasi yang digunakan untuk mengakses layanan
-atau sumber daya tertentu, seperti database, Midtrans, dan Cloudinary.
-
-Kredensial harus dikelola dengan ketentuan berikut:
-
-\begin{enumerate}
-	\item Jangan menyimpan password atau API Secret pada kode yang
-	      dapat diakses secara publik.
-	\item Jangan mengunggah file konfigurasi sensitif ke repositori
-	      publik.
-	\item Batasi hak akses file konfigurasi pada server.
-	\item Ganti kredensial apabila diketahui telah terekspos.
-	\item Jangan menampilkan kredensial dalam pesan kesalahan atau
-	      catatan aplikasi.
-\end{enumerate}
-
-\subsection{Pengelolaan Akun}
-
-Akun pengguna, agent, dan admin harus dikelola sesuai dengan peran dan
-hak akses masing-masing.
-
-Pengelola aplikasi perlu memperhatikan hal berikut:
+Beberapa hal yang harus diterapkan:
 
 \begin{itemize}
-	\item Pastikan akun hanya memiliki hak akses sesuai perannya.
-	\item Periksa akun yang tidak lagi digunakan.
-	\item Hindari penggunaan akun admin secara bersama-sama.
-	\item Pastikan proses perubahan peran dilakukan oleh pihak yang
-	      berwenang.
-	\item Jangan membagikan informasi login kepada pihak lain.
+	\item Jangan membagikan password database, Server Key Midtrans, atau API Secret Cloudinary.
+	\item Jangan mengunggah file konfigurasi sensitif ke repositori publik.
+	\item Batasi hak akses file konfigurasi pada server.
+	\item Gunakan akun database khusus dengan hak akses sesuai kebutuhan.
+	\item Periksa hak akses user, agent, dan admin.
+	\item Gunakan HTTPS pada deployment publik.
+	\item Ganti kredensial apabila diketahui telah terekspos.
 \end{itemize}
 
-\subsection{Pemeriksaan Akses Direktori}
-
-Direktori aplikasi tidak boleh memberikan akses publik terhadap file
-yang berisi konfigurasi atau informasi internal.
-
-Pengelola server perlu memastikan bahwa file seperti konfigurasi
-database, file kredensial, dan file pencadangan tidak dapat diunduh
-langsung melalui browser.
-
-Hak akses file dan direktori juga perlu dibatasi sesuai kebutuhan
-proses aplikasi.
+File konfigurasi, backup database, dan file internal lainnya tidak boleh dapat diunduh secara langsung oleh pengguna melalui browser.
 
 \section{Pemeriksaan Log dan Penanganan Gangguan}
 
-Log merupakan catatan aktivitas yang dapat digunakan untuk membantu
-menelusuri penyebab kesalahan aplikasi maupun server.
+Log aplikasi dan web server digunakan untuk membantu menemukan penyebab gangguan.
 
-Pemeriksaan log dapat dilakukan melalui log PHP dan log web server
-yang digunakan pada lingkungan instalasi.
-
-Informasi yang perlu diperiksa meliputi:
-
+Pemeriksaan perlu mencakup:
 \begin{itemize}
-	\item Kesalahan sintaks atau eksekusi PHP.
-	\item Kegagalan koneksi ke database.
-	\item Kesalahan saat membaca atau menyimpan data.
-	\item Kegagalan unggah atau pengambilan gambar.
-	\item Kesalahan ketika menghubungi layanan Midtrans.
-	\item Kegagalan pemrosesan notifikasi pembayaran.
+	\item Kesalahan sintaks dan eksekusi PHP.
+	\item Kegagalan koneksi database.
+	\item Kesalahan penyimpanan atau pengambilan data.
+	\item Kegagalan integrasi Midtrans dan Cloudinary.
+	\item Kesalahan upload gambar dan pemrosesan transaksi.
 \end{itemize}
 
-Pada lingkungan produksi, informasi kesalahan internal sebaiknya
-dicatat ke log server dan tidak ditampilkan secara langsung kepada
-pengguna.
-
-\subsection{Langkah Penanganan Gangguan}
-
-Apabila ditemukan gangguan pada aplikasi, penanganan dapat dilakukan
-melalui tahapan berikut:
+Apabila terjadi gangguan, lakukan langkah berikut:
 
 \begin{enumerate}
-	\item Catat gejala atau pesan kesalahan yang muncul.
-	\item Identifikasi fitur dan halaman yang mengalami gangguan.
-	\item Periksa log aplikasi dan log server.
-	\item Periksa koneksi database dan layanan eksternal yang terkait.
-	\item Identifikasi perubahan kode atau konfigurasi terakhir.
+	\item Catat pesan kesalahan dan fitur yang mengalami gangguan.
+	\item Periksa log PHP dan web server.
+	\item Periksa koneksi database serta layanan eksternal terkait.
+	\item Periksa perubahan kode dan konfigurasi terakhir.
 	\item Lakukan perbaikan pada lingkungan pengujian.
-	\item Uji kembali fitur yang sebelumnya mengalami gangguan.
-	\item Terapkan perbaikan pada lingkungan produksi setelah
-	      dipastikan berfungsi.
+	\item Uji kembali fitur yang terdampak.
+	\item Terapkan perbaikan pada server produksi setelah hasil pengujian sesuai.
 \end{enumerate}
 
-Setiap perbaikan sebaiknya dicatat agar perubahan yang dilakukan
-dapat ditelusuri apabila masalah serupa terjadi kembali.
+Pada lingkungan produksi, informasi kesalahan internal sebaiknya dicatat dalam log server dan tidak ditampilkan langsung kepada pengguna.
 
-\section{Pembaruan Aplikasi dan Dependensi}
+\section{Pembaruan Aplikasi}
 
-Pembaruan aplikasi dilakukan untuk memperbaiki kesalahan, meningkatkan
-kompatibilitas, dan menyesuaikan kebutuhan sistem.
+Pembaruan dilakukan untuk memperbaiki kesalahan, menjaga kompatibilitas, dan menyesuaikan kebutuhan aplikasi.
 
-GalonKu menggunakan PHP dan dependensi yang dikelola melalui Composer.
-Oleh karena itu, pembaruan perlu memperhatikan versi PHP, ekstensi
-yang dibutuhkan, serta dependensi yang tercatat pada file
-\texttt{composer.lock}.
+\subsection{Pembaruan Dependency}
 
-\subsection{Pembaruan Dependensi Composer}
+GalonKu menggunakan Composer untuk mengelola dependency PHP.
 
-Untuk memasang dependensi berdasarkan file lock yang tersedia,
-gunakan perintah:
+Untuk memasang dependency sesuai versi pada \texttt{composer.lock}, jalankan:
 
 \begin{verbatim}
 composer install
 \end{verbatim}
 
-Pada lingkungan produksi, dependensi dapat dipasang tanpa paket
-pengembangan menggunakan:
+Pada lingkungan produksi, gunakan:
 
 \begin{verbatim}
 composer install \
@@ -524,108 +242,70 @@ composer install \
     --optimize-autoloader
 \end{verbatim}
 
-Pembaruan versi dependensi menggunakan \texttt{composer update}
-tidak boleh dilakukan secara langsung pada server produksi tanpa
-pengujian.
+Hindari menjalankan \texttt{composer update} secara langsung pada server produksi karena perintah tersebut dapat mengubah versi dependency.
 
-Perintah tersebut dapat mengubah versi paket yang digunakan aplikasi.
-Karena itu, lakukan pembaruan pada lingkungan pengembangan terlebih
-dahulu, kemudian jalankan pengujian untuk memastikan kompatibilitas.
+\subsection{Pembaruan Source Code}
 
-\subsection{Pembaruan Kode Aplikasi}
-
-Sebelum memperbarui kode aplikasi, lakukan langkah berikut:
+Sebelum menerapkan perubahan source code:
 
 \begin{enumerate}
 	\item Periksa perubahan kode yang akan diterapkan.
-	\item Buat pencadangan database dan file penting.
-	\item Pastikan perubahan tidak merusak konfigurasi aplikasi.
+	\item Cadangkan database dan file penting.
 	\item Uji perubahan pada lingkungan pengembangan.
-	\item Periksa kembali fungsi login, transaksi, pembayaran, dan
-	      fitur utama lainnya.
-	\item Terapkan perubahan setelah pengujian selesai.
+	\item Pastikan koneksi database dan konfigurasi layanan tetap berfungsi.
+	\item Uji kembali login, transaksi, pembayaran, dan fitur utama.
+	\item Terapkan perubahan pada server produksi.
 	\item Periksa kondisi aplikasi setelah pembaruan.
 \end{enumerate}
 
-Jika pembaruan menyebabkan gangguan yang tidak dapat segera diperbaiki,
-gunakan versi aplikasi dan pencadangan yang sebelumnya telah
-dipastikan dapat berjalan dengan baik.
+Apabila pembaruan menyebabkan gangguan, gunakan versi source code dan backup sebelumnya yang telah dipastikan dapat berjalan.
 
 \section{Jadwal Pemeliharaan}
 
-Pemeliharaan dapat dijadwalkan berdasarkan tingkat kepentingan
-pemeriksaan. Tabel berikut merupakan rekomendasi jadwal pemeliharaan
-operasional untuk aplikasi GalonKu.
+Berikut merupakan rekomendasi jadwal pemeliharaan aplikasi GalonKu.
 
-\begin{longtable}{p{2.5cm}p{4cm}p{6.5cm}}
-	\toprule
-	\textbf{Periode}               & \textbf{Kegiatan} & \textbf{Tujuan} \\
-	\midrule
-	\endfirsthead
+\begin{table}[H]
+	\centering
+	\caption{Jadwal pemeliharaan aplikasi}
+	\label{tab:jadwal-pemeliharaan}
+	\begin{tabular}{|p{3cm}|p{5cm}|p{5.5cm}|}
+		\hline
+		\textbf{Periode}                                                                      & \textbf{Kegiatan} & \textbf{Tujuan} \\
+		\hline
+		Harian                                                                                &
+		Memeriksa akses aplikasi, database, transaksi, dan gangguan.                          &
+		Mengetahui masalah operasional sejak awal.                                                                                  \\
+		\hline
+		Mingguan                                                                              &
+		Memeriksa status transaksi, tiket, dan ketersediaan media.                            &
+		Menjaga konsistensi data dan layanan.                                                                                       \\
+		\hline
+		Bulanan                                                                               &
+		Memeriksa backup, struktur database, dependency, keamanan, dan kapasitas penyimpanan. &
+		Menjaga kesiapan komponen aplikasi.                                                                                         \\
+		\hline
+		Sesuai kebutuhan                                                                      &
+		Pembaruan aplikasi, backup tambahan, dan pengujian pemulihan.                         &
+		Mengurangi risiko kehilangan data dan gangguan sistem.                                                                      \\
+		\hline
+	\end{tabular}
+\end{table}
 
-	\toprule
-	\textbf{Periode}               & \textbf{Kegiatan} & \textbf{Tujuan} \\
-	\midrule
-	\endhead
-
-	Harian                         &
-	Memeriksa akses aplikasi, koneksi database, transaksi, dan laporan
-	gangguan.                      &
-	Mengetahui gangguan operasional sejak awal.                          \\
-
-	Mingguan                       &
-	Memeriksa data pesanan, status transaksi, tiket bantuan, dan
-	kondisi penyimpanan gambar.    &
-	Menjaga konsistensi data dan fungsi layanan.                         \\
-
-	Bulanan                        &
-	Memeriksa struktur database, dependensi, konfigurasi keamanan,
-	dan kapasitas penyimpanan.     &
-	Memastikan komponen aplikasi tetap sesuai kebutuhan.                 \\
-
-	Sesuai kebutuhan               &
-	Melakukan pencadangan tambahan, pembaruan aplikasi, dan pemulihan
-	data apabila terjadi gangguan. &
-	Mengurangi risiko kehilangan data dan memastikan perbaikan dapat
-	diterapkan dengan aman.                                              \\
-
-	\bottomrule
-\end{longtable}
-
-Jadwal tersebut merupakan rekomendasi pemeliharaan. Pelaksanaannya
-perlu disesuaikan dengan kondisi operasional dan kebijakan pengelola
-aplikasi.
+Jadwal tersebut merupakan rekomendasi dan dapat disesuaikan dengan kebutuhan operasional aplikasi.
 
 \section{Dokumentasi Pemeliharaan}
 
-Setiap kegiatan pemeliharaan sebaiknya didokumentasikan agar
-pengelola dapat mengetahui perubahan dan tindakan yang telah
-dilakukan.
+Setiap kegiatan pemeliharaan sebaiknya dicatat agar perubahan dan penanganan gangguan dapat ditelusuri.
 
-Informasi yang dapat dicatat meliputi:
+Informasi yang perlu didokumentasikan meliputi:
 
 \begin{itemize}
-	\item Tanggal dan waktu pemeliharaan.
-	\item Nama petugas yang melakukan pemeliharaan.
-	\item Komponen aplikasi yang diperiksa.
-	\item Gangguan atau kesalahan yang ditemukan.
-	\item Tindakan perbaikan yang dilakukan.
-	\item Hasil pemeriksaan setelah perbaikan.
-	\item Informasi pencadangan yang dibuat.
+	\item Tanggal dan pelaksana pemeliharaan.
+	\item Komponen yang diperiksa.
+	\item Gangguan yang ditemukan.
+	\item Tindakan perbaikan.
+	\item Hasil pengujian.
+	\item Informasi backup dan pemulihan.
 \end{itemize}
 
-Dokumentasi tersebut dapat digunakan sebagai referensi ketika
-melakukan pemeliharaan berikutnya atau ketika terjadi gangguan
-yang pernah ditemukan sebelumnya.
-
-\section{Penutup}
-
-Pemeliharaan aplikasi GalonKu perlu dilakukan secara berkala untuk
-menjaga kestabilan sistem, keamanan informasi, dan konsistensi data.
-Kegiatan pemeliharaan mencakup pemeriksaan aplikasi, database,
-integrasi layanan eksternal, pencadangan, serta pembaruan komponen
-sistem.
-
-Dengan prosedur pemeliharaan yang teratur, risiko gangguan dapat
-dikurangi dan proses pemulihan dapat dilakukan dengan lebih
-terstruktur apabila terjadi kerusakan atau kesalahan operasional.
+Dokumentasi tersebut dapat digunakan sebagai referensi untuk pemeliharaan berikutnya.

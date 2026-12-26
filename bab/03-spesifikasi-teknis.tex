@@ -1,540 +1,256 @@
 
 \chapter{Spesifikasi Teknis Aplikasi}
 
-\section{Identitas Teknis Aplikasi}
+\section{Identitas Teknologi}
 
-GalonKu merupakan aplikasi pemesanan produk depot berbasis web yang dikembangkan menggunakan PHP dengan pendekatan pemrograman prosedural. Aplikasi menggunakan MySQL sebagai sistem pengelolaan database dan memanfaatkan beberapa layanan eksternal untuk mendukung proses pembayaran serta pengelolaan media.
+GalonKu merupakan aplikasi pemesanan produk depot berbasis web yang dikembangkan menggunakan PHP dengan pendekatan prosedural.
 
-Berikut merupakan identitas teknis aplikasi GalonKu berdasarkan source code, file konfigurasi yang tersedia, dan database yang digunakan.
+Berikut teknologi utama yang digunakan:
 
 \begin{table}[H]
 	\centering
-	\caption{Identitas teknis aplikasi GalonKu}
-	\label{tab:identitas-teknis}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
+	\caption{Spesifikasi teknis GalonKu}
+	\label{tab:spesifikasi-teknis}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Komponen}                  & \textbf{Keterangan}                    \\
+		\textbf{Komponen}            & \textbf{Teknologi}           \\
 		\hline
-		Nama aplikasi                      & GalonKu                                \\
+		Backend                      & PHP (prosedural)             \\
 		\hline
-		Jenis aplikasi                     & Aplikasi pemesanan produk berbasis web \\
+		Versi PHP pada metadata dump & 8.4.25                       \\
 		\hline
-		Bahasa backend                     & PHP                                    \\
+		Frontend                     & HTML, CSS, JavaScript        \\
 		\hline
-		Paradigma pemrograman              & Prosedural                             \\
+		CSS Framework                & Tailwind CSS (CDN)           \\
 		\hline
-		Versi PHP pada metadata database   & 8.4.25                                 \\
+		DBMS                         & MySQL 8.0.30 (metadata dump) \\
 		\hline
-		Bahasa frontend                    & HTML, CSS, dan JavaScript              \\
+		Database Driver              & MySQLi                       \\
 		\hline
-		CSS framework                      & Tailwind CSS melalui CDN               \\
+		Dependency Manager           & Composer                     \\
 		\hline
-		DBMS                               & MySQL                                  \\
+		Payment Gateway              & Midtrans Snap                \\
 		\hline
-		Versi MySQL pada metadata database & 8.0.30                                 \\
+		Midtrans PHP SDK             & 2.6.2                        \\
 		\hline
-		Database driver                    & MySQLi                                 \\
+		Media Storage                & Cloudinary                   \\
 		\hline
-		Dependency manager                 & Composer                               \\
+		Autentikasi                  & PHP Session                  \\
 		\hline
-		Payment gateway                    & Midtrans Snap                          \\
+		Storage Engine               & InnoDB                       \\
 		\hline
-		PHP payment SDK                    & Midtrans PHP 2.6.2                     \\
+		Character Set                & utf8mb4                      \\
 		\hline
-		Media storage                      & Cloudinary                             \\
+		Font                         & Plus Jakarta Sans            \\
 		\hline
-		Mekanisme autentikasi              & PHP Session                            \\
-		\hline
-		Database storage engine            & InnoDB                                 \\
-		\hline
-		Database character set             & utf8mb4                                \\
+		Icon Library                 & Font Awesome 6.4.0           \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Informasi versi PHP dan MySQL pada tabel tersebut mengacu pada metadata yang tercantum dalam file dump database. Versi tersebut menggambarkan lingkungan saat dump dibuat dan bukan hasil pemeriksaan terhadap server yang sedang berjalan.
+Versi PHP dan MySQL mengacu pada metadata yang tercantum dalam dump database, sedangkan versi Midtrans PHP SDK mengacu pada \texttt{composer.lock}. Nilai tersebut bukan hasil pemeriksaan server aktif.
 
-\section{Arsitektur Aplikasi}
+\section{Arsitektur Teknis}
 
-GalonKu menggunakan arsitektur aplikasi berbasis web dengan model \textit{client-server}. Pengguna mengakses aplikasi melalui browser, sedangkan pemrosesan permintaan dilakukan oleh aplikasi PHP yang berjalan pada web server.
-
-Secara umum, arsitektur aplikasi terdiri atas beberapa komponen utama sebagai berikut.
-
-\begin{enumerate}
-	\item \textbf{Client}
-
-	      Client merupakan perangkat pengguna yang digunakan untuk mengakses aplikasi melalui browser. Pengguna dapat berinteraksi dengan halaman aplikasi sesuai dengan hak akses yang dimiliki.
-
-	\item \textbf{Web Server}
-
-	      Web server bertugas menerima permintaan HTTP atau HTTPS dari browser dan meneruskannya untuk diproses oleh file PHP. Aplikasi dapat dijalankan menggunakan web server yang mendukung PHP, seperti Apache atau Nginx.
-
-	\item \textbf{Application Layer}
-
-	      Lapisan aplikasi terdiri atas file PHP yang menangani autentikasi, pengelolaan session, pengolahan data, pemesanan, pembayaran, dan fungsi bisnis lainnya.
-
-	\item \textbf{Database Layer}
-
-	      Database MySQL digunakan untuk menyimpan informasi pengguna, role, produk, transaksi, voucher, tiket, reminder, serta data pendukung lainnya.
-
-	\item \textbf{External Services}
-
-	      Aplikasi terhubung dengan layanan eksternal untuk mendukung kebutuhan tertentu. Midtrans digunakan dalam proses pembayaran, sedangkan Cloudinary digunakan untuk penyimpanan dan pengelolaan gambar.
-\end{enumerate}
-
-Hubungan antarkomponen tersebut dapat digambarkan sebagai berikut.
+GalonKu menggunakan arsitektur \textit{client-server}. Browser mengirimkan permintaan ke web server, kemudian aplikasi PHP memproses permintaan dan berkomunikasi dengan database maupun layanan eksternal.
 
 \begin{figure}[H]
 	\centering
-	\begin{verbatim}
-+--------------------------------------+
-|              CLIENT                  |
-|                                      |
-|       Browser Pengguna               |
-|       HTML, CSS, JavaScript          |
-+------------------+-------------------+
-                   |
-                HTTP/HTTPS
-                   |
-                   v
-+--------------------------------------+
-|             WEB SERVER               |
-|                                      |
-|          Apache / Nginx              |
-+------------------+-------------------+
-                   |
-                   v
-+--------------------------------------+
-|          APPLICATION LAYER           |
-|                                      |
-|                 PHP                  |
-|                                      |
-|       Authentication & Session       |
-|       Product Management             |
-|       Order Management               |
-|       Payment Integration            |
-|       Customer Service               |
-|       Administration                 |
-+----------+----------------+----------+
-           |                |
-           v                v
-+----------------+  +------------------+
-|    DATABASE    |  | EXTERNAL SERVICES|
-|                |  |                  |
-|     MySQL      |  |     Midtrans     |
-|     db_toko    |  |    Cloudinary    |
-|                |  |                  |
-+----------------+  +------------------+
-    \end{verbatim}
-	\caption{Arsitektur umum aplikasi GalonKu}
-	\label{fig:arsitektur-galonku}
+	\begin{tikzpicture}[
+		node distance=0.65cm,
+		block/.style={
+				draw,
+				rounded corners=3pt,
+				minimum width=8cm,
+				minimum height=0.85cm,
+				align=center,
+				fill=gray!8
+			},
+		external/.style={
+				draw,
+				rounded corners=3pt,
+				minimum width=3.7cm,
+				minimum height=0.85cm,
+				align=center,
+				fill=green!8
+			},
+		arrow/.style={-{Stealth[length=2mm]}, thick}
+		]
+
+		\node[block] (client) {\textbf{CLIENT}\\Browser: HTML, CSS, JavaScript};
+
+		\node[block, below=of client] (server)
+		{\textbf{WEB SERVER}\\Apache / Nginx};
+
+		\node[block, below=of server] (app)
+		{\textbf{APPLICATION}\\PHP, MySQLi, PHP Session};
+
+		\node[block, below=of app] (db)
+		{\textbf{DATABASE}\\MySQL: db\_toko};
+
+		\node[external, below left=1cm and 0.3cm of db] (midtrans)
+		{\textbf{MIDTRANS}\\Pembayaran};
+
+		\node[external, below right=1cm and 0.3cm of db] (cloud)
+		{\textbf{CLOUDINARY}\\Pengelolaan Gambar};
+
+		\draw[arrow] (client) -- (server);
+		\draw[arrow] (server) -- (app);
+		\draw[arrow] (app) -- (db);
+		\draw[arrow] (db) -- (midtrans);
+		\draw[arrow] (db) -- (cloud);
+
+	\end{tikzpicture}
+	\caption{Arsitektur teknis aplikasi GalonKu}
+	\label{fig:arsitektur-teknis}
 \end{figure}
 
-Pada arsitektur tersebut, komunikasi antara browser dan aplikasi berlangsung melalui web server. Aplikasi PHP kemudian mengakses database untuk membaca maupun menyimpan informasi sesuai dengan proses yang dijalankan.
+PHP menangani proses bisnis aplikasi, MySQL menyimpan data, sedangkan Midtrans dan Cloudinary menyediakan layanan eksternal untuk pembayaran dan pengelolaan gambar.
 
-Integrasi dengan Midtrans dan Cloudinary dilakukan sesuai kebutuhan fitur aplikasi. Kedua layanan tersebut tidak menjadi bagian dari database MySQL lokal, melainkan menyediakan layanan eksternal yang digunakan oleh GalonKu.
+\section{Kebutuhan Perangkat Lunak}
 
-\section{Teknologi yang Digunakan}
+Untuk menjalankan GalonKu, diperlukan perangkat lunak berikut:
 
-Aplikasi GalonKu dibangun menggunakan beberapa teknologi yang mempunyai fungsi berbeda dalam mendukung operasional sistem.
-
-\subsection{PHP}
-
-PHP merupakan bahasa pemrograman utama yang digunakan pada sisi server. Bahasa ini digunakan untuk menangani proses autentikasi, pengelolaan session, komunikasi dengan database, pengolahan transaksi, serta pengaturan alur aplikasi.
-
-GalonKu menggunakan PHP dengan pendekatan prosedural. Logika aplikasi ditulis dalam file PHP dan dikelompokkan berdasarkan fungsi serta jenis pengguna.
-
-\subsection{HTML, CSS, dan JavaScript}
-
-HTML digunakan untuk membangun struktur halaman aplikasi. CSS digunakan untuk mengatur tampilan dan tata letak antarmuka, sedangkan JavaScript digunakan untuk menangani interaksi pada sisi browser.
-
-Ketiga teknologi tersebut bekerja bersama dalam menghasilkan halaman aplikasi yang dapat digunakan melalui browser.
-
-\subsection{Tailwind CSS}
-
-Tailwind CSS digunakan sebagai framework CSS untuk membantu penyusunan tampilan antarmuka aplikasi.
-
-Pada GalonKu, Tailwind CSS dimuat melalui CDN dengan alamat:
-
-\begin{verbatim}
-https://cdn.tailwindcss.com
-\end{verbatim}
-
-Konfigurasi tampilan Tailwind CSS didefinisikan dalam file \texttt{layout/assets.php}. Konfigurasi tersebut mencakup keluarga font, warna utama aplikasi, warna pendukung, dan pengaturan bayangan komponen antarmuka.
-
-\subsection{MySQL dan MySQLi}
-
-MySQL digunakan sebagai DBMS untuk menyimpan data aplikasi secara terstruktur.
-
-PHP berkomunikasi dengan MySQL menggunakan ekstensi MySQLi. Ekstensi ini digunakan untuk menjalankan query, mengambil hasil query, memasukkan data, memperbarui informasi, dan mengelola transaksi database.
-
-Koneksi database didefinisikan dalam file \texttt{koneksi.php}.
-
-\subsection{Composer}
-
-Composer merupakan dependency manager yang digunakan untuk mengelola library PHP.
-
-Pada proyek GalonKu, Composer digunakan untuk mengelola library Midtrans PHP SDK. Informasi dependency didefinisikan melalui file \texttt{composer.json}, sedangkan versi dependency yang digunakan dicatat dalam \texttt{composer.lock}.
-
-\subsection{Midtrans PHP SDK}
-
-Midtrans PHP SDK merupakan library PHP yang digunakan untuk menghubungkan aplikasi dengan layanan pembayaran Midtrans.
-
-GalonKu menggunakan package:
-
-\begin{verbatim}
-midtrans/midtrans-php
-\end{verbatim}
-
-Versi yang tercatat dalam \texttt{composer.lock} adalah 2.6.2.
-
-Library tersebut digunakan dalam proses pembuatan transaksi pembayaran melalui Midtrans Snap.
-
-\subsection{Cloudinary}
-
-Cloudinary merupakan layanan penyimpanan dan pengelolaan media berbasis cloud.
-
-Dalam GalonKu, Cloudinary digunakan untuk menyimpan gambar produk dan foto profil pengguna. Informasi gambar yang digunakan aplikasi disimpan dalam database berupa URL gambar dan identitas aset atau \textit{public ID}.
-
-Pengelolaan gambar dilakukan melalui fungsi yang tersedia dalam integrasi Cloudinary.
-
-\subsection{Font dan Icon Library}
-
-GalonKu menggunakan beberapa sumber eksternal untuk mendukung tampilan antarmuka.
-
-\begin{enumerate}
-	\item \textbf{Plus Jakarta Sans}
-
-	      Digunakan sebagai jenis font utama antarmuka aplikasi dan dimuat melalui Google Fonts.
-
-	\item \textbf{Font Awesome 6.4.0}
-
-	      Digunakan untuk menyediakan ikon pada berbagai komponen antarmuka aplikasi. Library ini dimuat melalui CDN.
-\end{enumerate}
-
-\section{Spesifikasi Perangkat Lunak}
-
-Untuk menjalankan GalonKu, diperlukan lingkungan perangkat lunak yang mendukung pemrosesan PHP, pengelolaan database MySQL, serta koneksi ke layanan eksternal.
-
-\subsection{Perangkat Lunak Server}
-
-Berikut merupakan kebutuhan perangkat lunak server untuk menjalankan aplikasi.
-
-\begin{longtable}{|p{4cm}|p{4cm}|p{6cm}|}
+\begin{table}[H]
+	\centering
 	\caption{Kebutuhan perangkat lunak server}
-	\label{tab:software-server}                                                                                         \\
-	\hline
-	\textbf{Komponen}  & \textbf{Rekomendasi} & \textbf{Keterangan}                                                     \\
-	\hline
-	\endfirsthead
-
-	\hline
-	\textbf{Komponen}  & \textbf{Rekomendasi} & \textbf{Keterangan}                                                     \\
-	\hline
-	\endhead
-
-	Sistem operasi     & Linux atau Windows   & Menyediakan lingkungan untuk menjalankan web server, PHP, dan database. \\
-	\hline
-	Web server         & Apache atau Nginx    & Menerima permintaan browser dan menjalankan aplikasi PHP.               \\
-	\hline
-	PHP                & PHP 8.4.x            & Mengacu pada versi PHP dalam metadata dump database proyek.             \\
-	\hline
-	DBMS               & MySQL 8.0.x          & Menyediakan penyimpanan data aplikasi.                                  \\
-	\hline
-	Database driver    & MySQLi               & Digunakan PHP untuk berkomunikasi dengan MySQL.                         \\
-	\hline
-	Dependency manager & Composer             & Digunakan untuk memasang dependency PHP apabila diperlukan.             \\
-	\hline
-\end{longtable}
-
-Versi PHP dan MySQL pada tabel merupakan acuan lingkungan yang tercatat pada proyek. Kesesuaian instalasi tetap perlu diperiksa berdasarkan versi server dan dependency yang digunakan.
-
-\subsection{Ekstensi PHP}
-
-Selain PHP, beberapa ekstensi perlu tersedia agar fungsi aplikasi dan library pembayaran dapat berjalan.
-
-\begin{table}[H]
-	\centering
-	\caption{Ekstensi PHP yang dibutuhkan}
-	\label{tab:php-extensions}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
+	\label{tab:kebutuhan-server}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Ekstensi} & \textbf{Fungsi}                                                             \\
+		\textbf{Komponen} & \textbf{Kebutuhan}                            \\
 		\hline
-		mysqli            & Menghubungkan aplikasi PHP dengan database MySQL.                           \\
+		Sistem Operasi    & Linux atau Windows                            \\
 		\hline
-		curl              & Mendukung komunikasi HTTP dari PHP ke layanan eksternal, termasuk Midtrans. \\
+		Web Server        & Apache atau Nginx                             \\
 		\hline
-		json              & Digunakan untuk membaca dan menghasilkan data berformat JSON.               \\
+		PHP               & PHP 8.4.x sebagai acuan metadata proyek       \\
 		\hline
-		openssl           & Mendukung operasi kriptografi dan komunikasi yang menggunakan SSL/TLS.      \\
+		DBMS              & MySQL 8.0.x sebagai acuan dump database       \\
+		\hline
+		PHP Extension     & MySQLi, cURL, JSON, dan OpenSSL               \\
+		\hline
+		Composer          & Untuk instalasi dependency PHP                \\
+		\hline
+		Koneksi Internet  & Untuk mengakses Midtrans, Cloudinary, dan CDN \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Ekstensi MySQLi digunakan langsung oleh aplikasi, sedangkan ekstensi cURL, JSON, dan OpenSSL merupakan kebutuhan yang tercantum pada dependency Midtrans PHP SDK.
-
-\subsection{Perangkat Lunak Client}
-
-Perangkat lunak client merupakan aplikasi yang digunakan oleh pelanggan, agent, dan admin untuk mengakses GalonKu.
-
-Kebutuhan client meliputi:
-
-\begin{enumerate}
-	\item Browser modern seperti Google Chrome, Mozilla Firefox, atau Microsoft Edge.
-	\item JavaScript aktif pada browser.
-	\item Koneksi internet untuk mengakses aplikasi dan layanan eksternal.
-	\item Resolusi layar yang memadai untuk menampilkan antarmuka aplikasi.
-\end{enumerate}
-
-Aplikasi dapat diakses menggunakan perangkat desktop maupun smartphone selama browser mendukung teknologi web yang digunakan.
-
-\section{Spesifikasi Perangkat Keras}
-
-GalonKu merupakan aplikasi berbasis web sehingga perangkat pengguna tidak memerlukan instalasi khusus untuk menjalankan logika backend. Pemrosesan utama berlangsung pada server yang menjalankan PHP dan MySQL.
-
-Source code proyek tidak menetapkan kebutuhan CPU, RAM, maupun kapasitas penyimpanan minimum secara khusus. Oleh karena itu, berikut merupakan spesifikasi rekomendasi awal untuk lingkungan pengembangan dan demonstrasi dengan beban penggunaan ringan.
-
-\begin{table}[H]
-	\centering
-	\caption{Rekomendasi perangkat keras}
-	\label{tab:hardware}
-	\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
-		\hline
-		\textbf{Komponen} & \textbf{Server Lokal}      & \textbf{Perangkat Client}                  \\
-		\hline
-		Processor         & Minimal 2 core             & Minimal 2 core                             \\
-		\hline
-		RAM               & Minimal 4 GB               & Minimal 2 GB                               \\
-		\hline
-		Penyimpanan       & Minimal 10 GB ruang kosong & Ruang penyimpanan sesuai kebutuhan browser \\
-		\hline
-		Jaringan          & Koneksi internet           & Koneksi internet                           \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Spesifikasi tersebut merupakan rekomendasi untuk penggunaan dan pengembangan skala kecil, bukan hasil pengujian kapasitas maksimum aplikasi.
-
-Untuk deployment dengan jumlah pengguna yang lebih besar, spesifikasi server perlu disesuaikan dengan jumlah pengguna bersamaan, ukuran database, kebutuhan penyimpanan, serta beban layanan yang dijalankan.
+Pengguna mengakses aplikasi melalui browser modern seperti Google Chrome, Mozilla Firefox, atau Microsoft Edge dengan JavaScript aktif.
 
 \section{Spesifikasi Database}
 
-GalonKu menggunakan MySQL sebagai DBMS untuk menyimpan seluruh data utama aplikasi.
-
-Database yang digunakan bernama \texttt{db\_toko}. Database ini menyimpan informasi akun pengguna, jenis role, produk, transaksi, voucher, pengajuan agent, tiket pelanggan, pesan tiket, dan reminder.
-
-Berikut merupakan spesifikasi database berdasarkan dump SQL yang digunakan.
+Database utama aplikasi bernama \texttt{db\_toko} dengan DBMS MySQL. Berdasarkan dump yang digunakan, database memiliki 11 tabel.
 
 \begin{table}[H]
 	\centering
-	\caption{Spesifikasi database GalonKu}
-	\label{tab:database-spec}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
+	\caption{Spesifikasi database}
+	\label{tab:spesifikasi-database}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Komponen}        & \textbf{Keterangan}   \\
+		\textbf{Komponen} & \textbf{Keterangan}   \\
 		\hline
-		Nama database            & db\_toko              \\
+		Nama Database     & \texttt{db\_toko}     \\
 		\hline
-		DBMS                     & MySQL                 \\
+		DBMS              & MySQL                 \\
 		\hline
-		Versi pada metadata dump & 8.0.30                \\
+		Versi pada Dump   & 8.0.30                \\
 		\hline
-		Storage engine           & InnoDB                \\
+		Storage Engine    & InnoDB                \\
 		\hline
-		Character set            & utf8mb4               \\
+		Character Set     & utf8mb4               \\
 		\hline
-		Collation                & utf8mb4\_0900\_ai\_ci \\
+		Collation         & utf8mb4\_0900\_ai\_ci \\
 		\hline
-		Database driver          & MySQLi                \\
-		\hline
-		Jumlah tabel             & 11 tabel              \\
+		Jumlah Tabel      & 11                    \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Database GalonKu terdiri atas tabel-tabel berikut.
+Tabel database yang digunakan meliputi:
 
-\begin{longtable}{|p{4cm}|p{10cm}|}
-	\caption{Daftar tabel database GalonKu}
-	\label{tab:daftar-tabel-db}                                                                                              \\
-	\hline
-	\textbf{Nama Tabel}       & \textbf{Fungsi}                                                                              \\
-	\hline
-	\endfirsthead
+\begin{itemize}
+	\item \texttt{users}, \texttt{role}, dan \texttt{agent\_requests}: data pengguna dan pengajuan agent.
+	\item \texttt{product}: data produk depot.
+	\item \texttt{orders} dan \texttt{order\_detail}: transaksi dan rincian pesanan.
+	\item \texttt{vouchers}: data voucher diskon.
+	\item \texttt{tickets} dan \texttt{ticket\_messages}: tiket dan komunikasi pelanggan.
+	\item \texttt{reminder}: jadwal pengingat.
+	\item \texttt{history}: tabel riwayat.
+\end{itemize}
 
-	\hline
-	\textbf{Nama Tabel}       & \textbf{Fungsi}                                                                              \\
-	\hline
-	\endhead
+Keranjang belanja disimpan sementara menggunakan PHP Session, bukan tabel database.
 
-	\texttt{users}            & Menyimpan informasi akun pengguna, termasuk identitas, informasi kontak, password, dan role. \\
-	\hline
-	\texttt{role}             & Menyimpan jenis peran pengguna dalam aplikasi.                                               \\
-	\hline
-	\texttt{agent\_requests}  & Menyimpan data pengajuan pendaftaran menjadi agent.                                          \\
-	\hline
-	\texttt{product}          & Menyimpan informasi produk, harga, stok, gambar, dan pemilik depot.                          \\
-	\hline
-	\texttt{orders}           & Menyimpan data utama transaksi pemesanan.                                                    \\
-	\hline
-	\texttt{order\_detail}    & Menyimpan rincian produk dalam setiap transaksi beserta status pemenuhannya.                 \\
-	\hline
-	\texttt{vouchers}         & Menyimpan informasi kode voucher dan ketentuan diskon.                                       \\
-	\hline
-	\texttt{tickets}          & Menyimpan data utama pengaduan pelanggan.                                                    \\
-	\hline
-	\texttt{ticket\_messages} & Menyimpan pesan yang dikirim oleh user dan agent dalam tiket.                                \\
-	\hline
-	\texttt{reminder}         & Menyimpan jadwal pengingat pembelian pelanggan.                                              \\
-	\hline
-	\texttt{history}          & Menyimpan data tanggal dan waktu yang berkaitan dengan pengguna dan transaksi.               \\
-	\hline
-\end{longtable}
-
-Masing-masing tabel memiliki fungsi yang berbeda, tetapi saling berhubungan melalui identitas pengguna, produk, dan transaksi.
-
-Penjelasan mengenai struktur kolom, primary key, foreign key, dan hubungan antarentitas dibahas lebih lanjut pada Bab X tentang struktur dan pengelolaan database.
+Rincian struktur tabel dan relasi database dibahas pada Bab X.
 
 \section{Integrasi Layanan Eksternal}
 
-Dalam menjalankan beberapa fungsi, GalonKu menggunakan layanan eksternal yang terhubung dengan aplikasi.
-
-Integrasi ini memungkinkan aplikasi menggunakan fasilitas pihak ketiga tanpa harus menyediakan seluruh layanan tersebut secara mandiri.
+GalonKu menggunakan layanan eksternal untuk mendukung beberapa fitur aplikasi.
 
 \subsection{Midtrans}
 
-Midtrans digunakan sebagai layanan payment gateway untuk memproses pembayaran transaksi pelanggan.
+Midtrans Snap digunakan untuk memproses pembayaran. Aplikasi menggunakan Midtrans PHP SDK untuk membuat transaksi dan memperoleh \textit{Snap Token}.
 
-GalonKu menggunakan Midtrans Snap dengan bantuan library Midtrans PHP SDK.
-
-Pada sisi server, PHP menggunakan library tersebut untuk membuat transaksi pembayaran dan memperoleh Snap Token. Token kemudian digunakan pada sisi browser untuk membuka antarmuka pembayaran Midtrans.
-
-Alamat layanan Snap JavaScript yang digunakan pada source code adalah:
-
-\begin{verbatim}
-https://app.sandbox.midtrans.com/snap/snap.js
-\end{verbatim}
-
-Aplikasi juga menyediakan endpoint webhook yang digunakan untuk menerima notifikasi pembayaran dari Midtrans.
-
-Endpoint tersebut berada pada file:
+Notifikasi hasil pembayaran diterima melalui endpoint:
 
 \begin{verbatim}
 action/midtrans_webhook.php
 \end{verbatim}
 
-Data yang berkaitan dengan pembayaran direpresentasikan melalui informasi transaksi dan token pembayaran yang disimpan dalam tabel \texttt{orders} dan \texttt{order\_detail}.
-
 \subsection{Cloudinary}
 
-Cloudinary digunakan sebagai layanan penyimpanan dan pengelolaan gambar berbasis cloud.
+Cloudinary digunakan untuk menyimpan dan mengelola gambar produk serta foto profil pengguna. Informasi gambar disimpan dalam database berupa URL dan \textit{public ID}.
 
-Dalam aplikasi GalonKu, layanan ini digunakan untuk:
+\subsection{Layanan Frontend}
 
-\begin{enumerate}
-	\item Mengunggah gambar produk yang dikelola oleh agent.
-	\item Mengunggah foto profil pengguna.
-	\item Menyimpan gambar dalam format WebP melalui fungsi upload yang digunakan aplikasi.
-	\item Menghapus aset gambar lama ketika gambar produk atau profil diganti maupun dihapus.
-	\item Menyediakan URL gambar yang dapat digunakan untuk menampilkan media pada halaman aplikasi.
-\end{enumerate}
+Aplikasi menggunakan beberapa layanan eksternal untuk memuat komponen antarmuka:
 
-Informasi gambar disimpan dalam database melalui kolom URL gambar dan \textit{public ID}.
+\begin{itemize}
+	\item Tailwind CSS untuk styling.
+	\item Google Fonts untuk Plus Jakarta Sans.
+	\item Font Awesome untuk ikon.
+	\item Midtrans Snap JavaScript untuk antarmuka pembayaran.
+\end{itemize}
 
-Untuk produk, informasi tersebut berada pada tabel \texttt{product} melalui kolom \texttt{img} dan \texttt{img\_public\_id}. Sementara itu, foto profil pengguna disimpan pada tabel \texttt{users} melalui kolom \texttt{foto} dan \texttt{foto\_public\_id}.
+Layanan tersebut memerlukan koneksi internet agar dapat diakses oleh browser.
 
-Aplikasi juga memiliki file \texttt{media\_helper.php} yang membantu menentukan URL media dan menangani penggunaan gambar lokal sebagai alternatif.
+\section{Konfigurasi Koneksi}
 
-\subsection{Layanan CDN dan Google Fonts}
-
-Beberapa komponen frontend GalonKu dimuat melalui layanan eksternal.
-
-Layanan yang digunakan meliputi:
-
-\begin{enumerate}
-	\item Tailwind CSS melalui CDN untuk membantu penyusunan tampilan.
-	\item Font Awesome melalui CDN untuk menyediakan ikon.
-	\item Google Fonts untuk memuat font Plus Jakarta Sans.
-	\item Midtrans Snap JavaScript untuk menampilkan antarmuka pembayaran.
-\end{enumerate}
-
-Karena komponen tersebut dimuat dari layanan eksternal, browser memerlukan koneksi internet agar seluruh sumber daya dapat diakses.
-
-\section{Kebutuhan Jaringan dan Konektivitas}
-
-GalonKu membutuhkan koneksi jaringan untuk mendukung komunikasi antara browser, web server, database, dan layanan eksternal.
-
-Secara umum, kebutuhan konektivitas aplikasi meliputi beberapa bagian berikut.
-
-\subsection{Koneksi Browser ke Web Server}
-
-Browser melakukan request HTTP atau HTTPS untuk mengakses halaman aplikasi. Web server menerima request tersebut dan menjalankan file PHP sesuai dengan alamat halaman yang diminta.
-
-Untuk penggunaan lokal, aplikasi dapat diakses melalui alamat localhost. Sementara itu, deployment publik memerlukan alamat domain atau IP server yang dapat dijangkau pengguna.
-
-\subsection{Koneksi PHP ke Database}
-
-Aplikasi PHP berkomunikasi dengan MySQL menggunakan ekstensi MySQLi.
-
-Pengaturan koneksi disimpan dalam file \texttt{koneksi.php}. Pada konfigurasi source code yang tersedia, koneksi menggunakan parameter berikut:
+Konfigurasi koneksi database terdapat pada file \texttt{koneksi.php}. Parameter koneksi pada konfigurasi pengembangan adalah:
 
 \begin{table}[H]
 	\centering
-	\caption{Konfigurasi koneksi database pada source code}
-	\label{tab:koneksi-db}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
+	\caption{Parameter koneksi database}
+	\label{tab:parameter-koneksi}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Parameter} & \textbf{Nilai pada source code} \\
+		\textbf{Parameter} & \textbf{Nilai Pengembangan} \\
 		\hline
-		Hostname           & localhost                       \\
+		Hostname           & localhost                   \\
 		\hline
-		Username           & root                            \\
+		Username           & root                        \\
 		\hline
-		Password           & Kosong                          \\
+		Database           & \texttt{db\_toko}           \\
 		\hline
-		Nama database      & db\_toko                        \\
+		Driver             & MySQLi                      \\
 		\hline
-		Driver             & MySQLi                          \\
-		\hline
-		Timezone PHP       & Asia/Jakarta                    \\
+		Timezone           & Asia/Jakarta                \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Parameter tersebut merupakan konfigurasi koneksi pada source code yang diberikan. Apabila aplikasi dipasang pada lingkungan lain, konfigurasi harus disesuaikan dengan alamat server dan akun database yang digunakan.
+Pada deployment, sesuaikan parameter koneksi dengan server database yang digunakan. Gunakan akun database khusus dengan hak akses terbatas dan jangan menggunakan akun \texttt{root} tanpa password.
 
-\subsection{Koneksi ke Layanan Eksternal}
+\section{Kebutuhan Jaringan}
 
-GalonKu memerlukan koneksi internet untuk berkomunikasi dengan Midtrans dan Cloudinary.
+GalonKu membutuhkan konektivitas jaringan untuk menjalankan aplikasi dan mengakses layanan eksternal.
 
-Koneksi tersebut digunakan untuk:
+\begin{itemize}
+	\item \textbf{HTTP/HTTPS}: komunikasi browser dengan web server.
+	\item \textbf{Koneksi Database}: komunikasi aplikasi PHP dengan MySQL.
+	\item \textbf{DNS}: diperlukan apabila aplikasi diakses melalui domain publik.
+	\item \textbf{HTTPS}: dianjurkan untuk melindungi komunikasi dan data pengguna.
+	\item \textbf{FTP/SFTP}: dapat digunakan untuk memindahkan file saat deployment, tetapi bukan kebutuhan operasional aplikasi.
+\end{itemize}
 
-\begin{enumerate}
-	\item Mengirim permintaan pembuatan transaksi pembayaran kepada Midtrans.
-	\item Memuat antarmuka pembayaran Midtrans pada browser.
-	\item Menerima notifikasi pembayaran melalui endpoint webhook.
-	\item Mengunggah dan menghapus gambar melalui Cloudinary.
-	\item Mengambil gambar yang tersimpan pada layanan Cloudinary.
-	\item Memuat sumber daya frontend dari CDN dan Google Fonts.
-\end{enumerate}
-
-\subsection{DNS, FTP, dan HTTPS}
-
-Dalam deployment aplikasi, beberapa komponen jaringan dapat digunakan sesuai dengan kebutuhan lingkungan server.
-
-\begin{enumerate}
-	\item \textbf{DNS}
-
-	      DNS digunakan untuk mengarahkan nama domain ke alamat IP server yang menjalankan GalonKu. DNS publik tidak diperlukan apabila aplikasi hanya dijalankan pada lingkungan lokal menggunakan localhost.
-
-	\item \textbf{FTP atau SFTP}
-
-	      FTP atau SFTP dapat digunakan sebagai metode pemindahan file source code dari komputer pengembang ke server hosting. Layanan ini bukan komponen yang wajib berjalan agar aplikasi dapat beroperasi.
-
-	\item \textbf{HTTPS}
-
-	      HTTPS digunakan untuk melindungi komunikasi antara browser dan server melalui enkripsi TLS. Penggunaan HTTPS sangat dianjurkan pada deployment publik, terutama ketika aplikasi menangani informasi akun dan proses transaksi.
-\end{enumerate}
-
-Dengan terpenuhinya kebutuhan perangkat lunak, perangkat keras, database, serta konektivitas jaringan tersebut, aplikasi GalonKu dapat dijalankan sesuai dengan lingkungan instalasi yang digunakan.
+Spesifikasi server dan kapasitas penyimpanan perlu disesuaikan dengan jumlah pengguna, ukuran database, serta beban aplikasi. Source code tidak menetapkan kebutuhan perangkat keras minimum secara khusus.

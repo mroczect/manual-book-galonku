@@ -1,777 +1,159 @@
 
 \chapter{Panduan Penggunaan Agent}
 
-\section{Login Agent}
+\section{Login}
 
-Login merupakan proses autentikasi yang digunakan agent untuk mengakses halaman pengelolaan depot dalam aplikasi GalonKu.
+Agent harus memiliki akun dengan role \texttt{agent} untuk mengakses halaman pengelolaan depot.
 
-Agent harus memiliki akun dengan role \texttt{agent} agar dapat menggunakan fasilitas yang disediakan pada halaman agent.
-
-\subsection{Langkah-Langkah Login}
-
+Langkah login:
 \begin{enumerate}
-	\item Buka halaman utama aplikasi GalonKu melalui browser.
-
-	\item Pilih menu Login.
-
-	\item Masukkan username yang telah terdaftar sebagai agent.
-
-	\item Masukkan password akun.
-
+	\item Buka halaman login GalonKu.
+	\item Masukkan username dan password.
 	\item Tekan tombol \textbf{Masuk Sekarang}.
-
-	\item Tunggu hingga proses autentikasi selesai.
-
-	\item Apabila informasi akun sesuai, aplikasi akan mengarahkan agent menuju dashboard.
+	\item Setelah berhasil, aplikasi mengarahkan agent ke dashboard.
 \end{enumerate}
 
-\subsection{Hasil Login}
-
-Akun agent menggunakan role dengan nilai:
-
-\begin{verbatim}
-id_role = 2
-\end{verbatim}
-
-Setelah autentikasi berhasil, aplikasi membuat session pengguna dan mengarahkan agent ke:
-
-\begin{verbatim}
-agent/dashboard.php
-\end{verbatim}
-
-Apabila pengguna mencoba membuka halaman agent menggunakan akun dengan role yang berbeda, aplikasi akan menolak akses dan mengarahkan pengguna ke halaman login.
-
-Ketika login berhasil, aplikasi juga dapat menampilkan pemberitahuan selamat datang pada dashboard agent.
-
-\textit{Dokumentasi visual: Gambar 7.1 menampilkan halaman login dan Gambar 7.2 menampilkan pemberitahuan login berhasil.}
+Akun agent menggunakan nilai \texttt{id\_role = 2} dan diarahkan ke halaman \texttt{agent/dashboard.php}. Akun dengan role berbeda tidak dapat mengakses halaman agent.
 
 \section{Dashboard Agent}
 
-Dashboard agent merupakan halaman utama yang digunakan untuk melihat ringkasan aktivitas depot dan informasi pesanan terbaru.
+Dashboard menampilkan ringkasan aktivitas depot dan akses menuju fitur pengelolaan aplikasi.
 
-Halaman ini menampilkan informasi berdasarkan transaksi yang berkaitan dengan akun agent yang sedang digunakan.
-
-\subsection{Informasi Dashboard}
-
-Dashboard menyediakan tiga informasi statistik utama.
-
-\begin{enumerate}
-	\item \textbf{Pesanan Masuk}
-
-	      Menampilkan jumlah keseluruhan pesanan yang tercatat atas nama agent.
-
-	\item \textbf{Pesanan Diproses}
-
-	      Menampilkan jumlah pesanan yang masih memiliki detail dengan status selain \texttt{SELESAI} dan \texttt{GAGAL}.
-
-	\item \textbf{Pengantaran Hari Ini}
-
-	      Menampilkan jumlah transaksi yang memiliki tanggal pemesanan sama dengan tanggal hari ini.
-\end{enumerate}
-
-\subsection{Pesanan Terbaru}
-
-Pada bagian Pesanan Terbaru, dashboard menampilkan maksimal tiga transaksi terakhir yang berkaitan dengan agent.
-
-Informasi yang ditampilkan meliputi:
-
+Informasi yang tersedia meliputi:
 \begin{itemize}
-	\item Nomor pesanan.
-	\item Total transaksi.
-	\item Username pembeli.
-	\item Alamat pelanggan.
+	\item \textbf{Pesanan Masuk}: jumlah pesanan yang tercatat untuk agent.
+	\item \textbf{Pesanan Diproses}: jumlah pesanan dengan status selain \texttt{SELESAI} dan \texttt{GAGAL}.
+	\item \textbf{Pengantaran Hari Ini}: jumlah order yang dibuat pada tanggal berjalan.
+	\item \textbf{Pesanan Terbaru}: maksimal tiga transaksi terakhir beserta informasi pelanggan dan alamat.
 \end{itemize}
 
-Agent dapat menekan tombol \textbf{Lihat Semua} untuk membuka halaman pesanan masuk.
+Catatan: Statistik Pengantaran Hari Ini menghitung tanggal pembuatan order, bukan jadwal pengantaran. Bagian jadwal pengantaran pada dashboard belum menampilkan data jadwal aktual.
 
-\subsection{Bagian Pengantaran Hari Ini}
+Menu utama dashboard meliputi Produk, Pesanan, Ticket, Riwayat, Profil Depot, dan Logout.
 
-Dashboard juga menyediakan bagian Pengantaran Hari Ini untuk menampilkan informasi aktivitas pengantaran.
+\section{Pengelolaan Produk}
 
-Pada implementasi yang tersedia, bagian ini masih menampilkan informasi bahwa belum terdapat jadwal pengantaran, sedangkan kotak statistik di bagian atas menghitung transaksi berdasarkan tanggal pembuatan order.
+Pilih menu \textbf{Produk} untuk melihat dan mengelola produk milik depot. Setiap produk memiliki informasi nama, harga, stok, dan gambar.
 
-Dengan demikian, angka pada statistik tersebut menunjukkan jumlah pesanan yang dibuat pada tanggal berjalan, bukan daftar jadwal pengantaran yang telah ditentukan.
+\subsection{Menambahkan Produk}
 
-\subsection{Navigasi Dashboard}
-
-Dari dashboard agent, pengguna dapat mengakses beberapa menu utama:
-
-\begin{itemize}
-	\item Dashboard.
-	\item Produk.
-	\item Pesanan.
-	\item Ticket.
-	\item Riwayat.
-	\item Profil Depot.
-	\item Logout.
-\end{itemize}
-
-\textit{Dokumentasi visual: Gambar 7.3 menampilkan dashboard agent beserta ringkasan aktivitas depot.}
-
-\section{Mengelola Data Produk}
-
-Fitur pengelolaan produk digunakan agent untuk mengatur produk yang dijual melalui aplikasi GalonKu.
-
-Setiap agent hanya dapat mengelola produk yang terdaftar atas identitas akun agent tersebut.
-
-Informasi produk yang dikelola meliputi:
-
-\begin{itemize}
-	\item Nama produk.
-	\item Harga produk.
-	\item Jumlah stok.
-	\item Gambar produk.
-\end{itemize}
-
-Data tersebut disimpan dalam tabel \texttt{product} pada database.
-
-\subsection{Membuka Halaman Produk}
-
-Langkah-langkah membuka halaman pengelolaan produk:
-
-\begin{enumerate}
-	\item Login menggunakan akun agent.
-
-	\item Buka menu navigasi aplikasi.
-
-	\item Pilih menu \textbf{Produk} atau \textbf{Produk Saya}.
-
-	\item Aplikasi akan menampilkan halaman Kelola Produk.
-
-	\item Periksa daftar produk yang telah didaftarkan.
-\end{enumerate}
-
-\subsection{Informasi Daftar Produk}
-
-Halaman Kelola Produk menampilkan informasi berupa:
-
-\begin{itemize}
-	\item Gambar produk.
-	\item Nama produk.
-	\item Harga produk.
-	\item Jumlah stok.
-	\item Tombol untuk mengubah data produk.
-	\item Tombol untuk menghapus produk.
-\end{itemize}
-
-Produk ditampilkan berdasarkan urutan identitas produk terbaru terlebih dahulu.
-
-Apabila agent belum memiliki produk, aplikasi akan menampilkan informasi bahwa belum terdapat produk yang dijual.
-
-\textit{Dokumentasi visual: Gambar 7.4 menampilkan halaman Kelola Produk.}
-
-\section{Menambahkan Produk}
-
-Fitur tambah produk digunakan untuk memasukkan barang baru ke katalog GalonKu.
-
-Agent dapat menambahkan berbagai jenis produk yang disediakan oleh depot, seperti galon air mineral, air minum, dan gas LPG.
-
-\subsection{Langkah-Langkah Menambahkan Produk}
-
+Langkah menambahkan produk:
 \begin{enumerate}
 	\item Buka halaman \textbf{Kelola Produk}.
-
 	\item Tekan tombol \textbf{Tambah Produk}.
-
-	\item Sistem akan menampilkan formulir Tambah Produk Baru.
-
-	\item Masukkan nama produk pada kolom Nama Produk.
-
-	\item Masukkan harga jual produk pada kolom Harga.
-
-	\item Masukkan jumlah persediaan produk pada kolom Stok.
-
-	\item Pilih gambar produk melalui kolom Foto Produk apabila gambar tersedia.
-
-	\item Periksa kembali data yang telah dimasukkan.
-
-	\item Tekan tombol \textbf{Simpan Produk}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi penyimpanan.
-
-	\item Pilih tombol \textbf{Iya, Simpan} untuk melanjutkan.
-
-	\item Tunggu hingga aplikasi menyelesaikan proses penyimpanan.
+	\item Isi nama produk, harga, dan stok.
+	\item Pilih gambar produk apabila tersedia.
+	\item Tekan \textbf{Simpan Produk}.
+	\item Konfirmasi penyimpanan.
 \end{enumerate}
 
-\subsection{Informasi Formulir Produk}
+Ketentuan pengisian:
+\begin{itemize}
+	\item Nama dan harga wajib diisi.
+	\item Stok harus berupa angka dan tidak boleh negatif.
+	\item Gambar bersifat opsional.
+	\item Format gambar: JPG, JPEG, PNG, atau WEBP.
+	\item Ukuran maksimum gambar: 5 MB.
+\end{itemize}
 
-Formulir tambah produk menyediakan tiga informasi utama dan satu pilihan gambar.
+Setelah berhasil, produk disimpan pada tabel \texttt{product} dan dihubungkan dengan akun agent.
+
+\subsection{Mengubah Produk}
+
+Pada daftar produk, tekan tombol \textbf{Edit} pada produk yang akan diperbarui. Ubah informasi yang diperlukan, kemudian tekan \textbf{Update Produk}.
+
+Kolom nama, harga, stok, dan gambar dapat diperbarui. Apabila gambar tidak diganti, gambar sebelumnya tetap digunakan. Jika gambar baru berhasil disimpan, referensi gambar diperbarui dan aset lama di Cloudinary dihapus.
+
+\subsection{Menghapus Produk}
+
+Tekan tombol \textbf{Hapus} pada produk yang dipilih, kemudian konfirmasikan penghapusan.
+
+Apabila berhasil, data produk dihapus dari database dan aset gambar Cloudinary terkait juga dihapus apabila memiliki \textit{public ID}.
+
+Pengelolaan produk hanya berlaku untuk produk milik agent yang sedang login.
+
+\section{Pengelolaan Pesanan}
+
+Pilih menu \textbf{Pesanan} untuk melihat transaksi yang berkaitan dengan depot. Informasi yang ditampilkan meliputi nomor order, tanggal, total transaksi, nama pelanggan, alamat, produk, jumlah, subtotal, dan status pesanan.
+
+\subsection{Melihat Pesanan}
+
+Langkah melihat pesanan:
+\begin{enumerate}
+	\item Buka menu \textbf{Pesanan}.
+	\item Pilih transaksi yang ingin diperiksa.
+	\item Periksa informasi pelanggan dan rincian produk.
+	\item Gunakan tombol yang tersedia untuk memperbarui status, membuka tiket, atau melihat invoice.
+\end{enumerate}
+
+Halaman pesanan aktif menampilkan transaksi yang berkaitan dengan agent dan belum seluruhnya selesai atau gagal.
+
+\subsection{Memperbarui Status Pesanan}
+
+Agent dapat memperbarui status pemenuhan melalui pilihan status pada kartu pesanan.
 
 \begin{table}[H]
 	\centering
-	\caption{Data formulir penambahan produk}
-	\label{tab:form-tambah-produk-agent}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Kolom} & \textbf{Keterangan}                                                            \\
-		\hline
-		Nama Produk    & Nama barang yang akan ditampilkan pada katalog.                                \\
-		\hline
-		Harga          & Harga jual produk dalam satuan rupiah.                                         \\
-		\hline
-		Stok           & Jumlah persediaan barang yang tersedia.                                        \\
-		\hline
-		Foto Produk    & Gambar produk yang digunakan sebagai tampilan pada katalog. Bersifat opsional. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-\subsection{Ketentuan Pengisian Produk}
-
-Beberapa ketentuan dalam pengisian data produk adalah:
-
-\begin{itemize}
-	\item Nama produk wajib diisi.
-	\item Harga produk wajib diisi.
-	\item Stok wajib diisi dalam bentuk angka.
-	\item Jumlah stok tidak boleh negatif.
-	\item Gambar produk bersifat opsional.
-	\item Format gambar yang diterima adalah JPG, JPEG, PNG, dan WEBP.
-	\item Ukuran gambar maksimal 5 MB.
-\end{itemize}
-
-\subsection{Hasil Penambahan Produk}
-
-Apabila proses berhasil, aplikasi akan:
-
-\begin{enumerate}
-	\item Menyimpan informasi produk ke tabel \texttt{product}.
-
-	\item Menghubungkan produk dengan identitas agent yang sedang login.
-
-	\item Menyimpan URL dan \textit{public ID} gambar apabila gambar berhasil diunggah.
-
-	\item Menampilkan pemberitahuan bahwa produk berhasil ditambahkan.
-
-	\item Memperbarui daftar produk pada halaman Kelola Produk.
-\end{enumerate}
-
-Produk yang telah ditambahkan dapat ditampilkan kepada pelanggan melalui katalog GalonKu.
-
-\textit{Dokumentasi visual: Gambar 7.5 menampilkan formulir tambah produk dan Gambar 7.6 menampilkan pemberitahuan produk berhasil ditambahkan.}
-
-\section{Mengubah Data Produk}
-
-Fitur edit produk digunakan agent untuk memperbarui informasi produk yang telah terdaftar.
-
-Perubahan dapat dilakukan ketika terdapat penyesuaian nama, harga, stok, atau gambar produk.
-
-\subsection{Langkah-Langkah Mengubah Produk}
-
-\begin{enumerate}
-	\item Buka halaman Kelola Produk.
-
-	\item Temukan produk yang ingin diperbarui.
-
-	\item Tekan tombol \textbf{Edit} pada produk tersebut.
-
-	\item Aplikasi akan menampilkan formulir Edit Produk.
-
-	\item Ubah nama produk apabila diperlukan.
-
-	\item Perbarui harga sesuai harga terbaru.
-
-	\item Perbarui stok berdasarkan persediaan barang.
-
-	\item Pilih gambar baru apabila ingin mengganti foto produk.
-
-	\item Periksa kembali informasi yang telah diubah.
-
-	\item Tekan tombol \textbf{Update Produk}.
-
-	\item Tunggu hingga aplikasi menyelesaikan proses pembaruan.
-\end{enumerate}
-
-\subsection{Informasi Formulir Edit Produk}
-
-Formulir edit memiliki kolom yang sama dengan formulir penambahan produk.
-
-\begin{itemize}
-	\item Nama Produk.
-	\item Harga.
-	\item Stok.
-	\item Foto Produk.
-\end{itemize}
-
-Ketika formulir edit dibuka, nilai produk yang sebelumnya tersimpan akan dimasukkan ke dalam kolom secara otomatis.
-
-\subsection{Mengganti Gambar Produk}
-
-Kolom Ganti Foto bersifat opsional.
-
-Apabila agent hanya ingin mengubah harga atau stok, kolom tersebut dapat dibiarkan kosong sehingga gambar sebelumnya tetap digunakan.
-
-Apabila gambar baru diunggah dan berhasil disimpan, aplikasi akan memperbarui referensi gambar pada database dan menghapus aset gambar lama dari Cloudinary.
-
-\subsection{Hasil Pembaruan Produk}
-
-Setelah proses edit berhasil:
-
-\begin{enumerate}
-	\item Informasi produk diperbarui pada database.
-
-	\item Harga dan stok menampilkan nilai terbaru.
-
-	\item Gambar diperbarui apabila terdapat unggahan gambar baru.
-
-	\item Aplikasi menampilkan pemberitahuan bahwa data berhasil diperbarui.
-\end{enumerate}
-
-Perubahan informasi tersebut akan digunakan oleh aplikasi ketika produk ditampilkan kembali pada katalog pelanggan.
-
-\textit{Dokumentasi visual: Gambar 7.7 menampilkan formulir edit produk dan Gambar 7.8 menampilkan hasil pembaruan produk.}
-
-\section{Menghapus Produk}
-
-Fitur hapus produk digunakan untuk menghilangkan produk dari katalog yang dikelola agent.
-
-Produk yang sudah tidak dijual atau tidak lagi disediakan oleh depot dapat dihapus melalui halaman Kelola Produk.
-
-\subsection{Langkah-Langkah Menghapus Produk}
-
-\begin{enumerate}
-	\item Buka halaman Kelola Produk.
-
-	\item Temukan produk yang ingin dihapus.
-
-	\item Tekan tombol \textbf{Hapus} pada produk tersebut.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi penghapusan.
-
-	\item Periksa nama produk yang akan dihapus.
-
-	\item Tekan tombol \textbf{Iya, Hapus Produk} untuk melanjutkan.
-
-	\item Tunggu hingga proses penghapusan selesai.
-\end{enumerate}
-
-\subsection{Hasil Penghapusan Produk}
-
-Apabila proses berhasil:
-
-\begin{enumerate}
-	\item Data produk dihapus dari tabel \texttt{product}.
-
-	\item Aset gambar produk di Cloudinary dihapus apabila memiliki \textit{public ID}.
-
-	\item Produk tidak lagi ditampilkan dalam daftar produk agent.
-
-	\item Aplikasi menampilkan pemberitahuan bahwa produk telah berhasil dihapus.
-\end{enumerate}
-
-Penghapusan dilakukan terhadap produk yang dimiliki oleh agent yang sedang login.
-
-\textit{Dokumentasi visual: Gambar 7.9 menampilkan dialog konfirmasi penghapusan produk.}
-
-\section{Mengelola Gambar Produk}
-
-GalonKu menggunakan Cloudinary untuk menyimpan dan mengelola gambar produk.
-
-Fasilitas ini memungkinkan gambar yang diunggah agent disimpan pada layanan eksternal sehingga aplikasi dapat menampilkan gambar menggunakan URL yang tersimpan dalam database.
-
-\subsection{Ketentuan Gambar Produk}
-
-Berikut ketentuan unggahan gambar produk pada aplikasi.
-
-\begin{table}[H]
-	\centering
-	\caption{Ketentuan gambar produk}
-	\label{tab:ketentuan-gambar-agent}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Komponen}     & \textbf{Ketentuan}       \\
-		\hline
-		Format gambar         & JPG, JPEG, PNG, dan WEBP \\
-		\hline
-		Ukuran maksimum       & 5 MB                     \\
-		\hline
-		Layanan penyimpanan   & Cloudinary               \\
-		\hline
-		Format hasil unggahan & WEBP                     \\
-		\hline
-		Folder penyimpanan    & \texttt{pbl/products}    \\
-		\hline
-	\end{tabular}
-\end{table}
-
-\subsection{Mengunggah Gambar Produk}
-
-Langkah-langkah mengunggah gambar:
-
-\begin{enumerate}
-	\item Buka halaman Kelola Produk.
-
-	\item Pilih Tambah Produk atau Edit Produk.
-
-	\item Temukan kolom Foto Produk.
-
-	\item Tekan tombol pemilihan file.
-
-	\item Pilih gambar dari perangkat.
-
-	\item Pastikan ukuran dan format gambar sesuai ketentuan.
-
-	\item Simpan produk atau lakukan pembaruan.
-
-	\item Sistem akan mengirim gambar ke Cloudinary.
-
-	\item Apabila unggahan berhasil, URL gambar akan disimpan pada database.
-\end{enumerate}
-
-\subsection{Pengelolaan Gambar Lama}
-
-Ketika agent mengganti gambar produk, aplikasi akan menggunakan URL dan \textit{public ID} gambar baru sebagai referensi media.
-
-Aset gambar sebelumnya akan dihapus melalui layanan Cloudinary setelah pembaruan data produk berhasil.
-
-Apabila produk dihapus, sistem juga akan menghapus aset gambar terkait apabila \textit{public ID} tersedia.
-
-Dengan demikian, informasi gambar produk dikelola melalui database dan layanan penyimpanan Cloudinary.
-
-\textit{Dokumentasi visual: Gambar 7.10 menampilkan proses pemilihan dan pengunggahan gambar produk.}
-
-\section{Melihat Pesanan Masuk}
-
-Halaman Pesanan Masuk digunakan agent untuk melihat transaksi yang berkaitan dengan depot yang sedang dikelola.
-
-Setiap pesanan ditampilkan bersama informasi pelanggan, rincian produk, total transaksi, dan status pemenuhan.
-
-\subsection{Langkah-Langkah Membuka Pesanan}
-
-\begin{enumerate}
-	\item Login menggunakan akun agent.
-
-	\item Buka menu navigasi aplikasi.
-
-	\item Pilih menu \textbf{Pesanan}.
-
-	\item Aplikasi akan menampilkan halaman Pesanan Masuk.
-
-	\item Periksa daftar transaksi yang tersedia.
-
-	\item Pilih informasi pesanan untuk melihat rincian produk yang dibeli pelanggan.
-\end{enumerate}
-
-\subsection{Informasi Pesanan Masuk}
-
-Setiap kartu pesanan menampilkan informasi berikut:
-
-\begin{itemize}
-	\item Nomor pesanan dengan format \texttt{\#ORD-} diikuti ID order.
-
-	\item Tanggal dan waktu pemesanan.
-
-	\item Total nilai transaksi.
-
-	\item Status pesanan.
-
-	\item Nama produk yang dibeli.
-
-	\item Jumlah setiap produk.
-
-	\item Subtotal setiap produk.
-
-	\item Username pelanggan.
-
-	\item Alamat pelanggan.
-\end{itemize}
-
-Halaman ini menampilkan pesanan yang berkaitan dengan agent dan belum memiliki detail transaksi berstatus \texttt{SELESAI}.
-
-Pesanan yang telah masuk ke halaman riwayat selesai tidak lagi ditampilkan sebagai pesanan aktif.
-
-\subsection{Tindakan pada Pesanan}
-
-Pada setiap pesanan, tersedia beberapa tindakan yang dapat dilakukan agent.
-
-\begin{enumerate}
-	\item \textbf{Hapus}
-
-	      Digunakan untuk menolak atau menghapus data pesanan melalui dialog konfirmasi.
-
-	\item \textbf{Chat}
-
-	      Membuka halaman daftar tiket pelanggan yang ditangani oleh agent.
-
-	\item \textbf{Invoice}
-
-	      Membuka dokumen rincian transaksi.
-
-	\item \textbf{Update}
-
-	      Digunakan untuk memperbarui status pemenuhan pesanan.
-\end{enumerate}
-
-\textit{Dokumentasi visual: Gambar 7.11 menampilkan halaman Pesanan Masuk beserta informasi pelanggan dan rincian produk.}
-
-\section{Mengelola Status Pesanan}
-
-Status pesanan digunakan untuk menunjukkan perkembangan pemenuhan transaksi oleh agent.
-
-GalonKu menyediakan pilihan status yang dapat diperbarui melalui halaman Pesanan Masuk.
-
-\subsection{Daftar Status Pesanan}
-
-Status yang dapat dipilih agent melalui halaman pesanan adalah sebagai berikut.
-
-\begin{table}[H]
-	\centering
-	\caption{Pilihan status pesanan pada halaman agent}
+	\caption{Status pemenuhan pesanan}
 	\label{tab:status-pesanan-agent}
-	\begin{tabular}{|p{6cm}|p{8cm}|}
+	\begin{tabular}{|p{5.5cm}|p{8.5cm}|}
 		\hline
-		\textbf{Status}           & \textbf{Keterangan}                                   \\
+		\textbf{Status}                    & \textbf{Keterangan}                                  \\
 		\hline
-
-		MENUNGGU KONFIRMASI AGENT &
-		Pesanan menunggu tindakan atau konfirmasi dari agent setelah pembayaran diterima. \\
+		\texttt{MENUNGGU KONFIRMASI AGENT} & Menunggu tindakan agent setelah pembayaran diterima. \\
 		\hline
-
-		DIPROSES                  &
-		Pesanan sedang disiapkan oleh agent.                                              \\
+		\texttt{DIPROSES}                  & Pesanan sedang disiapkan.                            \\
 		\hline
-
-		PENGANTARAN               &
-		Pesanan berada dalam tahap pengantaran kepada pelanggan.                          \\
+		\texttt{PENGANTARAN}               & Pesanan sedang diantarkan.                           \\
 		\hline
-
-		SELESAI                   &
-		Proses pemenuhan pesanan telah selesai dilakukan.                                 \\
+		\texttt{SELESAI}                   & Pemenuhan pesanan telah selesai.                     \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Status \texttt{MENUNGGU PEMBAYARAN} dan \texttt{GAGAL} juga dapat muncul pada transaksi berdasarkan hasil pembayaran, tetapi tidak termasuk pilihan yang tersedia pada dropdown pembaruan status agent.
-
-\subsection{Langkah-Langkah Memperbarui Status}
-
+Langkah pembaruan:
 \begin{enumerate}
-	\item Buka halaman Pesanan Masuk.
-
-	\item Temukan pesanan yang ingin diperbarui.
-
-	\item Periksa status pesanan saat ini.
-
-	\item Temukan bagian pilihan status pada kartu pesanan.
-
-	\item Pilih status baru sesuai perkembangan pemenuhan pesanan.
-
+	\item Temukan pesanan pada halaman Pesanan.
+	\item Pilih status sesuai perkembangan pesanan.
 	\item Tekan tombol \textbf{Update}.
-
-	\item Tunggu hingga sistem menyelesaikan pembaruan.
-
-	\item Apabila berhasil, aplikasi akan menampilkan pemberitahuan bahwa status pesanan telah diperbarui.
+	\item Periksa pemberitahuan hasil pembaruan.
 \end{enumerate}
 
-\subsection{Dampak Pembaruan Status}
+Perubahan status diterapkan pada seluruh detail produk dalam order yang sama. Status \texttt{MENUNGGU PEMBAYARAN} dan \texttt{GAGAL} dapat muncul pada transaksi, tetapi bukan pilihan pembaruan manual agent.
 
-Pembaruan status dilakukan terhadap seluruh detail produk yang berada dalam satu nomor order.
+\subsection{Menghapus Pesanan}
 
-Sebagai contoh, apabila suatu pesanan terdiri atas beberapa produk, perubahan status pada pesanan tersebut akan diterapkan kepada seluruh baris detail yang mempunyai ID order yang sama.
+Untuk menghapus transaksi, tekan tombol \textbf{Hapus} pada pesanan, periksa konfirmasi, kemudian setujui penghapusan.
 
-Informasi status terbaru selanjutnya dapat dilihat pelanggan melalui halaman pesanan.
+Proses ini menghapus data terkait dari tabel \texttt{history}, \texttt{order\_detail}, dan \texttt{orders}. Tindakan tersebut bersifat permanen dan bukan perubahan status menjadi \texttt{GAGAL}.
 
-\subsection{Tahapan Pemenuhan Pesanan}
+**Penting:** Penghapusan pesanan melalui halaman agent tidak mengembalikan stok produk secara otomatis.
 
-Dalam kegiatan operasional, agent dapat mengikuti urutan pemenuhan berikut:
+\section{Riwayat dan Invoice}
 
-\begin{verbatim}
-MENUNGGU KONFIRMASI AGENT
-             |
-             v
-          DIPROSES
-             |
-             v
-        PENGANTARAN
-             |
-             v
-          SELESAI
-\end{verbatim}
+\subsection{Melihat Riwayat}
 
-Agent memperbarui status sesuai tahapan yang telah dilakukan terhadap pesanan pelanggan.
+Pilih menu \textbf{Riwayat} atau tombol \textbf{Riwayat Selesai} pada halaman pesanan.
 
-\textit{Dokumentasi visual: Gambar 7.12 menampilkan pilihan status dan Gambar 7.13 menampilkan pemberitahuan pembaruan status berhasil.}
+Halaman ini menampilkan transaksi yang memiliki setidaknya satu detail pesanan berstatus \texttt{SELESAI}. Informasi yang tersedia meliputi nomor order, tanggal, pelanggan, alamat, produk, jumlah, subtotal, dan total transaksi.
 
-\section{Menangani dan Menolak Pesanan}
+\subsection{Menghapus Riwayat}
 
-Selain memperbarui status, agent juga dapat menghapus pesanan melalui halaman Pesanan Masuk.
+Tekan tombol \textbf{Hapus} pada transaksi yang dipilih dan setujui konfirmasi. Penghapusan akan menghapus detail serta data utama order secara permanen.
 
-Tindakan ini disediakan untuk menghapus transaksi yang tidak dapat atau tidak akan dilanjutkan oleh agent.
+\subsection{Melihat Invoice}
 
-\subsection{Langkah-Langkah Menghapus Pesanan}
+Invoice dapat dibuka melalui halaman Pesanan atau Riwayat dengan memilih tombol \textbf{Invoice} atau \textbf{Lihat Invoice}.
 
-\begin{enumerate}
-	\item Buka halaman Pesanan Masuk.
-
-	\item Temukan transaksi yang akan dihapus.
-
-	\item Tekan tombol \textbf{Hapus}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi.
-
-	\item Periksa kembali nomor pesanan.
-
-	\item Tekan tombol \textbf{Iya, Hapus Pesanan} untuk melanjutkan.
-
-	\item Sistem akan memproses penghapusan transaksi.
-
-	\item Apabila berhasil, aplikasi menampilkan pemberitahuan bahwa pesanan telah berhasil ditolak dan dihapus.
-\end{enumerate}
-
-\subsection{Informasi Penghapusan Pesanan}
-
-Pada proses penghapusan melalui halaman agent, aplikasi melakukan penghapusan terhadap:
-
+Invoice memuat:
 \begin{itemize}
-	\item Data pada tabel \texttt{history} yang berkaitan dengan order.
-
-	\item Seluruh detail transaksi pada tabel \texttt{order\_detail}.
-
-	\item Data utama transaksi pada tabel \texttt{orders}.
+	\item Nomor invoice dan tanggal transaksi.
+	\item Identitas pelanggan dan depot.
+	\item Nomor order dan status pesanan.
+	\item Rincian produk, jumlah, dan harga.
+	\item Diskon, ongkos kirim, dan total pembayaran.
+	\item Informasi pembayaran.
 \end{itemize}
-
-Tindakan ini merupakan penghapusan data transaksi dan bukan perubahan status menjadi \texttt{GAGAL}.
-
-Penghapusan tersebut tidak dapat dibatalkan melalui halaman pesanan karena data transaksi telah dihapus dari database. Proses ini juga tidak menjalankan penambahan kembali stok produk.
-
-\textit{Dokumentasi visual: Gambar 7.14 menampilkan dialog konfirmasi penghapusan pesanan.}
-
-\section{Melihat Riwayat Pesanan}
-
-Halaman Riwayat digunakan agent untuk melihat transaksi yang telah mencapai status selesai.
-
-Riwayat ini dapat digunakan untuk meninjau pembelian pelanggan dan informasi transaksi yang pernah ditangani depot.
-
-\subsection{Langkah-Langkah Membuka Riwayat}
-
-\begin{enumerate}
-	\item Login menggunakan akun agent.
-
-	\item Buka menu navigasi.
-
-	\item Pilih menu \textbf{Riwayat}.
-
-	\item Aplikasi akan menampilkan halaman Riwayat Pesanan Selesai.
-
-	\item Periksa daftar transaksi yang telah memenuhi kriteria riwayat.
-
-	\item Pilih transaksi yang ingin dilihat invoice-nya.
-\end{enumerate}
-
-Agent juga dapat membuka halaman riwayat melalui tombol \textbf{Riwayat Selesai} yang tersedia pada halaman Pesanan Masuk.
-
-\subsection{Informasi Riwayat}
-
-Informasi yang ditampilkan meliputi:
-
-\begin{itemize}
-	\item Nomor order.
-	\item Tanggal dan waktu transaksi.
-	\item Status transaksi.
-	\item Total transaksi.
-	\item Nama pelanggan.
-	\item Alamat pelanggan.
-	\item Daftar produk yang dipesan.
-	\item Jumlah masing-masing produk.
-	\item Subtotal produk.
-\end{itemize}
-
-Halaman riwayat menampilkan transaksi yang memiliki setidaknya satu detail pesanan dengan status \texttt{SELESAI}.
-
-\subsection{Membuka Invoice dari Riwayat}
-
-Untuk melihat invoice transaksi:
-
-\begin{enumerate}
-	\item Buka halaman Riwayat Pesanan Selesai.
-
-	\item Temukan transaksi yang ingin dilihat.
-
-	\item Tekan tombol \textbf{Lihat Invoice}.
-
-	\item Sistem akan membuka halaman invoice berdasarkan ID order.
-\end{enumerate}
-
-\subsection{Menghapus Riwayat Pesanan}
-
-Halaman riwayat menyediakan fasilitas penghapusan transaksi.
-
-Langkah-langkahnya:
-
-\begin{enumerate}
-	\item Temukan transaksi yang ingin dihapus.
-
-	\item Tekan tombol \textbf{Hapus}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi.
-
-	\item Periksa nomor transaksi.
-
-	\item Tekan tombol \textbf{Ya, Hapus} untuk melanjutkan.
-
-	\item Sistem akan menghapus detail dan data utama transaksi.
-
-	\item Apabila berhasil, aplikasi menampilkan pemberitahuan bahwa riwayat telah dihapus.
-\end{enumerate}
-
-Penghapusan riwayat bersifat permanen pada data transaksi yang dipilih.
-
-\textit{Dokumentasi visual: Gambar 7.15 menampilkan halaman Riwayat Pesanan Selesai dan Gambar 7.16 menampilkan konfirmasi penghapusan riwayat.}
-
-\section{Melihat dan Mencetak Invoice}
-
-Invoice merupakan dokumen yang memuat informasi rincian transaksi antara pelanggan dan depot.
-
-Agent dapat membuka invoice untuk melihat informasi pembelian, identitas pelanggan, rincian produk, status pesanan, dan total pembayaran.
-
-\subsection{Langkah-Langkah Membuka Invoice}
-
-\begin{enumerate}
-	\item Buka halaman Pesanan Masuk atau Riwayat.
-
-	\item Temukan transaksi yang ingin diperiksa.
-
-	\item Tekan tombol \textbf{Invoice} atau \textbf{Lihat Invoice}.
-
-	\item Aplikasi akan menampilkan halaman dokumen invoice.
-
-	\item Periksa seluruh informasi transaksi yang tersedia.
-\end{enumerate}
-
-Invoice hanya dapat dibuka untuk transaksi yang berkaitan dengan agent yang sedang login.
-
-\subsection{Informasi pada Invoice}
-
-Invoice GalonKu menyediakan beberapa kelompok informasi.
-
-\begin{enumerate}
-	\item \textbf{Identitas Invoice}
-
-	      Memuat nomor invoice, tanggal transaksi, dan informasi depot.
-
-	\item \textbf{Informasi Pembeli}
-
-	      Memuat nama pelanggan, nomor HP, dan alamat.
-
-	\item \textbf{Informasi Depot}
-
-	      Memuat nama depot, username agent, serta status pesanan.
-
-	\item \textbf{Rincian Produk}
-
-	      Memuat nama produk, jumlah barang, harga satuan, subtotal, dan status setiap detail pesanan.
-
-	\item \textbf{Ringkasan Pembayaran}
-
-	      Memuat subtotal produk, diskon voucher apabila digunakan, ongkos kirim, dan total pembayaran.
-
-	\item \textbf{Informasi Pembayaran}
-
-	      Memuat bagian informasi pembayaran yang berkaitan dengan transaksi Midtrans.
-\end{enumerate}
-
-\subsection{Format Nomor Invoice}
 
 Nomor invoice menggunakan format:
 
@@ -779,425 +161,144 @@ Nomor invoice menggunakan format:
 INV-YYYYMMDD-ID_ORDER
 \end{verbatim}
 
-Contoh:
+Untuk mencetak, tekan tombol \textbf{Cetak Invoice}, kemudian pilih printer atau \textit{Save as PDF} melalui dialog browser.
 
-\begin{verbatim}
-INV-20261222-58
-\end{verbatim}
+Invoice hanya dapat dibuka untuk transaksi yang berkaitan dengan agent yang sedang login.
 
-Nomor tersebut dibentuk menggunakan tanggal transaksi dan ID order.
+\section{Layanan Tiket}
 
-\subsection{Informasi Status Pembayaran}
+Tiket digunakan untuk menangani pertanyaan dan pengaduan pelanggan terkait transaksi.
 
-Pada invoice, aplikasi dapat menampilkan tanda \textit{LUNAS} apabila status detail pesanan termasuk salah satu dari:
+\subsection{Melihat Tiket}
 
+Pilih menu \textbf{Ticket} untuk melihat tiket yang berkaitan dengan agent. Daftar tiket menampilkan ID tiket, subjek, pelanggan, order terkait, tanggal pembuatan, dan status.
+
+Status tiket terdiri atas:
 \begin{itemize}
-	\item MENUNGGU KONFIRMASI AGENT.
-	\item DIPROSES.
-	\item PENGANTARAN.
-	\item SELESAI.
+	\item \texttt{OPEN}: tiket baru dibuat.
+	\item \texttt{IN\_PROGRESS}: tiket sedang ditangani.
+	\item \texttt{CLOSED}: tiket telah ditutup.
 \end{itemize}
 
-Tanda tersebut digunakan untuk menunjukkan bahwa pembayaran telah diterima berdasarkan pemetaan status dalam aplikasi.
+Tekan \textbf{Buka \& Balas} untuk membuka tiket aktif atau \textbf{Lihat Tiket} untuk melihat percakapan tiket yang sudah ditutup.
 
-\subsection{Langkah-Langkah Mencetak Invoice}
+\subsection{Membalas Pesan}
 
+Pada halaman percakapan:
 \begin{enumerate}
-	\item Buka halaman invoice.
-
-	\item Periksa informasi depot dan pelanggan.
-
-	\item Periksa daftar produk serta rincian harga.
-
-	\item Periksa diskon dan total pembayaran.
-
-	\item Tekan tombol \textbf{Cetak Invoice}.
-
-	\item Browser akan menampilkan dialog pencetakan.
-
-	\item Pilih perangkat printer atau opsi Save as PDF.
-
-	\item Sesuaikan ukuran kertas apabila diperlukan.
-
-	\item Tekan tombol Print atau Save untuk menyelesaikan proses.
+	\item Baca pesan pelanggan.
+	\item Masukkan jawaban pada kolom balasan.
+	\item Tekan \textbf{Kirim Balasan}.
+	\item Periksa pesan yang muncul pada riwayat percakapan.
 \end{enumerate}
 
-Tampilan pencetakan invoice disesuaikan oleh aplikasi sehingga komponen navigasi yang tidak diperlukan tidak ikut dicetak.
+Pesan disimpan pada tabel \texttt{ticket\_messages}. Setelah balasan berhasil dikirim, status tiket menjadi \texttt{IN\_PROGRESS} dan waktu aktivitas diperbarui.
 
-\textit{Dokumentasi visual: Gambar 7.17 menampilkan halaman invoice dan Gambar 7.18 menampilkan dialog pencetakan invoice.}
+\subsection{Menutup dan Membuka Kembali Tiket}
 
-\section{Mengelola Tiket Pelanggan}
+Untuk menutup tiket, tekan \textbf{Tutup Tiket} dan setujui konfirmasi. Status tiket berubah menjadi \texttt{CLOSED}.
 
-Tiket merupakan fasilitas komunikasi yang digunakan pelanggan untuk menyampaikan pertanyaan atau pengaduan terkait transaksi.
+Untuk melanjutkan penanganan, buka tiket tersebut dan gunakan tombol \textbf{Buka Kembali} apabila tersedia. Status akan berubah menjadi \texttt{IN\_PROGRESS}.
 
-Agent dapat melihat tiket yang masuk melalui halaman Ticket Masuk.
+Tiket tanpa aktivitas selama 72 jam juga dapat ditutup otomatis ketika halaman daftar atau percakapan tiket menjalankan pemeriksaan. Pemeriksaan ini berlangsung ketika halaman diakses, bukan melalui proses terjadwal yang berjalan mandiri.
 
-\subsection{Membuka Halaman Tiket}
+\section{Pengelolaan Profil Depot}
 
-\begin{enumerate}
-	\item Login menggunakan akun agent.
+Pilih menu \textbf{Profil Depot} untuk melihat dan memperbarui informasi akun agent.
 
-	\item Pilih menu \textbf{Ticket} pada navigasi aplikasi.
-
-	\item Sistem akan membuka halaman Daftar Tiket Pembeli.
-
-	\item Periksa daftar tiket yang ditujukan kepada agent.
-\end{enumerate}
-
-\subsection{Informasi pada Daftar Tiket}
-
-Setiap tiket menampilkan informasi berikut:
-
+Informasi pada formulir meliputi:
 \begin{itemize}
-	\item ID tiket.
-	\item Status tiket.
-	\item Subjek pengaduan.
-	\item Username pelanggan.
-	\item ID order yang berkaitan.
-	\item Tanggal dan waktu pembuatan tiket.
+	\item Nama Agent/Depot.
+	\item Nama Wilayah Depot.
+	\item Nomor WhatsApp.
+	\item Password baru.
+	\item Alamat lengkap.
+	\item Foto profil.
 \end{itemize}
 
-Halaman tiket menampilkan tiket yang berkaitan dengan agent serta tiket yang belum memiliki penetapan agent.
-
-\subsection{Status Tiket}
-
-Terdapat tiga status yang digunakan dalam sistem tiket.
-
-\begin{table}[H]
-	\centering
-	\caption{Daftar status tiket pelanggan}
-	\label{tab:status-tiket-agent}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Status} & \textbf{Keterangan}                                                       \\
-		\hline
-		OPEN            & Tiket baru dibuat dan menunggu penanganan.                                \\
-		\hline
-		IN\_PROGRESS    & Tiket sedang dalam proses komunikasi antara pelanggan dan agent.          \\
-		\hline
-		CLOSED          & Tiket telah ditutup dan tidak menerima pesan baru sebelum dibuka kembali. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-\subsection{Membuka Tiket}
-
-Untuk membuka suatu tiket:
-
-\begin{enumerate}
-	\item Temukan tiket yang ingin ditangani.
-
-	\item Periksa ID tiket dan nama pelanggan.
-
-	\item Perhatikan status tiket.
-
-	\item Tekan tombol \textbf{Buka \& Balas} apabila tiket masih aktif.
-
-	\item Apabila tiket telah ditutup, tekan tombol \textbf{Lihat Tiket} untuk melihat riwayat percakapan.
-
-	\item Aplikasi akan membuka halaman detail percakapan tiket.
-\end{enumerate}
-
-Apabila tiket belum mempunyai token, sistem akan membuat token otomatis ketika daftar tiket ditampilkan.
-
-\textit{Dokumentasi visual: Gambar 7.19 menampilkan halaman daftar tiket pelanggan.}
-
-\section{Membalas Pesan Tiket}
-
-Halaman percakapan tiket digunakan agent untuk membaca pesan pelanggan dan memberikan balasan.
-
-Seluruh pesan disimpan sebagai bagian dari riwayat percakapan pada tiket yang bersangkutan.
-
-\subsection{Langkah-Langkah Membalas Pesan}
-
-\begin{enumerate}
-	\item Buka halaman Ticket Masuk.
-
-	\item Pilih tiket yang akan dibalas.
-
-	\item Tekan tombol \textbf{Buka \& Balas}.
-
-	\item Aplikasi akan menampilkan detail percakapan.
-
-	\item Baca pesan yang dikirim oleh pelanggan.
-
-	\item Masukkan jawaban pada kolom balasan yang tersedia.
-
-	\item Tekan tombol \textbf{Kirim Balasan}.
-
-	\item Tunggu hingga aplikasi menyimpan pesan.
-
-	\item Apabila berhasil, pesan agent akan muncul pada riwayat percakapan.
-\end{enumerate}
-
-\subsection{Informasi Halaman Percakapan}
-
-Halaman percakapan menyediakan informasi berupa:
-
-\begin{itemize}
-	\item Nomor tiket.
-	\item Subjek tiket.
-	\item Nama pelanggan.
-	\item Nomor order terkait.
-	\item Status tiket.
-	\item Riwayat pesan.
-	\item Waktu pengiriman pesan.
-	\item Kolom untuk menulis balasan.
-\end{itemize}
-
-Pesan dari pelanggan dan agent ditampilkan dengan posisi berbeda agar masing-masing pengirim dapat dibedakan.
-
-Pesan yang dikirim oleh agent akan disimpan dengan identitas pengirim berupa:
-
-\begin{verbatim}
-sender_role = AGENT
-\end{verbatim}
-
-Apabila agent berhasil mengirim balasan, status tiket akan menjadi \texttt{IN\_PROGRESS} dan waktu aktivitas tiket diperbarui.
-
-\textit{Dokumentasi visual: Gambar 7.20 menampilkan ruang percakapan tiket dan Gambar 7.21 menampilkan pesan balasan dari agent.}
-
-\section{Mengubah Status Tiket}
-
-Agent dapat menutup atau membuka kembali tiket berdasarkan kondisi penanganan pengaduan pelanggan.
-
-\subsection{Menutup Tiket}
-
-Penutupan tiket digunakan ketika komunikasi atau penanganan pengaduan telah selesai.
-
-Langkah-langkahnya:
-
-\begin{enumerate}
-	\item Buka halaman percakapan tiket.
-
-	\item Pastikan informasi dan pesan telah diperiksa.
-
-	\item Tekan tombol \textbf{Tutup Tiket}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi.
-
-	\item Tekan tombol \textbf{Iya, Tutup Tiket}.
-
-	\item Sistem akan mengubah status menjadi \texttt{CLOSED}.
-
-	\item Aplikasi akan mengarahkan agent kembali ke halaman daftar tiket.
-\end{enumerate}
-
-\subsection{Membuka Kembali Tiket}
-
-Apabila pengaduan yang telah ditutup masih memerlukan penanganan, agent dapat membuka kembali tiket tersebut.
-
-Langkah-langkahnya:
-
-\begin{enumerate}
-	\item Buka halaman Ticket Masuk.
-
-	\item Temukan tiket dengan status \texttt{CLOSED}.
-
-	\item Tekan tombol \textbf{Buka Kembali} atau buka detail tiket terlebih dahulu.
-
-	\item Pada halaman percakapan, pilih tombol Buka Kembali Tiket apabila tersedia.
-
-	\item Sistem akan mengubah status menjadi \texttt{IN\_PROGRESS}.
-
-	\item Agent dapat melanjutkan komunikasi melalui kolom balasan.
-\end{enumerate}
-
-\subsection{Penutupan Otomatis Tiket}
-
-Aplikasi memiliki mekanisme penutupan otomatis untuk tiket yang tidak memiliki aktivitas selama lebih dari 72 jam.
-
-Pemeriksaan dilakukan ketika halaman daftar tiket atau halaman percakapan tiket dibuka.
-
-Waktu aktivitas diperiksa berdasarkan \texttt{updated\_at}. Apabila informasi tersebut belum tersedia, sistem menggunakan waktu pembuatan tiket sebagai acuan.
-
-Tiket yang memenuhi ketentuan akan diubah menjadi status \texttt{CLOSED}.
-
-\textit{Dokumentasi visual: Gambar 7.22 menampilkan dialog penutupan tiket dan Gambar 7.23 menampilkan tiket yang telah ditutup.}
-
-\section{Mengelola Profil Depot}
-
-Profil depot digunakan untuk mengelola informasi identitas agent yang ditampilkan kepada pelanggan.
-
-Informasi pada halaman ini membantu pelanggan mengenali pemilik depot dan mengetahui informasi kontak serta lokasi depot.
-
-\subsection{Membuka Profil Depot}
-
-\begin{enumerate}
-	\item Login menggunakan akun agent.
-
-	\item Buka menu navigasi akun.
-
-	\item Pilih menu \textbf{Profil Depot}.
-
-	\item Aplikasi akan menampilkan halaman Profil Depot Anda.
-
-	\item Periksa informasi akun dan depot yang tersedia.
-\end{enumerate}
-
-\subsection{Informasi pada Profil Depot}
-
-Halaman profil menyediakan beberapa kolom informasi.
-
-\begin{table}[H]
-	\centering
-	\caption{Informasi pada formulir profil depot}
-	\label{tab:profil-depot-agent}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Kolom}     & \textbf{Keterangan}                                          \\
-		\hline
-		Nama Agent/Depot   & Nama akun agent yang ditampilkan pada informasi depot.       \\
-		\hline
-		Nama Wilayah Depot & Kolom untuk memasukkan nama wilayah depot.                   \\
-		\hline
-		Nomor WhatsApp     & Nomor kontak agent yang dapat digunakan pelanggan.           \\
-		\hline
-		Password Baru      & Password pengganti apabila agent ingin memperbarui password. \\
-		\hline
-		Alamat Lengkap     & Informasi alamat gudang atau lokasi depot.                   \\
-		\hline
-		Foto Profil        & Gambar yang digunakan sebagai identitas agent atau depot.    \\
-		\hline
-	\end{tabular}
-\end{table}
-
-\subsection{Mengubah Informasi Profil}
-
-Langkah-langkah memperbarui informasi profil:
-
+Untuk menyimpan perubahan:
 \begin{enumerate}
 	\item Buka halaman Profil Depot.
-
-	\item Perbarui Nama Agent/Depot apabila diperlukan.
-
-	\item Masukkan informasi Nomor WhatsApp.
-
-	\item Perbarui alamat lengkap depot.
-
-	\item Masukkan password baru apabila ingin mengganti password.
-
-	\item Pilih foto profil melalui tombol \textbf{Ubah Foto} apabila ingin mengganti gambar.
-
-	\item Periksa kembali data yang akan disimpan.
-
-	\item Tekan tombol \textbf{Simpan Perubahan}.
-
-	\item Tunggu hingga aplikasi menyelesaikan proses pembaruan.
+	\item Perbarui informasi yang diperlukan.
+	\item Masukkan password baru apabila ingin menggantinya.
+	\item Pilih foto baru apabila ingin memperbarui gambar.
+	\item Tekan \textbf{Simpan Perubahan}.
 \end{enumerate}
 
-Apabila password tidak ingin diubah, kolom Password Baru dapat dibiarkan kosong.
-
-\subsection{Ketentuan Foto Profil}
-
-Foto profil memiliki ketentuan sebagai berikut:
-
+Ketentuan foto profil:
 \begin{itemize}
-	\item Format gambar JPG, JPEG, PNG, atau WEBP.
-	\item Ukuran file maksimal 2 MB.
-	\item Gambar diunggah ke Cloudinary.
-	\item Foto profil yang lama akan dihapus dari Cloudinary setelah foto baru berhasil disimpan.
+	\item Format JPG, JPEG, PNG, atau WEBP.
+	\item Ukuran maksimum 2 MB.
+	\item Penyimpanan menggunakan Cloudinary.
 \end{itemize}
 
-\subsection{Penyimpanan Perubahan}
+Proses pembaruan dilakukan melalui \texttt{action/updateprofile.php}. Kolom Nama Agent/Depot diproses sebagai perubahan username.
 
-Proses pembaruan profil dilakukan melalui file:
+**Catatan:** Kolom Nama Wilayah Depot tersedia pada formulir, tetapi belum disertakan dalam operasi penyimpanan ke database. Perubahan pada kolom tersebut karena itu belum tersimpan.
 
-\begin{verbatim}
-action/updateprofile.php
-\end{verbatim}
-
-Informasi username, nomor HP, alamat, password, dan foto profil diproses melalui file tersebut.
-
-\textbf{Catatan mengenai nama wilayah depot:} formulir saat ini menyediakan kolom Nama Wilayah Depot, tetapi proses pembaruan profil yang tersedia belum menyertakan kolom \texttt{depot} dalam operasi penyimpanan. Dengan demikian, perubahan pada kolom tersebut belum tersimpan ke database melalui formulir ini.
-
-Kolom Nama Agent/Depot diproses sebagai perubahan username akun.
-
-\textit{Dokumentasi visual: Gambar 7.24 menampilkan halaman Profil Depot dan Gambar 7.25 menampilkan formulir perubahan profil.}
+Kosongkan kolom password apabila tidak ingin mengganti password.
 
 \section{Logout}
 
-Logout digunakan agent untuk mengakhiri sesi penggunaan akun GalonKu.
-
-Proses ini dilakukan ketika agent telah selesai menjalankan aktivitas pengelolaan depot.
-
-\subsection{Langkah-Langkah Logout}
-
+Untuk keluar dari akun:
 \begin{enumerate}
-	\item Buka menu profil atau navigasi akun pada bagian kanan atas aplikasi.
-
-	\item Pilih tombol \textbf{Logout}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi keluar akun.
-
-	\item Tekan tombol \textbf{Ya, Keluar} untuk melanjutkan.
-
-	\item Sistem akan mengakhiri session agent.
-
-	\item Aplikasi akan mengarahkan kembali ke halaman login.
+	\item Buka menu navigasi akun.
+	\item Pilih \textbf{Logout}.
+	\item Konfirmasikan tindakan keluar.
+	\item Sistem mengakhiri session dan mengarahkan agent ke halaman login.
 \end{enumerate}
 
-Setelah logout berhasil, agent harus memasukkan username dan password kembali apabila ingin menggunakan aplikasi.
+\section{Alur Aktivitas Agent}
 
-\textit{Dokumentasi visual: Gambar 7.26 menampilkan dialog konfirmasi logout.}
+Gambaran aktivitas utama agent dalam aplikasi ditunjukkan pada diagram berikut.
 
-\section{Ringkasan Penggunaan Agent}
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		node distance=0.65cm,
+		process/.style={
+				draw,
+				rounded corners=3pt,
+				fill=gray!10,
+				minimum width=3.1cm,
+				minimum height=0.8cm,
+				align=center
+			},
+		startend/.style={
+				draw,
+				rounded corners=5pt,
+				fill=blue!10,
+				minimum width=3.1cm,
+				minimum height=0.8cm,
+				align=center
+			},
+		arrow/.style={-{Stealth[length=2mm]}, thick}
+		]
 
-Penggunaan GalonKu dari sisi agent berpusat pada kegiatan pengelolaan depot dan penanganan transaksi pelanggan.
+		\node[startend] (login) {Login Agent};
+		\node[process, below=of login] (dashboard) {Dashboard};
 
-Secara umum, aktivitas agent dapat digambarkan sebagai berikut.
+		\node[process, below left=1cm and 2.7cm of dashboard] (product)
+		{Pengelolaan Produk};
 
-\begin{verbatim}
-          LOGIN AGENT
-               |
-               v
-           DASHBOARD
-               |
-      +--------+--------+
-      |                 |
-      v                 v
-  KELOLA PRODUK     PESANAN MASUK
-      |                 |
-      v                 v
- Tambah Produk      Cek Pesanan
-      |                 |
-      v                 v
-  Edit Produk       Update Status
-      |                 |
-      v                 v
- Hapus Produk        Diproses
-      |                 |
-      |                 v
-      |             Pengantaran
-      |                 |
-      |                 v
-      |              Selesai
-      |                 |
-      |                 v
-      |              RIWAYAT
-      |                 |
-      |                 v
-      |              INVOICE
-      |
-      +-------------------------+
-                                |
-                                v
-                          LAYANAN TIKET
-                                |
-                                v
-                           Balas Pesan
-                                |
-                                v
-                         Tutup Tiket
+		\node[process, below=1cm of dashboard] (order)
+		{Pengelolaan Pesanan};
 
-                                |
-                                v
-                          PROFIL DEPOT
-                                |
-                                v
-                             LOGOUT
-\end{verbatim}
+		\node[process, below right=1cm and 2.7cm of dashboard] (ticket)
+		{Layanan Tiket};
 
-Dengan adanya fasilitas tersebut, agent dapat mengelola informasi depot, memperbarui ketersediaan produk, menangani pesanan pelanggan, melihat riwayat transaksi, serta memberikan pelayanan melalui sistem tiket.
+		\node[process, below=0.8cm of order] (profile)
+		{Profil Depot dan Logout};
 
-Seluruh aktivitas tersebut merupakan bagian dari operasional depot yang terintegrasi dalam aplikasi GalonKu.
+		\draw[arrow] (login) -- (dashboard);
+		\draw[arrow] (dashboard) -- (product);
+		\draw[arrow] (dashboard) -- (order);
+		\draw[arrow] (dashboard) -- (ticket);
+		\draw[arrow] (product) |- (profile);
+		\draw[arrow] (order) -- (profile);
+		\draw[arrow] (ticket) |- (profile);
+
+	\end{tikzpicture}
+	\caption{Gambaran aktivitas utama agent}
+	\label{fig:aktivitas-agent}
+\end{figure}

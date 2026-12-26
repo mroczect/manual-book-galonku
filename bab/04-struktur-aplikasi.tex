@@ -3,808 +3,376 @@
 
 \section{Struktur Direktori}
 
-Source code aplikasi GalonKu disusun dalam beberapa direktori dan file utama yang memiliki tanggung jawab berbeda. Pengelompokan tersebut digunakan untuk memisahkan halaman berdasarkan jenis pengguna, proses aplikasi, komponen tampilan, serta dependency yang digunakan.
+Source code GalonKu menggunakan PHP prosedural dengan direktori yang dikelompokkan berdasarkan fungsi aplikasi.
 
-Aplikasi menggunakan struktur direktori berbasis PHP prosedural. File halaman dan proses dikelompokkan berdasarkan fungsi masing-masing, yaitu direktori \texttt{user}, \texttt{agent}, \texttt{admin}, dan \texttt{action}.
-
-Berikut merupakan struktur direktori utama GalonKu.
-
-\begin{verbatim}
-galonku/
-|
-|-- action/
-|   |-- action_belilangsung.php
-|   |-- actionkeranjang.php
-|   |-- actionlogin.php
-|   |-- actionregister.php
-|   |-- actionregisterdepot.php
-|   |-- midtrans_webhook.php
-|   |-- update_status_midtrans.php
-|   `-- updateprofile.php
-|
-|-- admin/
-|   |-- dashboard.php
-|   |-- datauser.php
-|   |-- logout.php
-|   `-- pengajuan_agent.php
-|
-|-- agent/
-|   |-- balasticket.php
-|   |-- dashboard.php
-|   |-- invoice.php
-|   |-- logout.php
-|   |-- pesanan.php
-|   |-- produk.php
-|   |-- profile.php
-|   |-- riwayat.php
-|   `-- ticket.php
-|
-|-- user/
-|   |-- _reminder_popup.php
-|   |-- checkout.php
-|   |-- daftar_agent.php
-|   |-- dashboard.php
-|   |-- detail_pesanan.php
-|   |-- detail_produk.php
-|   |-- invoice.php
-|   |-- katalog.php
-|   |-- keranjang.php
-|   |-- logout.php
-|   |-- pesanan.php
-|   |-- portofolio_depot.php
-|   |-- profile.php
-|   |-- reminder.php
-|   |-- riwayat.php
-|   |-- ticket_chat.php
-|   `-- updatekeranjang.php
-|
-|-- layout/
-|   |-- assets.php
-|   |-- footer.php
-|   `-- navbar.php
-|
-|-- poto/
-|   `-- File gambar aplikasi
-|
-|-- vendor/
-|   |-- autoload.php
-|   |-- composer/
-|   `-- midtrans/
-|
-|-- .agents/
-|-- .claude/
-|-- .github/
-|-- anti-slop/
-|
-|-- koneksi.php
-|-- login.php
-|-- media_helper.php
-|-- migrate_cloudinary.php
-|-- register.php
-|-- registerdepot.php
-|-- composer.json
-|-- composer.lock
-|-- .gitignore
-|-- AGENTS.md
-`-- CLAUDE.md
-\end{verbatim}
-
-Struktur tersebut menunjukkan pembagian komponen berdasarkan fungsi aplikasi. Direktori \texttt{action} menangani pemrosesan permintaan, sedangkan direktori \texttt{user}, \texttt{agent}, dan \texttt{admin} menyediakan halaman sesuai dengan jenis pengguna.
-
-Direktori \texttt{layout} digunakan untuk menyediakan komponen antarmuka yang digunakan bersama. Sementara itu, direktori \texttt{vendor} berisi library eksternal yang dikelola menggunakan Composer.
-
-\section{File Utama Aplikasi}
-
-Pada direktori utama GalonKu terdapat beberapa file PHP dan konfigurasi yang menjadi bagian dari operasi aplikasi.
-
-\begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{Daftar file utama aplikasi GalonKu}
-	\label{tab:file-utama-galonku}                                                                                                                   \\
+\begin{longtable}{|p{3.5cm}|p{10.5cm}|}
+	\caption{Struktur direktori aplikasi GalonKu}
+	\label{tab:struktur-direktori}                                                      \\
 	\hline
-	\textbf{Nama File}               & \textbf{Fungsi}                                                                                               \\
+	\textbf{Direktori} & \textbf{Fungsi}                                                \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Nama File}               & \textbf{Fungsi}                                                                                               \\
+	\textbf{Direktori} & \textbf{Fungsi}                                                \\
+	\hline
+	\endhead
+
+	\texttt{action/}   &
+	Menangani proses autentikasi, registrasi, keranjang, profil, dan pembayaran.        \\
+	\hline
+
+	\texttt{user/}     &
+	Berisi halaman pelanggan untuk katalog, pemesanan, transaksi, reminder, dan tiket.  \\
+	\hline
+
+	\texttt{agent/}    &
+	Berisi halaman pengelolaan produk, pesanan, riwayat, profil, dan tiket pelanggan.   \\
+	\hline
+
+	\texttt{admin/}    &
+	Berisi halaman administrasi pengguna dan pengajuan pendaftaran agent.               \\
+	\hline
+
+	\texttt{layout/}   &
+	Menyediakan komponen tampilan bersama, seperti navigasi, footer, dan aset frontend. \\
+	\hline
+
+	\texttt{poto/}     &
+	Menyimpan aset gambar lokal aplikasi.                                               \\
+	\hline
+
+	\texttt{vendor/}   &
+	Menyimpan library PHP yang dikelola oleh Composer.                                  \\
+	\hline
+\end{longtable}
+
+Selain direktori tersebut, terdapat file utama dan konfigurasi pada root proyek, seperti \texttt{koneksi.php}, \texttt{login.php}, \texttt{register.php}, \texttt{composer.json}, dan \texttt{composer.lock}.
+
+\section{File Utama}
+
+File pada direktori utama memiliki fungsi sebagai berikut.
+
+\begin{longtable}{|p{4.5cm}|p{9.5cm}|}
+	\caption{File utama aplikasi GalonKu}
+	\label{tab:file-utama}                                                                          \\
+	\hline
+	\textbf{File}                    & \textbf{Fungsi}                                              \\
+	\hline
+	\endfirsthead
+
+	\hline
+	\textbf{File}                    & \textbf{Fungsi}                                              \\
 	\hline
 	\endhead
 
 	\texttt{koneksi.php}             &
-	Mengatur koneksi antara aplikasi PHP dan database MySQL. File ini juga mengatur zona waktu aplikasi menggunakan \texttt{Asia/Jakarta}.           \\
+	Mengatur koneksi MySQL menggunakan MySQLi dan zona waktu aplikasi.                              \\
 	\hline
 
 	\texttt{login.php}               &
-	Menampilkan halaman autentikasi yang digunakan pengguna untuk memasukkan username dan password. Data formulir diteruskan ke proses login.        \\
+	Menampilkan halaman login pengguna.                                                             \\
 	\hline
 
 	\texttt{register.php}            &
-	Menampilkan formulir pendaftaran akun pelanggan atau user. Data yang dikirimkan diproses melalui file registrasi pada direktori \texttt{action}. \\
+	Menampilkan formulir pendaftaran pelanggan.                                                     \\
 	\hline
 
 	\texttt{registerdepot.php}       &
-	Menampilkan formulir pendaftaran akun depot yang digunakan untuk membuat akun dengan role agent.                                                 \\
+	Menampilkan formulir pendaftaran depot dengan role agent.                                       \\
 	\hline
 
 	\texttt{media\_helper.php}       &
-	Menyediakan fungsi pembantu untuk memeriksa ketersediaan gambar dan menentukan URL media yang digunakan pada halaman aplikasi.                   \\
+	Menyediakan fungsi untuk menentukan dan memeriksa sumber gambar lokal maupun eksternal.         \\
 	\hline
 
 	\texttt{migrate\_cloudinary.php} &
-	Menyediakan proses migrasi gambar lokal ke Cloudinary serta memperbarui informasi gambar pada database.                                          \\
+	Menjalankan proses migrasi gambar lokal ke Cloudinary dan memperbarui referensinya di database. \\
 	\hline
 
 	\texttt{composer.json}           &
-	Mendefinisikan dependency PHP yang digunakan dalam proyek.                                                                                       \\
+	Mendefinisikan dependency PHP yang digunakan proyek.                                            \\
 	\hline
 
 	\texttt{composer.lock}           &
-	Menyimpan informasi versi dependency yang telah dikunci oleh Composer.                                                                           \\
+	Mencatat versi dependency yang telah dikunci oleh Composer.                                     \\
 	\hline
 
 	\texttt{.gitignore}              &
-	Menentukan file yang tidak disertakan dalam pelacakan Git, termasuk file konfigurasi kredensial layanan eksternal.                               \\
+	Menentukan file dan direktori yang dikecualikan dari pelacakan Git.                             \\
 	\hline
 \end{longtable}
 
-\subsection{File Koneksi Database}
-
-File \texttt{koneksi.php} merupakan komponen yang digunakan untuk menghubungkan aplikasi dengan database MySQL.
-
-Pada file ini terdapat konfigurasi koneksi yang meliputi hostname, username, password, dan nama database.
-
-Database yang digunakan adalah \texttt{db\_toko}. Koneksi dilakukan menggunakan ekstensi MySQLi.
-
-File ini digunakan oleh berbagai halaman dan proses aplikasi yang membutuhkan akses ke database.
-
-\subsection{File Autentikasi}
-
-File \texttt{login.php} menyediakan antarmuka untuk memasukkan informasi akun pengguna.
-
-Setelah formulir dikirimkan, data diteruskan ke \texttt{action/actionlogin.php} untuk menjalankan proses autentikasi.
-
-Selain login, aplikasi menyediakan dua halaman pendaftaran, yaitu:
-
-\begin{enumerate}
-	\item \texttt{register.php}, untuk pendaftaran akun user.
-	\item \texttt{registerdepot.php}, untuk pendaftaran akun depot dengan role agent.
-\end{enumerate}
-
-Kedua halaman tersebut menyediakan formulir yang berbeda sesuai dengan jenis akun yang akan dibuat.
-
-\subsection{File Media Helper}
-
-File \texttt{media\_helper.php} menyediakan fungsi yang digunakan untuk mengelola referensi gambar sebelum ditampilkan dalam halaman aplikasi.
-
-Fungsi utama yang tersedia meliputi:
-
-\begin{itemize}
-	\item \texttt{media\_has\_image()}: Memeriksa apakah suatu nilai dapat digunakan sebagai sumber gambar.
-	\item \texttt{media\_url()}: Menentukan URL gambar berdasarkan sumber media yang tersedia.
-\end{itemize}
-
-Fungsi tersebut mendukung penggunaan URL gambar eksternal maupun path gambar lokal.
-
-Untuk gambar yang berasal dari Cloudinary, fungsi \texttt{media\_url()} juga dapat menerima parameter transformasi gambar seperti ukuran dan kualitas media.
-
-\subsection{File Migrasi Cloudinary}
-
-File \texttt{migrate\_cloudinary.php} digunakan untuk membantu proses pemindahan gambar lokal menuju layanan Cloudinary.
-
-Proses migrasi mencakup gambar utama aplikasi, gambar produk, dan foto profil pengguna.
-
-Setelah gambar berhasil diunggah, informasi URL dan \textit{public ID} diperbarui pada database agar aplikasi dapat menggunakan aset yang tersimpan di Cloudinary.
-
-File ini merupakan utilitas migrasi media, bukan halaman yang digunakan dalam aktivitas pemesanan sehari-hari.
-
 \section{Direktori Action}
 
-Direktori \texttt{action} berisi file PHP yang bertugas memproses permintaan dari formulir maupun interaksi aplikasi.
-
-File dalam direktori ini berhubungan dengan proses autentikasi, registrasi, keranjang, pembaruan profil, serta integrasi pembayaran.
-
-Berikut merupakan penjelasan masing-masing file.
+Direktori \texttt{action/} berisi file pemrosesan yang menerima data dari formulir maupun permintaan aplikasi.
 
 \begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{Daftar file pada direktori action}
-	\label{tab:file-action}                                                                                                                                                     \\
+	\caption{File pada direktori action}
+	\label{tab:file-action}                                                                              \\
 	\hline
-	\textbf{Nama File}                    & \textbf{Fungsi}                                                                                                                     \\
+	\textbf{File}                         & \textbf{Fungsi}                                              \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Nama File}                    & \textbf{Fungsi}                                                                                                                     \\
+	\textbf{File}                         & \textbf{Fungsi}                                              \\
 	\hline
 	\endhead
 
 	\texttt{actionlogin.php}              &
-	Memproses autentikasi pengguna berdasarkan username dan password. Setelah autentikasi berhasil, aplikasi mengatur session dan mengarahkan pengguna sesuai dengan role akun. \\
+	Memeriksa kredensial pengguna, membuat session, dan mengarahkan pengguna berdasarkan role.           \\
 	\hline
 
 	\texttt{actionregister.php}           &
-	Memproses pembuatan akun pelanggan berdasarkan data yang dikirim melalui formulir registrasi.                                                                               \\
+	Memproses pendaftaran akun pelanggan.                                                                \\
 	\hline
 
 	\texttt{actionregisterdepot.php}      &
-	Memproses pendaftaran akun depot dengan menyimpan informasi akun dan menetapkan role agent.                                                                                 \\
+	Memproses pendaftaran akun depot dengan role agent.                                                  \\
 	\hline
 
 	\texttt{actionkeranjang.php}          &
-	Memproses penambahan produk ke keranjang yang disimpan dalam PHP Session. File ini juga menyediakan proses penambahan kembali produk dari riwayat transaksi.                \\
+	Memproses penambahan produk ke keranjang session, termasuk pembelian kembali dari riwayat transaksi. \\
 	\hline
 
 	\texttt{action\_belilangsung.php}     &
-	Memproses permintaan penambahan produk ke keranjang melalui request AJAX dan mengembalikan hasil dalam format JSON.                                                         \\
+	Memproses penambahan produk melalui AJAX dan mengembalikan respons JSON.                             \\
 	\hline
 
 	\texttt{updateprofile.php}            &
-	Memproses perubahan informasi profil pengguna, termasuk username, nomor telepon, alamat, password, dan foto profil. Pengelolaan foto terhubung dengan Cloudinary.           \\
+	Memproses perubahan informasi akun dan foto profil.                                                  \\
 	\hline
 
 	\texttt{update\_status\_midtrans.php} &
-	Menangani permintaan pembaruan status pesanan dari sisi aplikasi melalui request POST dan mengembalikan respons JSON.                                                       \\
+	Menangani permintaan pembaruan status transaksi dari aplikasi.                                       \\
 	\hline
 
 	\texttt{midtrans\_webhook.php}        &
-	Menerima notifikasi pembayaran yang dikirim oleh server Midtrans, memeriksa signature notifikasi, dan memperbarui status transaksi pada database.                           \\
+	Menerima dan memverifikasi notifikasi pembayaran dari Midtrans serta memperbarui status transaksi.   \\
 	\hline
 \end{longtable}
-
-\subsection{Pengelompokan Proses Action}
-
-Secara fungsional, file-file dalam direktori action dapat dikelompokkan sebagai berikut.
-
-\begin{enumerate}
-	\item \textbf{Autentikasi dan registrasi}
-
-	      Terdiri atas \texttt{actionlogin.php}, \texttt{actionregister.php}, dan \texttt{actionregisterdepot.php}.
-
-	\item \textbf{Pengelolaan keranjang}
-
-	      Terdiri atas \texttt{actionkeranjang.php} dan \texttt{action\_belilangsung.php}.
-
-	\item \textbf{Pengelolaan profil}
-
-	      Menggunakan \texttt{updateprofile.php} untuk memproses perubahan informasi akun dan foto profil.
-
-	\item \textbf{Integrasi pembayaran}
-
-	      Terdiri atas \texttt{update\_status\_midtrans.php} dan \texttt{midtrans\_webhook.php} untuk menangani pembaruan status transaksi dan notifikasi pembayaran.
-\end{enumerate}
-
-Dengan pembagian tersebut, proses yang digunakan oleh beberapa halaman dapat ditempatkan dalam file tersendiri sehingga tidak seluruh proses harus ditulis langsung di dalam halaman antarmuka.
 
 \section{Direktori User}
 
-Direktori \texttt{user} berisi halaman yang dapat digunakan oleh pelanggan setelah masuk ke aplikasi menggunakan akun dengan role user.
-
-Fitur dalam direktori ini berhubungan dengan pencarian produk, pemesanan, pembayaran, riwayat transaksi, pengelolaan profil, reminder, dan layanan pelanggan.
+Direktori \texttt{user/} menyediakan halaman untuk pelanggan. File-file di dalamnya dikelompokkan berdasarkan fungsi berikut.
 
 \begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{Daftar file pada direktori user}
-	\label{tab:file-user}                                                                                                   \\
+	\caption{Komponen direktori user}
+	\label{tab:file-user}                                                                                                       \\
 	\hline
-	\textbf{Nama File}             & \textbf{Fungsi}                                                                        \\
+	\textbf{File}                                                                                             & \textbf{Fungsi} \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Nama File}             & \textbf{Fungsi}                                                                        \\
+	\textbf{File}                                                                                             & \textbf{Fungsi} \\
 	\hline
 	\endhead
 
-	\texttt{dashboard.php}         &
-	Menampilkan halaman utama pelanggan yang berisi informasi aplikasi, produk pilihan, dan komponen pendukung.             \\
+	\texttt{dashboard.php}, \texttt{katalog.php}, \texttt{detail\_produk.php}, \texttt{portofolio\_depot.php} &
+	Menampilkan halaman utama, katalog, detail produk, dan informasi depot.                                                     \\
 	\hline
 
-	\texttt{katalog.php}           &
-	Menampilkan daftar produk dari depot yang terdaftar, termasuk informasi produk yang dapat dicari dan disaring.          \\
+	\texttt{keranjang.php}, \texttt{updatekeranjang.php}, \texttt{checkout.php}                               &
+	Mengelola keranjang, jumlah produk, voucher, checkout, dan pembuatan transaksi.                                             \\
 	\hline
 
-	\texttt{detail\_produk.php}    &
-	Menampilkan informasi terperinci mengenai produk yang dipilih, seperti nama, harga, stok, gambar, dan informasi depot.  \\
+	\texttt{pesanan.php}, \texttt{detail\_pesanan.php}, \texttt{invoice.php}, \texttt{riwayat.php}            &
+	Menampilkan pesanan, rincian transaksi, invoice, dan riwayat pembelian.                                                     \\
 	\hline
 
-	\texttt{portofolio\_depot.php} &
-	Menampilkan informasi depot beserta produk yang disediakan oleh agent terkait.                                          \\
+	\texttt{daftar\_agent.php}                                                                                &
+	Menyediakan formulir pengajuan pendaftaran agent.                                                                           \\
 	\hline
 
-	\texttt{keranjang.php}         &
-	Menampilkan produk yang telah dipilih pelanggan, jumlah pembelian, rincian harga, serta informasi voucher.              \\
+	\texttt{reminder.php}, \texttt{\_reminder\_popup.php}                                                     &
+	Mengelola jadwal dan menampilkan pengingat pembelian.                                                                       \\
 	\hline
 
-	\texttt{updatekeranjang.php}   &
-	Memproses perubahan jumlah produk dan penghapusan produk dari keranjang belanja.                                        \\
+	\texttt{ticket\_chat.php}                                                                                 &
+	Menyediakan pembuatan tiket dan komunikasi dengan agent.                                                                    \\
 	\hline
 
-	\texttt{checkout.php}          &
-	Menangani proses checkout, perhitungan transaksi, penyimpanan order, pembaruan stok, dan integrasi pembayaran Midtrans. \\
-	\hline
-
-	\texttt{pesanan.php}           &
-	Menampilkan daftar pesanan pelanggan beserta informasi status transaksi.                                                \\
-	\hline
-
-	\texttt{detail\_pesanan.php}   &
-	Menampilkan informasi lengkap mengenai suatu pesanan, termasuk rincian produk dan status pemenuhannya.                  \\
-	\hline
-
-	\texttt{invoice.php}           &
-	Menampilkan rincian transaksi dalam bentuk invoice yang dapat dicetak melalui browser.                                  \\
-	\hline
-
-	\texttt{riwayat.php}           &
-	Menampilkan riwayat transaksi pelanggan serta menyediakan fasilitas pembelian kembali produk.                           \\
-	\hline
-
-	\texttt{daftar\_agent.php}     &
-	Menyediakan formulir pengajuan pendaftaran menjadi agent depot.                                                         \\
-	\hline
-
-	\texttt{reminder.php}          &
-	Menyediakan fasilitas pengelolaan jadwal reminder dan rekomendasi waktu pembelian berdasarkan riwayat transaksi.        \\
-	\hline
-
-	\texttt{\_reminder\_popup.php} &
-	Menyediakan komponen popup pengingat yang digunakan pada halaman aplikasi yang mendukung reminder.                      \\
-	\hline
-
-	\texttt{ticket\_chat.php}      &
-	Menyediakan fasilitas pembuatan tiket serta komunikasi antara pelanggan dan agent.                                      \\
-	\hline
-
-	\texttt{profile.php}           &
-	Menampilkan dan mengelola informasi profil pelanggan.                                                                   \\
-	\hline
-
-	\texttt{logout.php}            &
-	Mengakhiri session pengguna dan mengarahkan kembali ke halaman autentikasi.                                             \\
+	\texttt{profile.php}, \texttt{logout.php}                                                                 &
+	Mengelola profil dan mengakhiri session pengguna.                                                                           \\
 	\hline
 \end{longtable}
-
-\subsection{Pengelompokan Fitur User}
-
-Berdasarkan fungsinya, halaman user dapat dikelompokkan ke dalam beberapa bagian.
-
-\begin{enumerate}
-	\item \textbf{Halaman utama dan katalog}
-
-	      Terdiri atas \texttt{dashboard.php}, \texttt{katalog.php}, \texttt{detail\_produk.php}, dan \texttt{portofolio\_depot.php}.
-
-	\item \textbf{Pemesanan dan pembayaran}
-
-	      Terdiri atas \texttt{keranjang.php}, \texttt{updatekeranjang.php}, dan \texttt{checkout.php}.
-
-	\item \textbf{Informasi transaksi}
-
-	      Terdiri atas \texttt{pesanan.php}, \texttt{detail\_pesanan.php}, \texttt{invoice.php}, dan \texttt{riwayat.php}.
-
-	\item \textbf{Fitur pendukung pelanggan}
-
-	      Terdiri atas \texttt{daftar\_agent.php}, \texttt{reminder.php}, dan \texttt{ticket\_chat.php}.
-
-	\item \textbf{Pengelolaan akun}
-
-	      Menggunakan \texttt{profile.php} dan \texttt{logout.php}.
-\end{enumerate}
 
 \section{Direktori Agent}
 
-Direktori \texttt{agent} berisi halaman yang digunakan oleh pemilik atau pengelola depot untuk menjalankan aktivitas operasionalnya.
-
-Fitur dalam direktori ini berfokus pada pengelolaan produk, stok, pesanan pelanggan, riwayat transaksi, invoice, serta pelayanan melalui sistem tiket.
+Direktori \texttt{agent/} menyediakan fasilitas pengelolaan depot dan pelayanan pelanggan.
 
 \begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{Daftar file pada direktori agent}
-	\label{tab:file-agent}                                                                                                                                                           \\
+	\caption{Komponen direktori agent}
+	\label{tab:file-agent}                                          \\
 	\hline
-	\textbf{Nama File}       & \textbf{Fungsi}                                                                                                                                       \\
+	\textbf{File}                                 & \textbf{Fungsi} \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Nama File}       & \textbf{Fungsi}                                                                                                                                       \\
+	\textbf{File}                                 & \textbf{Fungsi} \\
 	\hline
 	\endhead
 
-	\texttt{dashboard.php}   &
-	Menampilkan ringkasan aktivitas agent, termasuk informasi pesanan dan aktivitas depot.                                                                                           \\
+	\texttt{dashboard.php}                        &
+	Menampilkan ringkasan aktivitas depot.                          \\
 	\hline
 
-	\texttt{produk.php}      &
-	Menyediakan fasilitas untuk menambahkan, melihat, mengubah, dan menghapus data produk. Halaman ini juga menangani pengelolaan harga, stok, dan gambar produk melalui Cloudinary. \\
+	\texttt{produk.php}                           &
+	Mengelola data produk, harga, stok, dan gambar.                 \\
 	\hline
 
-	\texttt{pesanan.php}     &
-	Menampilkan pesanan pelanggan yang berkaitan dengan agent dan menyediakan fasilitas pengelolaan status pesanan.                                                                  \\
+	\texttt{pesanan.php}                          &
+	Menampilkan dan memproses pesanan pelanggan.                    \\
 	\hline
 
-	\texttt{riwayat.php}     &
-	Menampilkan riwayat pesanan yang telah selesai dan informasi transaksi sebelumnya.                                                                                               \\
+	\texttt{riwayat.php}, \texttt{invoice.php}    &
+	Menampilkan riwayat transaksi dan rincian invoice.              \\
 	\hline
 
-	\texttt{invoice.php}     &
-	Menampilkan rincian transaksi dalam bentuk invoice yang dapat dicetak oleh agent.                                                                                                \\
+	\texttt{ticket.php}, \texttt{balasticket.php} &
+	Menampilkan tiket dan memproses balasan kepada pelanggan.       \\
 	\hline
 
-	\texttt{ticket.php}      &
-	Menampilkan daftar tiket pengaduan pelanggan yang ditujukan kepada agent.                                                                                                        \\
-	\hline
-
-	\texttt{balasticket.php} &
-	Memproses balasan agent dan menampilkan percakapan dalam tiket pelanggan.                                                                                                        \\
-	\hline
-
-	\texttt{profile.php}     &
-	Menampilkan dan mengelola informasi akun serta data depot agent.                                                                                                                 \\
-	\hline
-
-	\texttt{logout.php}      &
-	Mengakhiri session agent dan mengarahkan kembali ke halaman autentikasi.                                                                                                         \\
+	\texttt{profile.php}, \texttt{logout.php}     &
+	Mengelola profil dan mengakhiri session agent.                  \\
 	\hline
 \end{longtable}
 
-\subsection{Pengelompokan Fitur Agent}
-
-Halaman agent dapat dikelompokkan berdasarkan aktivitas operasional berikut.
-
-\begin{enumerate}
-	\item \textbf{Dashboard dan pengelolaan produk}
-
-	      Terdiri atas \texttt{dashboard.php} dan \texttt{produk.php}.
-
-	\item \textbf{Pengelolaan pesanan}
-
-	      Menggunakan \texttt{pesanan.php} untuk melihat dan menangani pesanan pelanggan.
-
-	\item \textbf{Riwayat dan invoice}
-
-	      Terdiri atas \texttt{riwayat.php} dan \texttt{invoice.php}.
-
-	\item \textbf{Pelayanan pelanggan}
-
-	      Terdiri atas \texttt{ticket.php} dan \texttt{balasticket.php}.
-
-	\item \textbf{Pengelolaan akun}
-
-	      Menggunakan \texttt{profile.php} dan \texttt{logout.php}.
-\end{enumerate}
-
 \section{Direktori Admin}
 
-Direktori \texttt{admin} berisi halaman administrasi yang digunakan untuk mengelola akun pengguna dan proses pendaftaran agent.
-
-Admin memiliki hak akses yang berbeda dari user dan agent. Aktivitas utama admin berhubungan dengan administrasi pengguna dan pengelolaan pengajuan agent.
+Direktori \texttt{admin/} menyediakan fasilitas administrasi aplikasi.
 
 \begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{Daftar file pada direktori admin}
-	\label{tab:file-admin}                                                                                                         \\
+	\caption{Komponen direktori admin}
+	\label{tab:file-admin}                                          \\
 	\hline
-	\textbf{Nama File}            & \textbf{Fungsi}                                                                                \\
+	\textbf{File}                 & \textbf{Fungsi}                 \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Nama File}            & \textbf{Fungsi}                                                                                \\
+	\textbf{File}                 & \textbf{Fungsi}                 \\
 	\hline
 	\endhead
 
 	\texttt{dashboard.php}        &
-	Menampilkan ringkasan administrasi, termasuk jumlah pengguna, agent, transaksi, dan pengajuan agent yang menunggu pemeriksaan. \\
+	Menampilkan ringkasan administrasi.                             \\
 	\hline
 
 	\texttt{datauser.php}         &
-	Menyediakan fasilitas pengelolaan data pengguna, termasuk penambahan, perubahan, penghapusan akun, dan pengaturan role.        \\
+	Mengelola data akun dan hak akses pengguna.                     \\
 	\hline
 
 	\texttt{pengajuan\_agent.php} &
-	Menampilkan daftar permohonan pendaftaran agent dan menyediakan fasilitas persetujuan maupun penolakan pengajuan.              \\
+	Meninjau, menyetujui, atau menolak pengajuan pendaftaran agent. \\
 	\hline
 
 	\texttt{logout.php}           &
-	Mengakhiri session admin dan mengarahkan kembali ke halaman autentikasi.                                                       \\
+	Mengakhiri session admin.                                       \\
 	\hline
 \end{longtable}
 
-\subsection{Pengelompokan Fitur Admin}
+\section{Direktori Layout dan Media}
 
-Fitur administrasi dapat dikelompokkan menjadi dua bagian utama.
-
-\begin{enumerate}
-	\item \textbf{Pengelolaan pengguna}
-
-	      Dilakukan melalui halaman \texttt{datauser.php}, yang digunakan untuk melihat dan mengelola informasi akun beserta role pengguna.
-
-	\item \textbf{Pengelolaan pengajuan agent}
-
-	      Dilakukan melalui halaman \texttt{pengajuan\_agent.php}, yang digunakan untuk meninjau dan menentukan hasil pengajuan menjadi agent.
-\end{enumerate}
-
-\section{Direktori Layout}
-
-Direktori \texttt{layout} menyediakan komponen antarmuka yang digunakan bersama oleh berbagai halaman aplikasi.
-
-Pemisahan komponen ini memungkinkan tampilan umum seperti navigasi dan footer digunakan kembali tanpa harus ditulis ulang pada setiap halaman.
-
-Direktori tersebut terdiri atas tiga file utama.
+Direktori \texttt{layout/} menyediakan komponen antarmuka yang digunakan bersama oleh halaman aplikasi.
 
 \begin{table}[H]
 	\centering
-	\caption{Daftar file pada direktori layout}
+	\caption{Komponen direktori layout}
 	\label{tab:file-layout}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
 		\hline
-		\textbf{Nama File}  & \textbf{Fungsi}                                                                 \\
+		\textbf{File}       & \textbf{Fungsi}                                      \\
 		\hline
-
 		\texttt{assets.php} &
-		Memuat Tailwind CSS, Google Fonts, Font Awesome, serta konfigurasi tampilan dan style dasar aplikasi. \\
+		Memuat Tailwind CSS, Google Fonts, Font Awesome, dan konfigurasi tampilan. \\
 		\hline
-
 		\texttt{navbar.php} &
-		Menyediakan navigasi utama aplikasi yang menyesuaikan menu berdasarkan jenis role pengguna.           \\
+		Menyediakan navigasi berdasarkan role pengguna.                            \\
 		\hline
-
 		\texttt{footer.php} &
-		Menyediakan komponen footer yang digunakan pada halaman aplikasi.                                     \\
+		Menyediakan komponen footer halaman.                                       \\
 		\hline
 	\end{tabular}
 \end{table}
 
-\subsection{Assets}
-
-File \texttt{assets.php} memuat sumber daya frontend yang digunakan oleh aplikasi.
-
-Komponen yang dimuat meliputi:
-
-\begin{enumerate}
-	\item Tailwind CSS melalui CDN.
-	\item Font Plus Jakarta Sans melalui Google Fonts.
-	\item Font Awesome 6.4.0 melalui CDN.
-	\item Konfigurasi warna dan font pada Tailwind CSS.
-	\item Style dasar untuk elemen halaman aplikasi.
-\end{enumerate}
-
-\subsection{Navbar}
-
-File \texttt{navbar.php} menyediakan menu navigasi yang menyesuaikan role pengguna.
-
-Menu yang ditampilkan dibedakan berdasarkan jenis akun, yaitu user, agent, dan admin. Komponen ini juga menyediakan akses ke halaman profil dan fasilitas logout melalui navigasi aplikasi.
-
-\subsection{Footer}
-
-File \texttt{footer.php} menyediakan bagian footer pada halaman aplikasi, termasuk informasi tahun yang ditampilkan secara dinamis.
-
-\section{Direktori Media dan Asset}
-
-Direktori \texttt{poto} digunakan untuk menyimpan file gambar lokal yang disertakan dalam source code GalonKu.
-
-Gambar tersebut digunakan sebagai aset pendukung tampilan aplikasi, termasuk gambar produk, foto pengguna, dan gambar utama aplikasi.
-
-Beberapa file gambar yang terdapat dalam direktori tersebut antara lain:
-
-\begin{verbatim}
-poto/
-|
-|-- galon.png
-|-- prod_14_1794811383.jpg
-|-- prod_14_1796976718.jpg
-|-- prod_14_1796976867.jpg
-|-- prod_14_1796976873.jpg
-|-- prod_14_1796976877.jpg
-|-- prod_14_1796976882.jpg
-|-- prod_14_1796976886.jpg
-|-- prod_14_1796976896.jpg
-|-- user_11_1796975099.jpg
-`-- user_7_1794746612.jpg
-\end{verbatim}
-
-Selain media lokal, aplikasi menggunakan Cloudinary sebagai layanan penyimpanan gambar. Informasi URL dan \textit{public ID} gambar disimpan pada database agar dapat digunakan kembali oleh halaman aplikasi.
-
-Penggunaan kedua sumber tersebut didukung oleh file \texttt{media\_helper.php}, yang membantu menentukan sumber gambar berdasarkan informasi yang tersedia.
+Direktori \texttt{poto/} menyimpan gambar lokal yang digunakan sebagai aset aplikasi. Selain itu, GalonKu menggunakan Cloudinary untuk penyimpanan gambar produk dan foto profil. Referensi gambar dikelola melalui \texttt{media\_helper.php}.
 
 \section{Dependency dan Library}
 
-Aplikasi GalonKu menggunakan Composer untuk mengelola dependency PHP yang diperlukan oleh sistem.
-
-File \texttt{composer.json} digunakan untuk mendefinisikan package yang dibutuhkan, sedangkan \texttt{composer.lock} menyimpan versi package yang telah ditentukan.
-
-Dependency utama yang digunakan dalam proyek adalah:
+GalonKu menggunakan Composer untuk mengelola library PHP. Dependency utama yang tercatat dalam \texttt{composer.lock} adalah:
 
 \begin{table}[H]
 	\centering
-	\caption{Dependency PHP aplikasi GalonKu}
-	\label{tab:dependency-galonku}
-	\begin{tabular}{|p{5cm}|p{4cm}|p{5cm}|}
+	\caption{Dependency aplikasi GalonKu}
+	\label{tab:dependency}
+	\begin{tabular}{|p{5cm}|p{2.5cm}|p{6.5cm}|}
 		\hline
-		\textbf{Package}               & \textbf{Versi Terkunci} & \textbf{Kegunaan} \\
+		\textbf{Package}               & \textbf{Versi} & \textbf{Fungsi} \\
 		\hline
-
-		\texttt{midtrans/midtrans-php} &
-		2.6.2                          &
-		Menghubungkan aplikasi PHP dengan layanan pembayaran Midtrans.               \\
+		\texttt{midtrans/midtrans-php} & 2.6.2          &
+		Menghubungkan aplikasi dengan layanan pembayaran Midtrans.        \\
 		\hline
 	\end{tabular}
 \end{table}
 
-\subsection{Direktori Vendor}
-
-Direktori \texttt{vendor} merupakan direktori yang berisi library hasil pengelolaan Composer.
-
-Pada proyek GalonKu, direktori ini memuat komponen berikut.
-
-\begin{enumerate}
-	\item \textbf{\texttt{vendor/autoload.php}}
-
-	      File autoloader yang dihasilkan oleh Composer untuk memuat class dan komponen library secara otomatis.
-
-	\item \textbf{\texttt{vendor/composer}}
-
-	      Berisi informasi dan file pendukung yang digunakan oleh mekanisme autoload Composer.
-
-	\item \textbf{\texttt{vendor/midtrans/midtrans-php}}
-
-	      Berisi implementasi Midtrans PHP SDK yang digunakan oleh aplikasi untuk berkomunikasi dengan layanan pembayaran.
-\end{enumerate}
-
-Dengan adanya autoloader Composer, library yang telah dipasang dapat dimuat melalui mekanisme pemuatan otomatis tanpa perlu memasukkan setiap file class secara manual.
-
-\subsection{File Composer}
-
-Terdapat dua file Composer yang digunakan dalam pengelolaan dependency.
-
-\begin{enumerate}
-	\item \textbf{\texttt{composer.json}}
-
-	      Berisi deklarasi dependency proyek. Pada GalonKu, package utama yang didefinisikan adalah \texttt{midtrans/midtrans-php} dengan rentang versi \texttt{\^2.6}.
-
-	\item \textbf{\texttt{composer.lock}}
-
-	      Berisi versi dependency yang telah dikunci. Berdasarkan file tersebut, Midtrans PHP SDK yang digunakan adalah versi 2.6.2.
-\end{enumerate}
+Direktori \texttt{vendor/} berisi library yang telah dipasang melalui Composer. File \texttt{vendor/autoload.php} digunakan untuk memuat komponen library secara otomatis.
 
 \section{File Pendukung Pengembangan}
 
-Selain file yang digunakan untuk menjalankan aplikasi, arsip source code GalonKu juga menyertakan beberapa file dan direktori untuk mendukung kegiatan pengembangan.
+Source code juga menyertakan file dan direktori yang digunakan untuk mendukung kegiatan pengembangan.
 
-Komponen ini bukan bagian dari fitur operasional yang diakses oleh user, agent, maupun admin.
+\begin{table}[H]
+	\centering
+	\caption{Komponen pendukung pengembangan}
+	\label{tab:pendukung-pengembangan}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Komponen}   & \textbf{Fungsi}                                       \\
+		\hline
+		\texttt{AGENTS.md}  & Petunjuk kerja untuk agen pengembangan.               \\
+		\hline
+		\texttt{CLAUDE.md}  & Konteks dan instruksi pengembangan untuk Claude Code. \\
+		\hline
+		\texttt{.agents/}   & Panduan pendukung pengembangan.                       \\
+		\hline
+		\texttt{.claude/}   & Konfigurasi Claude Code.                              \\
+		\hline
+		\texttt{.github/}   & Konfigurasi pendukung integrasi GitHub.               \\
+		\hline
+		\texttt{anti-slop/} & Catatan evaluasi kualitas pengembangan.               \\
+		\hline
+	\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{5cm}|p{9cm}|}
-	\caption{File dan direktori pendukung pengembangan}
-	\label{tab:file-pengembangan}                                                                                           \\
-	\hline
-	\textbf{Nama File atau Direktori} & \textbf{Fungsi}                                                                     \\
-	\hline
-	\endfirsthead
+Komponen tersebut mendukung proses pengembangan dan bukan persyaratan langsung untuk menjalankan fitur utama aplikasi.
 
-	\hline
-	\textbf{Nama File atau Direktori} & \textbf{Fungsi}                                                                     \\
-	\hline
-	\endhead
+\section{Konfigurasi Eksternal dan Kelengkapan Source Code}
 
-	\texttt{AGENTS.md}                &
-	Berisi petunjuk dan konteks kerja untuk membantu agen pengembangan ketika bekerja pada source code proyek.              \\
-	\hline
-
-	\texttt{CLAUDE.md}                &
-	Berisi petunjuk pengembangan yang digunakan sebagai konteks kerja untuk Claude Code.                                    \\
-	\hline
-
-	\texttt{.agents/}                 &
-	Berisi kumpulan panduan pendukung untuk proses pengembangan menggunakan agen pemrograman.                               \\
-	\hline
-
-	\texttt{.claude/}                 &
-	Berisi konfigurasi dan panduan pengembangan yang digunakan oleh Claude Code.                                            \\
-	\hline
-
-	\texttt{.github/}                 &
-	Berisi konfigurasi dan instruksi pendukung pengembangan yang berkaitan dengan GitHub, termasuk petunjuk GitHub Copilot. \\
-	\hline
-
-	\texttt{anti-slop/}               &
-	Berisi dokumen audit dan catatan evaluasi kualitas hasil pengembangan proyek.                                           \\
-	\hline
-\end{longtable}
-
-File dan direktori tersebut merupakan bagian dari lingkungan pengembangan proyek. Keberadaannya tidak menjadi persyaratan langsung untuk menjalankan fitur utama aplikasi pada web server.
-
-\section{File Konfigurasi Eksternal dan Kelengkapan Paket}
-
-Selain file yang terdapat dalam arsip source code, terdapat beberapa konfigurasi yang diperlukan oleh integrasi layanan eksternal.
-
-Berdasarkan referensi yang digunakan dalam source code, aplikasi membutuhkan dua file konfigurasi berikut.
+GalonKu memerlukan konfigurasi untuk menghubungkan aplikasi dengan Midtrans dan Cloudinary. File konfigurasi berikut tidak disertakan dalam arsip source code yang diperiksa.
 
 \begin{table}[H]
 	\centering
 	\caption{File konfigurasi eksternal}
-	\label{tab:config-eksternal}
+	\label{tab:konfigurasi-eksternal}
 	\begin{tabular}{|p{5cm}|p{9cm}|}
 		\hline
-		\textbf{Nama File}              & \textbf{Fungsi}                                                                                                                          \\
+		\textbf{File}                   & \textbf{Fungsi}                                  \\
 		\hline
-
 		\texttt{midtrans\_config.php}   &
-		Menyediakan konfigurasi yang diperlukan untuk penggunaan Midtrans PHP SDK. File ini diperlukan oleh proses checkout, detail pesanan, dan penerimaan notifikasi pembayaran. \\
+		Menyediakan konfigurasi Midtrans PHP SDK untuk checkout dan notifikasi pembayaran. \\
 		\hline
-
 		\texttt{cloudinary\_config.php} &
-		Menyediakan konfigurasi integrasi Cloudinary yang diperlukan untuk upload, penghapusan, dan pengelolaan gambar.                                                            \\
+		Menyediakan konfigurasi kredensial dan integrasi Cloudinary.                       \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Kedua file tersebut tidak disertakan dalam arsip source code yang digunakan sebagai bahan dokumentasi. File tersebut juga tercantum dalam \texttt{.gitignore}, sehingga perlu disediakan dan dikonfigurasi secara terpisah menggunakan kredensial layanan yang sesuai.
+Kedua file tersebut dikecualikan dari pelacakan Git melalui \texttt{.gitignore}. File harus disiapkan secara terpisah menggunakan kredensial layanan yang sesuai.
 
-\subsection{Referensi Penggunaan Konfigurasi}
+File dump SQL database juga tidak disertakan dalam arsip source code yang diperiksa. Oleh karena itu, dump database perlu disediakan secara terpisah untuk membuat struktur dan mengisi data awal aplikasi.
 
-File \texttt{midtrans\_config.php} digunakan oleh beberapa komponen berikut:
-
-\begin{itemize}
-	\item \texttt{user/checkout.php}
-	\item \texttt{user/detail\_pesanan.php}
-	\item \texttt{action/midtrans\_webhook.php}
-\end{itemize}
-
-Sementara itu, file \texttt{cloudinary\_config.php} digunakan oleh:
-
-\begin{itemize}
-	\item \texttt{agent/produk.php}
-	\item \texttt{action/updateprofile.php}
-	\item \texttt{migrate\_cloudinary.php}
-\end{itemize}
-
-Kredensial yang digunakan dalam konfigurasi tersebut harus disediakan oleh pemilik akun layanan Midtrans dan Cloudinary.
-
-\subsection{Kelengkapan Database}
-
-Arsip source code yang diperiksa tidak menyertakan file dump SQL database.
-
-Database yang digunakan aplikasi bernama \texttt{db\_toko} dan terdiri atas sebelas tabel utama. File dump SQL perlu disertakan secara terpisah dalam paket instalasi agar proses pembuatan dan pengisian struktur database dapat dilakukan.
-
-Penjelasan lengkap mengenai struktur database dan hubungan antartabel dibahas pada Bab X.
-
-\section{Ringkasan Komponen Aplikasi}
-
-Berdasarkan struktur direktori dan file yang telah dijelaskan, komponen aplikasi GalonKu dapat dikelompokkan menjadi beberapa bagian utama.
-
-\begin{table}[H]
-	\centering
-	\caption{Ringkasan komponen aplikasi GalonKu}
-	\label{tab:ringkasan-komponen}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Komponen}     & \textbf{Tanggung Jawab}                                            \\
-		\hline
-
-		File utama            & Mengatur koneksi, autentikasi awal, dan fungsi pendukung aplikasi. \\
-		\hline
-
-		Action                & Memproses permintaan dan operasi yang dilakukan pengguna.          \\
-		\hline
-
-		User                  & Menyediakan fasilitas pemesanan dan layanan pelanggan.             \\
-		\hline
-
-		Agent                 & Menyediakan fasilitas pengelolaan produk dan pemenuhan pesanan.    \\
-		\hline
-
-		Admin                 & Menyediakan fasilitas administrasi pengguna dan pengajuan agent.   \\
-		\hline
-
-		Layout                & Menyediakan komponen antarmuka yang digunakan bersama.             \\
-		\hline
-
-		Media dan asset       & Menyediakan gambar lokal serta referensi media eksternal.          \\
-		\hline
-
-		Vendor dan Composer   & Mengelola library eksternal yang dibutuhkan aplikasi.              \\
-		\hline
-
-		Konfigurasi eksternal & Menghubungkan aplikasi dengan layanan Midtrans dan Cloudinary.     \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Dengan struktur tersebut, aplikasi GalonKu memiliki pembagian komponen berdasarkan fungsi dan jenis pengguna. Setiap direktori memiliki tanggung jawab yang saling berkaitan dalam mendukung operasional aplikasi, mulai dari autentikasi hingga pengelolaan transaksi dan layanan pelanggan.
+Dengan demikian, kelengkapan deployment mencakup source code, dependency Composer, konfigurasi layanan eksternal, dan dump database.

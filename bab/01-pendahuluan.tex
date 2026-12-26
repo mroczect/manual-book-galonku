@@ -1,245 +1,59 @@
 
 \chapter{Pendahuluan}
 
-\section{Latar Belakang}
-
-Perkembangan teknologi informasi memberikan kemudahan dalam pengelolaan informasi dan aktivitas transaksi melalui aplikasi berbasis web. Salah satu bidang yang dapat memanfaatkan teknologi tersebut adalah usaha depot yang menyediakan berbagai kebutuhan masyarakat, seperti air minum dalam kemasan, air galon, dan gas LPG.
-
-Dalam proses pemesanan produk depot, pelanggan membutuhkan informasi mengenai produk, harga, ketersediaan stok, serta informasi depot yang menyediakan produk tersebut. Di sisi lain, pemilik depot membutuhkan sarana untuk mengelola produk, memperbarui stok, menerima pesanan, dan memberikan pelayanan kepada pelanggan.
-
-Berdasarkan kebutuhan tersebut, dikembangkan GalonKu sebagai aplikasi berbasis web yang menyediakan fasilitas pemesanan produk depot secara terintegrasi. Aplikasi ini mempertemukan pelanggan dengan pemilik depot melalui sistem yang menyediakan katalog produk, pengelolaan pesanan, pembayaran, serta layanan komunikasi antara pelanggan dan depot.
-
-GalonKu menyediakan tiga jenis pengguna, yaitu \textit{user}, \textit{agent}, dan \textit{admin}. Setiap pengguna memiliki hak akses dan fungsi yang berbeda sesuai dengan perannya dalam aplikasi. Pelanggan dapat melakukan pemesanan produk, agent dapat mengelola produk dan menangani pesanan, sedangkan admin bertugas mengelola data pengguna dan memproses pengajuan pendaftaran agent.
-
-Selain fungsi utama pemesanan, GalonKu juga menyediakan beberapa fitur pendukung, seperti penggunaan voucher diskon, integrasi pembayaran melalui Midtrans, pengelolaan gambar melalui Cloudinary, sistem tiket untuk komunikasi pelanggan dengan agent, serta pengingat jadwal pembelian.
-
-Dengan adanya aplikasi GalonKu, proses pemesanan dan pengelolaan produk depot dapat dilakukan melalui satu sistem berbasis web yang menghubungkan pelanggan, pemilik depot, dan administrator.
-
 \section{Deskripsi Aplikasi}
 
-GalonKu merupakan aplikasi pemesanan produk depot berbasis web yang dirancang untuk menghubungkan pelanggan dengan pemilik depot sebagai penyedia produk. Aplikasi ini menyediakan fasilitas untuk melihat katalog, memilih produk, mengelola keranjang belanja, melakukan pemesanan, dan memantau perkembangan transaksi.
+GalonKu merupakan aplikasi berbasis web untuk pemesanan dan pengelolaan produk depot, seperti air galon dan gas LPG. Aplikasi ini menghubungkan pelanggan dengan pemilik depot melalui fitur katalog produk, keranjang belanja, pemesanan, pembayaran, dan layanan pelanggan.
 
-Aplikasi GalonKu memiliki tiga jenis pengguna utama sebagai berikut.
-
+GalonKu memiliki tiga jenis pengguna:
 \begin{enumerate}
-	\item \textbf{User}
-
-	      User merupakan pelanggan yang menggunakan aplikasi untuk mencari dan melakukan pemesanan produk depot. Fasilitas yang tersedia meliputi katalog produk, keranjang belanja, penggunaan voucher, checkout, pembayaran, riwayat transaksi, invoice, pengelolaan profil, reminder, serta sistem tiket.
-
-	\item \textbf{Agent}
-
-	      Agent merupakan pemilik atau pengelola depot yang menyediakan produk melalui aplikasi GalonKu. Agent memiliki fasilitas untuk mengelola data produk, harga, stok, gambar produk, menerima dan memproses pesanan, melihat riwayat transaksi, serta menangani tiket pelanggan.
-
-	\item \textbf{Admin}
-
-	      Admin merupakan pengguna yang bertanggung jawab terhadap pengelolaan administrasi aplikasi. Fasilitas admin meliputi pengelolaan data pengguna, pengaturan hak akses berdasarkan role, serta pemeriksaan dan pengelolaan pengajuan pendaftaran agent.
+	\item \textbf{User}, melakukan pencarian produk, pemesanan, pembayaran, dan melihat riwayat transaksi.
+	\item \textbf{Agent}, mengelola produk, harga, stok, pesanan, dan layanan pelanggan.
+	\item \textbf{Admin}, mengelola data pengguna, hak akses, dan pengajuan pendaftaran agent.
 \end{enumerate}
 
-Dalam menjalankan fungsinya, GalonKu menggunakan database MySQL sebagai media penyimpanan data aplikasi. Aplikasi juga terhubung dengan layanan eksternal, yaitu Midtrans untuk pemrosesan pembayaran dan Cloudinary untuk penyimpanan serta pengelolaan gambar.
-
-\section{Tujuan Pembuatan Aplikasi}
-
-Pembuatan aplikasi GalonKu memiliki beberapa tujuan sebagai berikut.
-
-\begin{enumerate}
-	\item Menyediakan platform berbasis web yang menghubungkan pelanggan dengan pemilik depot.
-
-	\item Memudahkan pelanggan dalam mencari informasi produk, harga, stok, dan depot yang menyediakan produk.
-
-	\item Menyediakan fasilitas pemesanan produk yang mencakup keranjang belanja, checkout, penggunaan voucher, dan pembayaran.
-
-	\item Memudahkan pemilik depot dalam mengelola produk, harga, stok, dan pesanan pelanggan.
-
-	\item Menyediakan fasilitas administrasi untuk mengelola akun pengguna dan pengajuan pendaftaran agent.
-
-	\item Menyediakan sarana komunikasi antara pelanggan dan agent melalui sistem tiket.
-
-	\item Menyediakan fitur pengingat untuk membantu pelanggan mengatur jadwal pembelian kembali.
-\end{enumerate}
+Aplikasi menggunakan PHP sebagai bahasa pemrograman, MySQL sebagai DBMS, Midtrans untuk pemrosesan pembayaran, dan Cloudinary untuk pengelolaan gambar.
 
 \section{Tujuan Manual Book}
 
-Manual book ini disusun sebagai dokumen panduan yang menjelaskan cara instalasi, konfigurasi, dan penggunaan aplikasi GalonKu. Dokumen ini bertujuan untuk membantu pengguna maupun pengelola teknis dalam memahami fungsi dan cara kerja aplikasi sesuai dengan kebutuhan masing-masing.
-
-Secara khusus, manual book ini memiliki tujuan sebagai berikut.
-
+Manual book ini disusun sebagai panduan instalasi, konfigurasi, dan penggunaan aplikasi GalonKu. Pembahasan meliputi:
 \begin{enumerate}
-	\item Memberikan informasi mengenai spesifikasi teknis, teknologi, dan kebutuhan sistem aplikasi GalonKu.
-
-	\item Menjelaskan struktur direktori, file, serta komponen yang terdapat dalam source code aplikasi.
-
-	\item Memberikan panduan mengenai persiapan lingkungan, instalasi, konfigurasi, dan deployment aplikasi.
-
-	\item Menjelaskan langkah-langkah penggunaan fitur aplikasi berdasarkan hak akses user, agent, dan admin.
-
-	\item Memberikan gambaran mengenai alur proses bisnis serta hubungan antarbagian dalam aplikasi.
-
-	\item Menyediakan informasi mengenai struktur database dan pengelolaan data aplikasi.
-
-	\item Menjadi referensi dalam pemeliharaan dan penggunaan aplikasi GalonKu.
-\end{enumerate}
-
-\section{Ruang Lingkup Aplikasi}
-
-Ruang lingkup aplikasi GalonKu mencakup pengelolaan akun pengguna, produk depot, transaksi pemesanan, pembayaran, layanan pelanggan, dan administrasi sistem.
-
-Fitur aplikasi dikelompokkan berdasarkan jenis pengguna sebagai berikut.
-
-\subsection{Ruang Lingkup User}
-
-Fasilitas yang tersedia untuk user meliputi:
-
-\begin{enumerate}
-	\item Registrasi dan login akun.
-
-	\item Melihat katalog serta detail produk.
-
-	\item Melakukan pencarian dan penyaringan produk.
-
-	\item Melihat informasi depot dan produk yang tersedia.
-
-	\item Menambahkan produk ke keranjang dan mengelola jumlah pembelian.
-
-	\item Menggunakan voucher diskon.
-
-	\item Melakukan checkout dan pembayaran melalui Midtrans.
-
-	\item Melihat daftar pesanan dan perkembangan status transaksi.
-
-	\item Melihat serta mencetak invoice.
-
-	\item Melihat riwayat transaksi dan melakukan pembelian kembali.
-
-	\item Mengelola informasi profil.
-
-	\item Mengajukan pendaftaran sebagai agent.
-
-	\item Membuat dan mengelola jadwal reminder.
-
-	\item Membuat tiket pengaduan serta berkomunikasi dengan agent.
-\end{enumerate}
-
-\subsection{Ruang Lingkup Agent}
-
-Fasilitas yang tersedia untuk agent meliputi:
-
-\begin{enumerate}
-	\item Login ke akun agent.
-
-	\item Melihat ringkasan aktivitas melalui dashboard.
-
-	\item Menambahkan, melihat, mengubah, dan menghapus produk.
-
-	\item Mengelola harga, stok, dan gambar produk.
-
-	\item Melihat pesanan yang masuk.
-
-	\item Memperbarui status pemenuhan pesanan.
-
-	\item Melihat riwayat transaksi dan invoice.
-
-	\item Melihat dan membalas tiket pelanggan.
-
-	\item Mengelola informasi profil dan depot.
-\end{enumerate}
-
-\subsection{Ruang Lingkup Admin}
-
-Fasilitas yang tersedia untuk admin meliputi:
-
-\begin{enumerate}
-	\item Login ke halaman administrasi.
-
-	\item Melihat ringkasan administrasi melalui dashboard.
-
-	\item Melihat dan mengelola data pengguna.
-
-	\item Mengelola hak akses pengguna berdasarkan role.
-
-	\item Melihat daftar pengajuan pendaftaran agent.
-
-	\item Menyetujui atau menolak pengajuan pendaftaran agent.
-
-	\item Melihat informasi status pengajuan yang telah diproses.
-\end{enumerate}
-
-\section{Pengguna Manual Book}
-
-Manual book GalonKu ditujukan kepada beberapa pihak yang terlibat dalam penggunaan dan pengelolaan aplikasi, yaitu:
-
-\begin{enumerate}
-	\item \textbf{Pelanggan (User)}
-
-	      Pengguna yang memanfaatkan aplikasi untuk mencari produk, melakukan pemesanan, pembayaran, melihat riwayat transaksi, dan menggunakan fasilitas lainnya.
-
-	\item \textbf{Pemilik Depot (Agent)}
-
-	      Pengguna yang menyediakan produk dan bertanggung jawab terhadap pengelolaan produk, stok, pesanan, serta pelayanan pelanggan.
-
-	\item \textbf{Administrator (Admin)}
-
-	      Pengguna yang bertanggung jawab terhadap pengelolaan akun, hak akses, dan pengajuan pendaftaran agent.
-
-	\item \textbf{Pengelola Teknis}
-
-	      Pihak yang bertanggung jawab terhadap instalasi, konfigurasi, deployment, pengelolaan database, dan pemeliharaan aplikasi.
+	\item Spesifikasi teknis dan kebutuhan sistem.
+	\item Struktur direktori dan fungsi file aplikasi.
+	\item Instalasi, konfigurasi, dan deployment.
+	\item Panduan penggunaan fitur berdasarkan hak akses pengguna.
+	\item Struktur database dan pemeliharaan aplikasi.
 \end{enumerate}
 
 \section{Istilah dan Singkatan}
 
-Untuk mempermudah pemahaman terhadap isi manual book, berikut beberapa istilah dan singkatan yang digunakan dalam aplikasi GalonKu.
-
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
-	\caption{Istilah dan singkatan dalam aplikasi GalonKu}
-	\label{tab:istilah-galonku}                                                                                                  \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{11.3cm}|}
 	\hline
-	\textbf{Istilah} & \textbf{Pengertian}                                                                                       \\
+	\textbf{Istilah} & \textbf{Pengertian}                                                 \\
 	\hline
 	\endfirsthead
 
 	\hline
-	\textbf{Istilah} & \textbf{Pengertian}                                                                                       \\
+	\textbf{Istilah} & \textbf{Pengertian}                                                 \\
 	\hline
 	\endhead
 
-	User             & Pengguna aplikasi yang bertindak sebagai pelanggan dan melakukan pemesanan produk.                        \\
+	User             & Pelanggan yang menggunakan aplikasi.                                \\
 	\hline
-	Agent            & Pengguna aplikasi yang bertindak sebagai pemilik atau pengelola depot penyedia produk.                    \\
+	Agent            & Pemilik atau pengelola depot.                                       \\
 	\hline
-	Admin            & Pengguna yang memiliki hak akses untuk mengelola administrasi aplikasi.                                   \\
+	Admin            & Pengelola administrasi aplikasi.                                    \\
 	\hline
-	Depot            & Tempat atau usaha penyedia produk yang dikelola oleh agent.                                               \\
+	DBMS             & Perangkat lunak untuk mengelola database.                           \\
 	\hline
-	Role             & Jenis peran pengguna yang menentukan hak akses terhadap fitur aplikasi.                                   \\
+	Checkout         & Proses penyelesaian pemesanan.                                      \\
 	\hline
-	Katalog          & Halaman yang menampilkan daftar produk yang tersedia dalam aplikasi.                                      \\
+	Invoice          & Dokumen rincian transaksi.                                          \\
 	\hline
-	Keranjang        & Tempat penyimpanan sementara produk yang dipilih pelanggan sebelum melakukan checkout.                    \\
+	Payment Gateway  & Layanan pemrosesan pembayaran elektronik.                           \\
 	\hline
-	Checkout         & Proses penyelesaian pemesanan sebelum transaksi dilanjutkan ke pembayaran.                                \\
+	Webhook          & Mekanisme komunikasi server-ke-server untuk menerima pemberitahuan. \\
 	\hline
-	Order            & Data transaksi yang dibuat ketika pelanggan melakukan pemesanan produk.                                   \\
-	\hline
-	Invoice          & Dokumen yang berisi rincian informasi transaksi pemesanan.                                                \\
-	\hline
-	Voucher          & Kode promosi yang digunakan untuk memperoleh potongan harga sesuai ketentuan yang berlaku.                \\
-	\hline
-	Payment Gateway  & Layanan pihak ketiga yang memfasilitasi proses pembayaran elektronik.                                     \\
-	\hline
-	Midtrans Snap    & Layanan pembayaran dari Midtrans yang digunakan dalam proses pembayaran aplikasi GalonKu.                 \\
-	\hline
-	Cloudinary       & Layanan eksternal yang digunakan untuk penyimpanan dan pengelolaan gambar.                                \\
-	\hline
-	Webhook          & Mekanisme komunikasi server-ke-server yang digunakan untuk menerima pemberitahuan dari layanan eksternal. \\
-	\hline
-	Reminder         & Fitur pengingat yang digunakan pelanggan untuk mengatur jadwal pembelian.                                 \\
-	\hline
-	Ticket           & Data pengaduan yang menjadi sarana komunikasi antara pelanggan dan agent.                                 \\
-	\hline
-	Database         & Kumpulan data terstruktur yang digunakan untuk menyimpan informasi aplikasi.                              \\
-	\hline
-	DBMS             & \textit{Database Management System}, yaitu perangkat lunak untuk mengelola database.                      \\
-	\hline
-	Session          & Mekanisme penyimpanan informasi sementara pengguna selama menggunakan aplikasi.                           \\
+	Session          & Penyimpanan informasi sementara selama pengguna mengakses aplikasi. \\
 	\hline
 \end{longtable}

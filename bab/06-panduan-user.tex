@@ -1,1594 +1,402 @@
 
 \chapter{Panduan Penggunaan User}
 
-\section{Registrasi Akun}
+\section{Registrasi dan Login}
 
-Registrasi merupakan proses pembuatan akun yang digunakan pelanggan untuk mengakses aplikasi GalonKu. Pengguna yang belum memiliki akun harus melakukan pendaftaran terlebih dahulu sebelum dapat menggunakan fitur pemesanan produk.
+Pengguna yang belum memiliki akun harus melakukan registrasi sebelum menggunakan fitur GalonKu.
 
-\subsection{Langkah-Langkah Registrasi}
+\subsection{Registrasi Akun}
 
-Berikut merupakan langkah-langkah untuk membuat akun pelanggan.
-
-\begin{enumerate}
-	\item Buka halaman utama aplikasi GalonKu melalui browser.
-
-	\item Pilih menu pendaftaran atau tekan tautan \textit{Daftar Sekarang} pada halaman login.
-
-	\item Sistem akan menampilkan formulir registrasi akun.
-
-	\item Isi informasi yang diperlukan pada formulir, meliputi:
-	      \begin{itemize}
-		      \item Nama lengkap atau username.
-		      \item Nomor handphone.
-		      \item Alamat email.
-		      \item Password.
-		      \item Alamat lengkap.
-		      \item Nama depot (opsional).
-	      \end{itemize}
-
-	\item Pastikan seluruh informasi yang wajib diisi telah dimasukkan dengan benar.
-
-	\item Buat password dengan panjang minimal enam karakter.
-
-	\item Tekan tombol \textbf{Daftar Sekarang} untuk mengirimkan data pendaftaran.
-
-	\item Apabila proses berhasil, aplikasi akan menampilkan pemberitahuan bahwa akun telah berhasil dibuat.
-
-	\item Tekan tombol untuk melanjutkan ke halaman login.
-\end{enumerate}
-
-Akun pelanggan yang berhasil didaftarkan akan mendapatkan role \texttt{user} secara otomatis.
-
-Pengisian nama depot pada formulir registrasi bersifat opsional dan tidak secara otomatis mengubah akun menjadi agent.
-
-\subsection{Informasi Hasil Registrasi}
-
-Terdapat dua kemungkinan hasil proses registrasi.
+Buka halaman registrasi melalui tombol \textbf{Daftar Sekarang}, kemudian isi formulir berikut:
 
 \begin{itemize}
-	\item \textbf{Berhasil:} Akun berhasil disimpan ke database dan pengguna diarahkan untuk melakukan login.
-
-	\item \textbf{Gagal:} Aplikasi menampilkan pemberitahuan kegagalan. Salah satu penyebabnya adalah username atau email telah digunakan oleh akun lain.
+	\item Nama lengkap atau username.
+	\item Nomor handphone.
+	\item Alamat email.
+	\item Password minimal enam karakter.
+	\item Alamat lengkap.
+	\item Nama depot (opsional).
 \end{itemize}
 
-\textit{Dokumentasi visual: Gambar 6.1 menampilkan halaman registrasi dan Gambar 6.2 menampilkan pemberitahuan keberhasilan registrasi.}
+Tekan tombol \textbf{Daftar Sekarang} untuk menyimpan data. Apabila berhasil, akun akan dibuat dengan role \texttt{user} dan pengguna dapat melanjutkan ke halaman login.
 
-\section{Login}
+Nama depot yang diisi saat registrasi tidak otomatis mengubah akun menjadi agent. Apabila username atau email telah digunakan, aplikasi akan menolak pendaftaran.
 
-Login merupakan proses autentikasi untuk memastikan bahwa pengguna memiliki akun yang terdaftar pada aplikasi GalonKu.
+\subsection{Login}
 
-\subsection{Langkah-Langkah Login}
+Untuk masuk ke aplikasi, buka halaman login, masukkan username dan password, kemudian tekan tombol \textbf{Masuk Sekarang}.
 
-\begin{enumerate}
-	\item Buka halaman login GalonKu.
-
-	\item Masukkan username yang telah didaftarkan.
-
-	\item Masukkan password akun.
-
-	\item Tekan tombol \textbf{Masuk Sekarang}.
-
-	\item Tunggu hingga proses autentikasi selesai.
-
-	\item Apabila username dan password sesuai, aplikasi akan mengarahkan pengguna ke halaman dashboard berdasarkan role akun.
-\end{enumerate}
-
-\subsection{Hasil Login}
-
-Aplikasi menyediakan halaman utama yang berbeda berdasarkan jenis akun.
+Setelah autentikasi berhasil, pengguna diarahkan ke halaman sesuai role akun.
 
 \begin{table}[H]
 	\centering
-	\caption{Pengalihan halaman setelah login}
+	\caption{Pengalihan halaman berdasarkan role}
 	\label{tab:redirect-login-user}
 	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
 		\hline
-		\textbf{Role} & \textbf{Nilai Role} & \textbf{Halaman Tujuan} \\
+		\textbf{Role} & \textbf{Nilai} & \textbf{Halaman Tujuan} \\
 		\hline
-		User          & 1                   & Dashboard User          \\
+		User          & 1              & Dashboard User          \\
 		\hline
-		Agent         & 2                   & Dashboard Agent         \\
+		Agent         & 2              & Dashboard Agent         \\
 		\hline
-		Admin         & 3                   & Dashboard Admin         \\
+		Admin         & 3              & Dashboard Admin         \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Apabila informasi login tidak sesuai, aplikasi akan menampilkan pemberitahuan bahwa username atau password yang dimasukkan salah.
-
-\textit{Dokumentasi visual: Gambar 6.3 menampilkan halaman login GalonKu.}
+Apabila kredensial tidak sesuai, aplikasi menampilkan pemberitahuan bahwa username atau password salah.
 
 \section{Dashboard User}
 
-Dashboard merupakan halaman utama yang ditampilkan setelah pelanggan berhasil melakukan login.
+Dashboard merupakan halaman utama pelanggan setelah berhasil login. Halaman ini menyediakan sapaan pengguna, produk unggulan, akses katalog, informasi pengajuan agent, dan navigasi menuju fitur lainnya.
 
-Halaman ini menyediakan akses menuju berbagai fitur utama yang dapat digunakan oleh pelanggan.
+Untuk menggunakan dashboard, pilih menu yang tersedia sesuai kebutuhan, seperti katalog, keranjang, pesanan, riwayat, reminder, atau profil.
 
-\subsection{Informasi pada Dashboard}
+Dashboard juga dapat menampilkan popup reminder apabila terdapat jadwal pengingat yang telah tiba.
 
-Dashboard user menyediakan beberapa komponen utama.
+\section{Katalog dan Detail Produk}
 
-\begin{enumerate}
-	\item \textbf{Informasi pengguna}
+\subsection{Melihat Katalog}
 
-	      Menampilkan sapaan kepada pelanggan berdasarkan username akun yang sedang digunakan.
+Pilih menu \textbf{Katalog} pada dashboard atau navigasi aplikasi. Katalog menampilkan produk dari depot yang terdaftar beserta informasi nama produk, gambar, harga, stok, dan depot penyedia.
 
-	\item \textbf{Produk unggulan}
+Katalog menampilkan maksimal delapan produk per halaman. Gunakan pagination untuk melihat halaman berikutnya apabila produk tersedia dalam jumlah lebih banyak.
 
-	      Menampilkan beberapa produk yang tersedia dalam katalog GalonKu sehingga pelanggan dapat langsung memilih produk.
+Produk yang tidak memiliki stok akan ditandai sebagai \textit{Stok Habis}.
 
-	\item \textbf{Navigasi katalog}
+\subsection{Pencarian, Filter, dan Pengurutan}
 
-	      Menyediakan akses menuju halaman katalog untuk melihat seluruh produk yang tersedia.
+Gunakan kolom pencarian untuk mencari produk berdasarkan nama produk, username agent, atau nama depot.
 
-	\item \textbf{Pengajuan menjadi agent}
-
-	      Menampilkan informasi bagi pelanggan yang ingin mendaftarkan depot sebagai penyedia produk dalam aplikasi.
-
-	\item \textbf{Informasi pengajuan agent}
-
-	      Menampilkan informasi status pengajuan apabila pelanggan sebelumnya telah mengajukan pendaftaran menjadi agent.
-\end{enumerate}
-
-\subsection{Mengakses Fitur Dashboard}
-
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
-
-	\item Setelah berhasil login, aplikasi akan menampilkan dashboard.
-
-	\item Perhatikan bagian produk unggulan untuk melihat produk yang ditampilkan.
-
-	\item Pilih tombol katalog apabila ingin melihat seluruh produk.
-
-	\item Gunakan menu navigasi untuk membuka fitur lain seperti keranjang, pesanan, riwayat, reminder, dan profil.
-\end{enumerate}
-
-Dashboard juga menyediakan komponen popup reminder. Apabila terdapat jadwal pengingat yang telah tiba, pemberitahuan dapat ditampilkan ketika halaman dashboard dibuka.
-
-\textit{Dokumentasi visual: Gambar 6.4 menampilkan halaman dashboard pelanggan.}
-
-\section{Melihat Katalog Produk}
-
-Katalog merupakan halaman yang digunakan pelanggan untuk melihat produk yang tersedia dari berbagai depot yang terdaftar di GalonKu.
-
-Informasi produk ditampilkan dalam bentuk kartu yang memuat gambar, nama produk, harga, stok, dan informasi pemilik depot.
-
-\subsection{Langkah-Langkah Membuka Katalog}
-
-\begin{enumerate}
-	\item Buka dashboard pelanggan.
-
-	\item Pilih menu atau tombol \textbf{Katalog}.
-
-	\item Aplikasi akan menampilkan halaman katalog produk.
-
-	\item Telusuri daftar produk yang tersedia.
-
-	\item Perhatikan informasi harga, stok, nama produk, dan depot penyedia.
-
-	\item Pilih salah satu produk untuk membuka halaman detail produk.
-\end{enumerate}
-
-Katalog menampilkan maksimal delapan produk pada setiap halaman. Apabila jumlah produk lebih banyak, pelanggan dapat menggunakan navigasi pagination untuk membuka halaman berikutnya.
-
-Produk yang tidak memiliki stok akan ditandai dengan informasi \textit{Stok Habis}.
-
-\subsection{Informasi pada Katalog}
-
-Informasi yang ditampilkan dalam katalog meliputi:
+Katalog menyediakan pilihan kategori berikut:
 
 \begin{itemize}
-	\item Gambar produk.
-	\item Nama produk.
-	\item Harga per item.
-	\item Jumlah stok tersedia.
-	\item Nama pemilik atau depot.
-	\item Informasi ketersediaan produk.
+	\item Semua.
+	\item Air Galon.
+	\item Gas LPG.
+	\item Air Mineral.
+	\item Promo.
 \end{itemize}
 
-\textit{Dokumentasi visual: Gambar 6.5 menampilkan halaman katalog produk.}
-
-\section{Pencarian dan Filter Produk}
-
-GalonKu menyediakan fitur pencarian, kategori, dan pengurutan produk untuk membantu pelanggan menemukan barang yang dibutuhkan.
-
-\subsection{Pencarian Produk}
-
-Langkah-langkah melakukan pencarian:
-
-\begin{enumerate}
-	\item Buka halaman katalog.
-
-	\item Temukan kolom pencarian produk.
-
-	\item Masukkan nama produk, username agent, atau nama depot yang ingin dicari.
-
-	\item Tekan tombol Enter atau jalankan pencarian.
-
-	\item Aplikasi akan menampilkan produk yang sesuai dengan kata kunci pencarian.
-\end{enumerate}
-
-\subsection{Filter Kategori}
-
-Katalog menyediakan beberapa pilihan kategori.
-
-\begin{table}[H]
-	\centering
-	\caption{Pilihan kategori katalog}
-	\label{tab:kategori-katalog}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Kategori} & \textbf{Keterangan}                                            \\
-		\hline
-		Semua             & Menampilkan seluruh produk yang sesuai dengan pencarian.       \\
-		\hline
-		Air Galon         & Menyaring produk berdasarkan nama yang sesuai dengan kategori. \\
-		\hline
-		Gas LPG           & Menyaring produk berdasarkan nama yang sesuai dengan kategori. \\
-		\hline
-		Air Mineral       & Menyaring produk berdasarkan nama yang sesuai dengan kategori. \\
-		\hline
-		Promo             & Menyaring produk berdasarkan nama yang sesuai dengan kategori. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Untuk menggunakan filter kategori:
-
-\begin{enumerate}
-	\item Pilih salah satu kategori yang tersedia pada bagian filter katalog.
-
-	\item Aplikasi akan memperbarui daftar produk berdasarkan kategori yang dipilih.
-
-	\item Pilih kategori \textbf{Semua} untuk menghapus pembatasan kategori.
-\end{enumerate}
-
-\subsection{Pengurutan Produk}
-
-Pelanggan juga dapat mengurutkan produk berdasarkan beberapa pilihan.
-
-\begin{table}[H]
-	\centering
-	\caption{Pilihan pengurutan produk}
-	\label{tab:sorting-produk}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Pilihan} & \textbf{Keterangan}                                   \\
-		\hline
-		Terbaru          & Menampilkan produk berdasarkan data produk terbaru.   \\
-		\hline
-		Termurah         & Mengurutkan produk dari harga terendah.               \\
-		\hline
-		Termahal         & Mengurutkan produk dari harga tertinggi.              \\
-		\hline
-		A-Z              & Mengurutkan produk berdasarkan nama secara alfabetis. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-\subsection{Navigasi Halaman Katalog}
-
-Apabila hasil pencarian terdiri atas beberapa halaman, pelanggan dapat:
-
-\begin{enumerate}
-	\item Tekan tombol halaman berikutnya untuk melihat produk selanjutnya.
-	\item Tekan tombol halaman sebelumnya untuk kembali ke halaman sebelumnya.
-	\item Pilih nomor halaman yang tersedia untuk membuka halaman tertentu.
-\end{enumerate}
-
-\textit{Dokumentasi visual: Gambar 6.6 menampilkan fasilitas pencarian, filter, dan pengurutan katalog.}
-
-\section{Melihat Detail Produk}
-
-Halaman detail produk digunakan untuk melihat informasi lebih lengkap mengenai produk yang dipilih dari katalog.
-
-\subsection{Langkah-Langkah Melihat Detail Produk}
-
-\begin{enumerate}
-	\item Buka halaman katalog.
-
-	\item Pilih kartu produk yang ingin diperiksa.
-
-	\item Aplikasi akan membuka halaman detail produk.
-
-	\item Perhatikan informasi produk yang tersedia.
-
-	\item Periksa nama produk, gambar, harga, stok, dan informasi depot.
-
-	\item Tentukan jumlah produk yang ingin dibeli apabila stok tersedia.
-\end{enumerate}
-
-\subsection{Informasi Detail Produk}
-
-Halaman detail produk menyediakan informasi berupa:
+Kategori digunakan untuk menyaring produk berdasarkan pencocokan nama produk. Selain itu, produk dapat diurutkan berdasarkan pilihan berikut:
 
 \begin{itemize}
-	\item Nama produk.
-	\item Gambar produk.
-	\item Harga produk.
-	\item Ketersediaan stok.
-	\item Informasi agent atau depot pemilik produk.
-	\item Informasi deskripsi produk yang ditampilkan pada halaman.
+	\item Terbaru.
+	\item Termurah.
+	\item Termahal.
+	\item A-Z.
 \end{itemize}
 
-Apabila stok produk habis, tombol penambahan produk ke keranjang tidak dapat digunakan.
+Gunakan tombol \textbf{Reset} atau pilih kategori \textbf{Semua} untuk menghapus pembatasan filter apabila tersedia.
 
-Pelanggan juga dapat membuka profil depot melalui tautan nama depot atau agent yang tersedia pada halaman detail produk.
+\subsection{Detail Produk dan Profil Depot}
 
-\textit{Dokumentasi visual: Gambar 6.7 menampilkan halaman detail produk.}
+Pilih salah satu produk pada katalog untuk membuka halaman detail. Informasi yang tersedia meliputi nama, gambar, harga, stok, deskripsi, dan depot pemilik produk.
 
-\section{Melihat Profil Depot}
+Pilih nama agent atau depot untuk membuka halaman profil depot. Halaman tersebut menampilkan informasi depot dan produk lain yang disediakan oleh agent terkait.
 
-GalonKu menyediakan halaman profil depot atau portofolio depot yang digunakan untuk melihat informasi pemilik dan produk yang disediakan oleh depot tertentu.
+\section{Keranjang dan Voucher}
 
-\subsection{Langkah-Langkah Melihat Profil Depot}
+\subsection{Menambahkan Produk}
 
-\begin{enumerate}
-	\item Buka halaman detail produk.
-
-	\item Temukan informasi nama agent atau depot.
-
-	\item Pilih nama agent atau depot tersebut.
-
-	\item Aplikasi akan membuka halaman profil depot.
-
-	\item Perhatikan informasi depot yang ditampilkan.
-
-	\item Telusuri daftar produk yang tersedia dari depot tersebut.
-
-	\item Pilih produk apabila ingin melihat detailnya.
-\end{enumerate}
-
-\subsection{Informasi Profil Depot}
-
-Halaman profil depot menampilkan informasi seperti:
-
-\begin{itemize}
-	\item Nama pemilik atau username agent.
-	\item Nama depot.
-	\item Foto profil apabila tersedia.
-	\item Alamat depot.
-	\item Daftar produk yang dimiliki depot.
-	\item Harga dan stok masing-masing produk.
-\end{itemize}
-
-Melalui halaman ini, pelanggan dapat mengetahui produk lain yang disediakan oleh depot yang sama.
-
-\textit{Dokumentasi visual: Gambar 6.8 menampilkan halaman profil depot.}
-
-\section{Menambahkan Produk ke Keranjang}
-
-Keranjang merupakan tempat penyimpanan sementara produk yang dipilih pelanggan sebelum melakukan checkout.
-
-GalonKu menggunakan PHP Session untuk menyimpan data keranjang selama sesi pengguna berlangsung.
-
-\subsection{Langkah-Langkah Menambahkan Produk}
+Untuk menambahkan produk ke keranjang:
 
 \begin{enumerate}
-	\item Buka katalog produk.
-
-	\item Pilih produk yang akan dibeli.
-
-	\item Buka halaman detail produk.
-
-	\item Periksa jumlah stok yang tersedia.
-
-	\item Gunakan tombol tambah atau kurangi untuk menentukan jumlah pembelian.
-
+	\item Buka katalog dan pilih produk.
+	\item Masuk ke halaman detail produk.
+	\item Tentukan jumlah pembelian.
 	\item Tekan tombol \textbf{Tambah ke Keranjang}.
-
-	\item Aplikasi akan memproses permintaan dan memeriksa ketersediaan stok.
-
-	\item Apabila berhasil, produk akan dimasukkan ke keranjang.
-
-	\item Buka menu keranjang untuk melihat produk yang telah dipilih.
+	\item Buka menu keranjang untuk memeriksa produk.
 \end{enumerate}
 
-Jumlah produk yang dimasukkan tidak boleh melebihi stok yang tersedia.
+Jumlah pembelian tidak boleh melebihi stok yang tersedia. Apabila produk yang sama ditambahkan kembali, jumlahnya akan digabungkan dalam satu item keranjang.
 
-Apabila stok tidak mencukupi, aplikasi akan menampilkan informasi bahwa jumlah pembelian melebihi stok atau produk telah habis.
+Keranjang disimpan sementara menggunakan PHP Session, bukan tabel database.
 
-\subsection{Penambahan Produk yang Sama}
+\subsection{Mengelola Keranjang}
 
-Apabila pelanggan menambahkan produk yang sama lebih dari satu kali, jumlah produk tersebut akan digabungkan dalam satu item keranjang.
+Pada halaman keranjang, pelanggan dapat mengubah jumlah produk, menghapus barang, dan memeriksa subtotal serta total belanja.
 
-Sebagai contoh:
+Gunakan tombol tambah atau kurang untuk mengubah jumlah. Jumlah juga dapat disesuaikan melalui input angka apabila tersedia. Produk dapat dihapus menggunakan tombol hapus pada item terkait.
 
-\begin{verbatim}
-Penambahan pertama : 2 unit
-Penambahan kedua   : 1 unit
-----------------------------
-Jumlah di keranjang: 3 unit
-\end{verbatim}
+Apabila jumlah produk melebihi stok, pelanggan harus mengurangi jumlah atau menghapus produk sebelum checkout.
 
-\textit{Dokumentasi visual: Gambar 6.9 menampilkan proses penambahan produk ke keranjang.}
+\subsection{Menggunakan Voucher}
 
-\section{Pembelian Langsung}
-
-Pada source code yang tersedia, proses utama pembelian produk dilakukan melalui keranjang dan checkout.
-
-File \texttt{action/action\_belilangsung.php} tersedia sebagai endpoint untuk menambahkan produk ke session keranjang melalui request AJAX. Namun, pada halaman user yang tersedia dalam arsip, tidak terdapat tombol antarmuka yang memanggil endpoint tersebut sebagai alur checkout langsung.
-
-Oleh karena itu, prosedur pembelian yang digunakan pelanggan adalah:
-
-\begin{enumerate}
-	\item Pilih produk pada katalog.
-	\item Buka detail produk.
-	\item Tambahkan produk ke keranjang.
-	\item Buka halaman keranjang.
-	\item Lanjutkan ke proses checkout.
-\end{enumerate}
-
-\section{Mengelola Keranjang}
-
-Halaman keranjang digunakan untuk melihat dan mengatur produk yang telah dipilih sebelum checkout.
-
-Pelanggan dapat mengubah jumlah produk, menghapus barang, menambahkan produk lain, dan memeriksa total belanja.
-
-\subsection{Membuka Keranjang}
-
-\begin{enumerate}
-	\item Pastikan telah melakukan login.
-
-	\item Pilih ikon keranjang pada navigasi aplikasi.
-
-	\item Sistem akan menampilkan daftar produk yang telah dimasukkan.
-
-	\item Periksa nama produk, harga satuan, jumlah pembelian, dan subtotal.
-\end{enumerate}
-
-Apabila belum ada produk yang dipilih, aplikasi akan menampilkan informasi bahwa keranjang masih kosong.
-
-\subsection{Mengubah Jumlah Produk}
-
-Langkah-langkah mengubah jumlah barang:
-
-\begin{enumerate}
-	\item Buka halaman keranjang.
-
-	\item Temukan produk yang jumlahnya ingin diubah.
-
-	\item Tekan tombol tambah untuk meningkatkan jumlah produk.
-
-	\item Tekan tombol kurang untuk mengurangi jumlah produk.
-
-	\item Jumlah dapat diubah melalui input angka yang tersedia.
-
-	\item Sistem akan memeriksa kembali stok produk.
-
-	\item Apabila jumlah valid, subtotal akan diperbarui sesuai jumlah pembelian.
-\end{enumerate}
-
-Apabila jumlah diubah menjadi nol, produk akan dihapus dari keranjang.
-
-\subsection{Menghapus Produk}
-
-Untuk menghapus produk:
-
-\begin{enumerate}
-	\item Temukan produk yang akan dihapus.
-
-	\item Tekan ikon hapus pada produk tersebut.
-
-	\item Aplikasi akan menampilkan konfirmasi penghapusan.
-
-	\item Pilih tombol konfirmasi untuk menghapus produk.
-
-	\item Produk akan dihapus dari session keranjang.
-\end{enumerate}
-
-\subsection{Menambahkan Produk Lain}
-
-Apabila ingin membeli produk tambahan, tekan tombol \textbf{Tambah Barang} pada halaman keranjang untuk kembali ke katalog.
-
-Produk berikutnya dapat dimasukkan ke keranjang dengan prosedur yang sama.
-
-\subsection{Memeriksa Ketersediaan Stok}
-
-Halaman keranjang akan menampilkan informasi apabila:
+GalonKu mendukung dua jenis voucher:
 
 \begin{itemize}
-	\item Stok produk telah habis.
-	\item Jumlah barang dalam keranjang melebihi stok yang tersedia.
+	\item \textbf{PERSEN}: memberikan potongan berdasarkan persentase belanja, dengan batas maksimal diskon apabila ditentukan.
+	\item \textbf{NOMINAL}: memberikan potongan dalam nilai tetap.
 \end{itemize}
 
-Apabila terdapat masalah stok, pelanggan perlu menghapus produk atau mengurangi jumlah pembelian sebelum melanjutkan checkout.
+Untuk menggunakan voucher, masukkan kode pada bagian voucher di halaman keranjang, kemudian tekan \textbf{Pakai Voucher}. Aplikasi akan memeriksa kode, status, masa berlaku, dan ketentuan minimal belanja.
 
-\textit{Dokumentasi visual: Gambar 6.10 menampilkan halaman keranjang dan Gambar 6.11 menampilkan proses pengubahan jumlah produk.}
+Voucher juga dapat dipilih dari daftar voucher yang tersedia. Untuk menghapus voucher yang telah diterapkan, tekan tombol \textbf{Lepas}.
 
-\section{Menggunakan Voucher}
+Apabila voucher tidak valid atau tidak memenuhi ketentuan, aplikasi menampilkan pemberitahuan kegagalan dan diskon tidak diterapkan.
 
-Voucher digunakan untuk memperoleh potongan harga pada transaksi sesuai ketentuan yang telah ditentukan.
+\section{Checkout dan Pembayaran}
 
-GalonKu mendukung dua jenis voucher, yaitu diskon persentase dan diskon nominal.
+\subsection{Checkout}
 
-\subsection{Langkah-Langkah Menggunakan Voucher}
+Checkout merupakan proses pembuatan pesanan sebelum pembayaran.
 
-\begin{enumerate}
-	\item Buka halaman keranjang.
+Sebelum melanjutkan, periksa kembali produk, jumlah pembelian, stok, subtotal, dan voucher yang digunakan. Tekan tombol \textbf{Checkout Semua}, kemudian periksa ringkasan transaksi pada halaman checkout.
 
-	\item Temukan bagian \textbf{Voucher Diskon}.
+Tekan tombol \textbf{Lanjut ke Pembayaran} untuk memproses transaksi. Sistem akan memeriksa harga dan stok, menghitung total pembayaran, menyimpan pesanan ke database, serta memperbarui stok produk.
 
-	\item Masukkan kode voucher pada kolom yang tersedia.
+Data transaksi disimpan pada tabel \texttt{orders} dan rincian produk pada tabel \texttt{order\_detail}. Apabila stok tidak lagi mencukupi, proses checkout ditolak dan pelanggan harus menyesuaikan keranjang.
 
-	\item Tekan tombol \textbf{Pakai Voucher}.
-
-	\item Aplikasi akan memeriksa status dan ketentuan voucher.
-
-	\item Apabila voucher memenuhi ketentuan, kode voucher akan diterapkan pada keranjang.
-
-	\item Periksa kembali ringkasan belanja dan jumlah diskon yang diperoleh.
-\end{enumerate}
-
-Pelanggan juga dapat memilih kode voucher yang ditampilkan pada bagian daftar voucher tersedia. Kode tersebut akan dimasukkan secara otomatis ke kolom voucher.
-
-\subsection{Ketentuan Penggunaan Voucher}
-
-Voucher yang digunakan harus memenuhi ketentuan berikut:
-
-\begin{itemize}
-	\item Kode voucher harus sesuai dengan data voucher yang tersedia.
-	\item Voucher harus dalam keadaan aktif.
-	\item Tanggal penggunaan tidak boleh melewati masa berlaku voucher.
-	\item Total belanja harus memenuhi minimal pembelian.
-	\item Potongan harga mengikuti jenis dan nilai diskon voucher.
-\end{itemize}
-
-\subsection{Jenis Diskon Voucher}
-
-\begin{enumerate}
-	\item \textbf{Persentase (PERSEN)}
-
-	      Diskon dihitung berdasarkan persentase dari total belanja.
-
-	      Sebagai contoh, voucher memberikan diskon sebesar 10\% dengan batas maksimal potongan Rp15.000.
-
-	      \begin{verbatim}
-    Total belanja : Rp100.000
-    Diskon       : 10%
-    Potongan     : Rp10.000
-    Total bayar  : Rp90.000
-    \end{verbatim}
-
-	\item \textbf{Nominal (NOMINAL)}
-
-	      Diskon diberikan dalam bentuk potongan nominal tetap.
-
-	      Sebagai contoh:
-
-	      \begin{verbatim}
-    Total belanja : Rp50.000
-    Diskon        : Rp5.000
-    Total bayar   : Rp45.000
-    \end{verbatim}
-\end{enumerate}
-
-Contoh di atas merupakan ilustrasi perhitungan. Nilai diskon aktual mengikuti ketentuan voucher yang tersedia.
-
-\subsection{Melepas Voucher}
-
-Apabila pelanggan ingin menghapus voucher yang telah digunakan:
-
-\begin{enumerate}
-	\item Buka halaman keranjang.
-
-	\item Temukan informasi voucher yang sedang diterapkan.
-
-	\item Tekan tombol \textbf{Lepas}.
-
-	\item Sistem akan menghapus voucher dari session.
-
-	\item Total pembayaran akan dihitung kembali tanpa potongan voucher.
-\end{enumerate}
-
-Apabila kode voucher tidak valid, sudah kedaluwarsa, atau tidak memenuhi minimal belanja, aplikasi akan menampilkan pemberitahuan kegagalan.
-
-\textit{Dokumentasi visual: Gambar 6.12 menampilkan penggunaan voucher pada halaman keranjang.}
-
-\section{Melakukan Checkout}
-
-Checkout merupakan proses konfirmasi pembelian sebelum transaksi diteruskan ke layanan pembayaran Midtrans.
-
-Pada tahap ini, pelanggan dapat memeriksa kembali daftar produk, jumlah barang, subtotal, diskon voucher, dan total pembayaran.
-
-\subsection{Langkah-Langkah Checkout}
-
-\begin{enumerate}
-	\item Pastikan keranjang telah berisi produk yang ingin dibeli.
-
-	\item Periksa kembali jumlah setiap produk.
-
-	\item Pastikan tidak terdapat informasi stok habis atau jumlah pembelian yang melebihi stok tersedia.
-
-	\item Terapkan voucher apabila tersedia dan memenuhi ketentuan.
-
-	\item Tekan tombol \textbf{Checkout Semua}.
-
-	\item Aplikasi akan membuka halaman konfirmasi pesanan.
-
-	\item Periksa kembali daftar produk dan jumlah pembelian.
-
-	\item Periksa subtotal, diskon, dan total pembayaran.
-
-	\item Apabila seluruh informasi telah sesuai, tekan tombol \textbf{Lanjut ke Pembayaran}.
-
-	\item Aplikasi akan memproses transaksi dan menyimpan data pesanan ke database.
-\end{enumerate}
-
-\subsection{Informasi pada Halaman Checkout}
-
-Halaman checkout menampilkan beberapa informasi berikut:
-
-\begin{itemize}
-	\item Nama produk yang dibeli.
-	\item Gambar produk.
-	\item Harga satuan.
-	\item Jumlah pembelian.
-	\item Subtotal setiap produk.
-	\item Subtotal keseluruhan.
-	\item Informasi diskon voucher apabila digunakan.
-	\item Total pembayaran.
-\end{itemize}
-
-\subsection{Hasil Checkout}
-
-Apabila proses pembuatan transaksi berhasil, aplikasi akan menampilkan informasi bahwa pesanan berhasil dibuat.
-
-Informasi yang ditampilkan meliputi:
-
-\begin{itemize}
-	\item Nomor pesanan.
-	\item Total tagihan.
-	\item Tombol untuk memilih metode pembayaran.
-	\item Tombol untuk melihat detail pesanan.
-\end{itemize}
-
-Nomor pesanan ditampilkan menggunakan format:
+Setelah berhasil, aplikasi menampilkan nomor pesanan dengan format:
 
 \begin{verbatim}
 #ORD-{id_order}
 \end{verbatim}
 
-Setelah transaksi berhasil dicatat, stok produk akan diperbarui berdasarkan jumlah pembelian.
+\subsection{Pembayaran melalui Midtrans}
 
-Apabila stok berubah dan tidak lagi mencukupi saat checkout diproses, aplikasi akan mengembalikan pelanggan ke halaman keranjang dan menampilkan informasi mengenai ketersediaan stok.
+Setelah pesanan dibuat, tekan tombol \textbf{Pilih Metode Pembayaran}. Aplikasi akan membuka antarmuka Midtrans Snap.
 
-\textit{Dokumentasi visual: Gambar 6.13 menampilkan halaman konfirmasi checkout dan Gambar 6.14 menampilkan pemberitahuan pesanan berhasil dibuat.}
-
-\section{Melakukan Pembayaran}
-
-Setelah pesanan berhasil dibuat, pelanggan dapat melanjutkan pembayaran menggunakan Midtrans Snap.
-
-Midtrans menyediakan antarmuka pembayaran yang memungkinkan pelanggan memilih metode pembayaran yang tersedia pada lingkungan akun dan transaksi yang digunakan.
-
-\subsection{Langkah-Langkah Pembayaran}
+Langkah pembayaran:
 
 \begin{enumerate}
-	\item Setelah checkout berhasil, perhatikan nomor pesanan dan total tagihan.
-
-	\item Tekan tombol \textbf{Pilih Metode Pembayaran}.
-
-	\item Aplikasi akan membuka popup pembayaran Midtrans Snap.
-
 	\item Pilih metode pembayaran yang tersedia.
-
-	\item Ikuti instruksi pembayaran yang ditampilkan oleh Midtrans.
-
-	\item Selesaikan proses pembayaran sesuai metode yang dipilih.
-
-	\item Tunggu hingga Midtrans memberikan hasil transaksi.
-
-	\item Setelah pembayaran berhasil, aplikasi akan menampilkan pemberitahuan pembayaran berhasil.
-
-	\item Tekan tombol konfirmasi untuk membuka detail pesanan.
+	\item Ikuti instruksi pembayaran dari Midtrans.
+	\item Selesaikan pembayaran.
+	\item Tunggu hasil pemrosesan transaksi.
+	\item Buka detail pesanan untuk memeriksa status pembayaran.
 \end{enumerate}
 
-\subsection{Status Pembayaran}
-
-Aplikasi memetakan hasil pembayaran ke dalam status pesanan.
+Hasil pembayaran diterima melalui proses aplikasi dan notifikasi webhook dari Midtrans.
 
 \begin{table}[H]
 	\centering
-	\caption{Status pesanan berdasarkan hasil pembayaran}
+	\caption{Status pesanan terkait pembayaran}
 	\label{tab:status-pembayaran-user}
 	\begin{tabular}{|p{5cm}|p{9cm}|}
 		\hline
-		\textbf{Status}           & \textbf{Keterangan}                                                         \\
+		\textbf{Status}                    & \textbf{Keterangan}         \\
 		\hline
-		MENUNGGU PEMBAYARAN       & Pesanan telah dibuat, tetapi pembayaran masih menunggu penyelesaian.        \\
+		\texttt{MENUNGGU PEMBAYARAN}       &
+		Pesanan telah dibuat dan menunggu penyelesaian pembayaran.       \\
 		\hline
-		MENUNGGU KONFIRMASI AGENT & Pembayaran telah diterima dan pesanan menunggu penanganan agent.            \\
+		\texttt{MENUNGGU KONFIRMASI AGENT} &
+		Pembayaran telah diterima dan pesanan menunggu penanganan agent. \\
 		\hline
-		GAGAL                     & Pembayaran mengalami kegagalan atau transaksi berakhir dalam keadaan gagal. \\
+		\texttt{GAGAL}                     &
+		Transaksi berada dalam kondisi gagal.                            \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Selain melalui callback pada browser, aplikasi juga menerima notifikasi pembayaran melalui webhook dari server Midtrans.
+Apabila pembayaran belum selesai, buka detail pesanan dan tekan \textbf{Bayar Sekarang} apabila tombol tersebut tersedia. Transaksi yang masih memiliki token pembayaran dapat dilanjutkan melalui Midtrans Snap.
 
-\subsection{Kondisi Pembayaran}
+Apabila popup pembayaran ditutup sebelum pembayaran selesai, pelanggan dapat kembali ke detail pesanan untuk memeriksa status transaksi.
 
-Midtrans Snap dapat memberikan beberapa kondisi hasil proses pembayaran.
+\section{Pesanan dan Invoice}
 
-\begin{itemize}
-	\item \textbf{Berhasil:} Aplikasi memperbarui status pesanan menjadi \texttt{MENUNGGU KONFIRMASI AGENT}.
+\subsection{Melihat Daftar Pesanan}
 
-	\item \textbf{Pending:} Aplikasi mengarahkan pelanggan ke detail pesanan untuk melanjutkan atau memantau proses pembayaran.
+Pilih menu \textbf{Pesanan Saya} untuk melihat transaksi yang telah dibuat. Daftar tersebut menampilkan nomor pesanan, waktu transaksi, dan status pemenuhan.
 
-	\item \textbf{Gagal:} Aplikasi menampilkan pemberitahuan pembayaran gagal.
-
-	\item \textbf{Popup ditutup:} Aplikasi menampilkan pemberitahuan bahwa popup pembayaran ditutup sebelum proses pembayaran diselesaikan.
-\end{itemize}
-
-\subsection{Melanjutkan Pembayaran Tertunda}
-
-Apabila pembayaran belum selesai, pelanggan dapat membuka kembali detail pesanan yang masih berstatus \texttt{MENUNGGU PEMBAYARAN}.
-
-Pada halaman tersebut, aplikasi menyediakan tombol \textbf{Bayar Sekarang} apabila transaksi masih memiliki token pembayaran.
-
-Tekan tombol tersebut untuk membuka kembali antarmuka pembayaran Midtrans.
-
-\textit{Dokumentasi visual: Gambar 6.15 menampilkan popup pembayaran Midtrans dan Gambar 6.16 menampilkan pemberitahuan hasil pembayaran.}
-
-\section{Melihat Pesanan}
-
-Halaman pesanan digunakan untuk memantau transaksi yang telah dibuat oleh pelanggan.
-
-Pelanggan dapat mengetahui status pesanan, rincian produk, serta tindakan yang dapat dilakukan berdasarkan kondisi transaksi.
-
-\subsection{Langkah-Langkah Melihat Pesanan}
-
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
-
-	\item Buka menu \textbf{Pesanan Saya} melalui navigasi aplikasi.
-
-	\item Sistem akan menampilkan daftar pesanan milik akun yang sedang digunakan.
-
-	\item Perhatikan nomor pesanan dan tanggal transaksi.
-
-	\item Periksa status pesanan.
-
-	\item Pilih tombol \textbf{Detail Pesanan} untuk melihat informasi lebih lengkap.
-\end{enumerate}
-
-\subsection{Status Pesanan}
-
-Setiap detail pesanan memiliki status yang menunjukkan tahap pemenuhan transaksi.
+Status pesanan terdiri atas:
 
 \begin{table}[H]
 	\centering
-	\caption{Daftar status pesanan pelanggan}
+	\caption{Status pemenuhan pesanan}
 	\label{tab:status-pesanan-user}
 	\begin{tabular}{|p{5cm}|p{9cm}|}
 		\hline
-		\textbf{Status}           & \textbf{Keterangan}                                              \\
+		\textbf{Status}                    & \textbf{Keterangan}                                    \\
 		\hline
-		MENUNGGU PEMBAYARAN       & Pesanan menunggu penyelesaian pembayaran.                        \\
+		\texttt{MENUNGGU PEMBAYARAN}       & Menunggu penyelesaian pembayaran.                      \\
 		\hline
-		MENUNGGU KONFIRMASI AGENT & Pembayaran telah diterima dan pesanan menunggu konfirmasi agent. \\
+		\texttt{MENUNGGU KONFIRMASI AGENT} & Menunggu konfirmasi agent setelah pembayaran diterima. \\
 		\hline
-		DIPROSES                  & Pesanan sedang ditangani oleh agent.                             \\
+		\texttt{DIPROSES}                  & Pesanan sedang diproses agent.                         \\
 		\hline
-		PENGANTARAN               & Pesanan berada dalam tahap pengantaran.                          \\
+		\texttt{PENGANTARAN}               & Pesanan sedang dalam tahap pengantaran.                \\
 		\hline
-		SELESAI                   & Proses pemenuhan pesanan telah diselesaikan.                     \\
+		\texttt{SELESAI}                   & Pesanan telah selesai dipenuhi.                        \\
 		\hline
-		GAGAL                     & Pesanan atau proses pembayaran berada dalam kondisi gagal.       \\
+		\texttt{GAGAL}                     & Pesanan berada dalam kondisi gagal.                    \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Pada halaman daftar pesanan, pelanggan dapat melihat informasi status ringkasan transaksi beserta status masing-masing produk.
+Pilih tombol \textbf{Detail Pesanan} untuk melihat nomor pesanan, tanggal transaksi, informasi depot, daftar produk, jumlah pembelian, total pembayaran, dan status setiap produk.
 
-\subsection{Navigasi Daftar Pesanan}
+\subsection{Membatalkan Pesanan}
 
-Apabila daftar pesanan memiliki banyak transaksi, pelanggan dapat menggunakan pagination untuk melihat daftar pada halaman lain.
-
-\textit{Dokumentasi visual: Gambar 6.17 menampilkan halaman Pesanan Saya.}
-
-\section{Melihat Detail Pesanan}
-
-Detail pesanan digunakan untuk melihat informasi lengkap mengenai suatu transaksi.
-
-Halaman ini menampilkan identitas pesanan, waktu transaksi, informasi agent, rincian produk, dan status transaksi.
-
-\subsection{Langkah-Langkah Melihat Detail Pesanan}
-
-\begin{enumerate}
-	\item Buka halaman Pesanan Saya.
-
-	\item Temukan transaksi yang ingin diperiksa.
-
-	\item Tekan tombol \textbf{Detail Pesanan}.
-
-	\item Aplikasi akan membuka halaman detail transaksi.
-
-	\item Periksa nomor pesanan dan tanggal transaksi.
-
-	\item Periksa status pesanan.
-
-	\item Telusuri rincian produk yang dibeli.
-
-	\item Periksa informasi depot dan total pembayaran.
-\end{enumerate}
-
-\subsection{Informasi Detail Transaksi}
-
-Halaman detail pesanan menyediakan informasi berupa:
+Pembatalan melalui halaman user hanya tersedia untuk pesanan dengan status:
 
 \begin{itemize}
-	\item Nomor pesanan.
-	\item Tanggal dan waktu transaksi.
-	\item Status pesanan.
-	\item Informasi depot atau agent.
-	\item Daftar produk yang dibeli.
-	\item Jumlah masing-masing produk.
-	\item Subtotal setiap produk.
-	\item Total pembayaran.
+	\item \texttt{MENUNGGU PEMBAYARAN}.
+	\item \texttt{GAGAL}.
 \end{itemize}
 
-Apabila transaksi masih berstatus \texttt{MENUNGGU PEMBAYARAN}, halaman detail juga menyediakan fasilitas untuk melanjutkan pembayaran melalui Midtrans apabila token pembayaran tersedia.
+Pilih tombol \textbf{Batalkan Pesanan}, periksa dialog konfirmasi, kemudian setujui pembatalan. Apabila berhasil, data pesanan dan detail transaksi dihapus, sedangkan stok produk dikembalikan sesuai jumlah pembelian sebelumnya.
 
-\textit{Dokumentasi visual: Gambar 6.18 menampilkan halaman detail pesanan.}
+\subsection{Melihat dan Mencetak Invoice}
 
-\section{Membatalkan Pesanan}
+Buka detail pesanan atau riwayat transaksi, kemudian pilih tautan invoice. Invoice menampilkan nomor pesanan, tanggal transaksi, informasi pelanggan dan depot, rincian produk, diskon, total pembayaran, serta status transaksi.
 
-GalonKu menyediakan fasilitas pembatalan pesanan untuk transaksi yang memenuhi kondisi tertentu.
+Untuk mencetak, tekan tombol cetak pada halaman invoice. Pada dialog browser, pilih printer atau opsi penyimpanan sebagai PDF.
 
-Pembatalan dapat dilakukan selama status pesanan masih berada dalam kondisi:
+\section{Riwayat dan Pembelian Kembali}
 
-\begin{itemize}
-	\item \texttt{GAGAL}
-	\item \texttt{MENUNGGU PEMBAYARAN}
-\end{itemize}
+\subsection{Melihat Riwayat Transaksi}
 
-Pesanan dengan status lain tidak menyediakan fasilitas pembatalan melalui halaman user.
+Pilih menu \textbf{Riwayat} untuk melihat transaksi sebelumnya. Informasi yang tersedia meliputi nomor pesanan, tanggal, produk, agent, dan status transaksi.
 
-\subsection{Langkah-Langkah Membatalkan Pesanan}
+Pencarian dapat dilakukan berdasarkan nama produk atau ID pesanan. Gunakan filter bulan untuk membatasi transaksi berdasarkan periode tertentu, kemudian tekan \textbf{Cari dan Filter}. Tekan \textbf{Reset} untuk menghapus filter.
 
-\begin{enumerate}
-	\item Buka halaman \textbf{Pesanan Saya}.
+\subsection{Pembelian Kembali}
 
-	\item Temukan pesanan yang ingin dibatalkan.
+Pilih tombol \textbf{Beli Lagi} pada transaksi atau produk yang ingin dibeli kembali. Setelah konfirmasi, aplikasi memeriksa stok dan menambahkan satu unit produk ke keranjang apabila masih tersedia.
 
-	\item Pastikan status pesanan termasuk kondisi yang diperbolehkan.
-
-	\item Tekan tombol \textbf{Batalkan Pesanan}.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi.
-
-	\item Periksa informasi pesanan yang akan dihapus.
-
-	\item Setujui konfirmasi pembatalan.
-
-	\item Aplikasi akan memproses pembatalan dan mengembalikan stok produk ke katalog.
-\end{enumerate}
-
-Pembatalan juga dapat dilakukan melalui halaman detail pesanan apabila tombol pembatalan tersedia.
-
-\subsection{Hasil Pembatalan}
-
-Ketika pembatalan berhasil dilakukan:
-
-\begin{itemize}
-	\item Data detail pesanan dihapus.
-	\item Data transaksi utama dihapus.
-	\item Stok produk dikembalikan sesuai jumlah yang sebelumnya dipesan.
-	\item Pelanggan diarahkan kembali ke halaman pesanan.
-\end{itemize}
-
-Data transaksi yang telah dihapus tidak lagi muncul sebagai pesanan aktif dalam aplikasi.
-
-\textit{Dokumentasi visual: Gambar 6.19 menampilkan dialog konfirmasi pembatalan pesanan.}
-
-\section{Melihat dan Mencetak Invoice}
-
-Invoice merupakan dokumen yang menampilkan rincian informasi transaksi pembelian pelanggan.
-
-Dokumen ini dapat digunakan sebagai referensi informasi pesanan dan pembayaran.
-
-\subsection{Langkah-Langkah Melihat Invoice}
-
-\begin{enumerate}
-	\item Buka halaman pesanan atau riwayat transaksi.
-
-	\item Pilih transaksi yang ingin dilihat invoice-nya.
-
-	\item Buka detail transaksi atau pilih tautan invoice yang tersedia.
-
-	\item Aplikasi akan menampilkan dokumen invoice.
-
-	\item Periksa informasi transaksi dan rincian produk.
-\end{enumerate}
-
-\subsection{Informasi pada Invoice}
-
-Invoice GalonKu memuat beberapa informasi utama.
-
-\begin{enumerate}
-	\item Nomor invoice.
-	\item Nomor pesanan.
-	\item Tanggal transaksi.
-	\item Informasi pelanggan.
-	\item Informasi depot atau agent.
-	\item Informasi pembayaran.
-	\item Daftar produk yang dibeli.
-	\item Jumlah dan harga produk.
-	\item Informasi diskon voucher apabila digunakan.
-	\item Total pembayaran.
-	\item Status transaksi.
-\end{enumerate}
-
-\subsection{Mencetak Invoice}
-
-Untuk mencetak invoice:
-
-\begin{enumerate}
-	\item Buka halaman invoice.
-
-	\item Pastikan informasi transaksi telah sesuai.
-
-	\item Tekan tombol cetak yang tersedia pada halaman.
-
-	\item Browser akan menampilkan dialog pencetakan.
-
-	\item Pilih printer atau opsi penyimpanan PDF.
-
-	\item Sesuaikan pengaturan halaman apabila diperlukan.
-
-	\item Jalankan proses pencetakan atau simpan dokumen sebagai PDF.
-\end{enumerate}
-
-Invoice dapat digunakan untuk menyimpan salinan informasi transaksi dalam bentuk dokumen.
-
-\textit{Dokumentasi visual: Gambar 6.20 menampilkan halaman invoice pelanggan.}
-
-\section{Melihat Riwayat Transaksi}
-
-Riwayat transaksi digunakan untuk melihat daftar pembelian yang pernah dilakukan pelanggan.
-
-Halaman ini membantu pelanggan menemukan kembali informasi transaksi sebelumnya.
-
-\subsection{Langkah-Langkah Melihat Riwayat}
-
-\begin{enumerate}
-	\item Buka menu \textbf{Riwayat} melalui navigasi aplikasi.
-
-	\item Sistem akan menampilkan daftar transaksi berdasarkan akun pelanggan.
-
-	\item Periksa informasi nomor pesanan, tanggal transaksi, nama produk, agent, dan status.
-
-	\item Pilih transaksi yang ingin diperiksa lebih lanjut.
-
-	\item Gunakan tombol Detail atau Invoice untuk membuka informasi transaksi.
-\end{enumerate}
-
-\subsection{Pencarian Riwayat}
-
-Halaman riwayat menyediakan kolom pencarian untuk menemukan transaksi berdasarkan:
-
-\begin{itemize}
-	\item Nama produk.
-	\item ID atau nomor pesanan.
-\end{itemize}
-
-Langkah-langkah pencarian:
-
-\begin{enumerate}
-	\item Masukkan nama produk atau ID pesanan pada kolom pencarian.
-
-	\item Tekan tombol \textbf{Cari dan Filter}.
-
-	\item Aplikasi akan menampilkan transaksi yang sesuai.
-\end{enumerate}
-
-\subsection{Filter Berdasarkan Bulan}
-
-Pelanggan dapat menggunakan filter bulan untuk mempersempit daftar transaksi.
-
-\begin{enumerate}
-	\item Pilih kolom bulan pada halaman riwayat.
-
-	\item Tentukan bulan dan tahun yang ingin ditampilkan.
-
-	\item Tekan tombol \textbf{Cari dan Filter}.
-
-	\item Sistem akan menampilkan transaksi pada periode yang dipilih.
-\end{enumerate}
-
-Tekan tombol \textbf{Reset} untuk menghapus pencarian dan filter bulan.
+Jumlah pembelian dapat disesuaikan kembali melalui halaman keranjang. Apabila stok habis atau tidak mencukupi, produk tidak akan ditambahkan.
 
 \subsection{Menghapus Riwayat}
 
-Halaman riwayat menyediakan tombol hapus pada setiap transaksi.
+Gunakan tombol \textbf{Hapus} pada transaksi yang ingin dihapus, kemudian setujui konfirmasi yang ditampilkan.
 
-Untuk menghapus data riwayat:
+Penghapusan ini bukan sekadar menyembunyikan catatan riwayat. Aplikasi menghapus data order dan detail transaksi terkait. Tindakan tersebut bersifat permanen melalui antarmuka aplikasi.
 
-\begin{enumerate}
-	\item Pilih transaksi yang ingin dihapus.
+\section{Pengelolaan Profil}
 
-	\item Tekan tombol \textbf{Hapus}.
+Pilih menu \textbf{Profil Saya} untuk melihat dan memperbarui informasi akun.
 
-	\item Baca pemberitahuan konfirmasi.
-
-	\item Setujui penghapusan apabila benar-benar ingin melanjutkan.
-
-	\item Aplikasi akan menghapus data order dan detail transaksi terkait.
-\end{enumerate}
-
-Penghapusan ini bersifat permanen melalui antarmuka aplikasi dan berbeda dari pembatalan pesanan yang hanya tersedia untuk status tertentu.
-
-\textit{Dokumentasi visual: Gambar 6.21 menampilkan halaman riwayat transaksi.}
-
-\section{Melakukan Pembelian Kembali}
-
-GalonKu menyediakan fasilitas \textbf{Beli Lagi} pada halaman riwayat transaksi.
-
-Fasilitas ini digunakan untuk memasukkan kembali produk yang pernah dibeli ke dalam keranjang.
-
-\subsection{Langkah-Langkah Pembelian Kembali}
-
-\begin{enumerate}
-	\item Buka halaman riwayat transaksi.
-
-	\item Temukan produk yang ingin dibeli kembali.
-
-	\item Tekan tombol \textbf{Beli Lagi}.
-
-	\item Aplikasi akan menampilkan konfirmasi produk yang dipilih.
-
-	\item Tekan tombol konfirmasi.
-
-	\item Sistem akan memeriksa ketersediaan stok produk.
-
-	\item Apabila stok mencukupi, produk ditambahkan sebanyak satu unit ke keranjang.
-
-	\item Buka keranjang untuk memeriksa produk yang telah ditambahkan.
-
-	\item Lanjutkan checkout apabila ingin menyelesaikan pembelian.
-\end{enumerate}
-
-Jumlah produk yang ditambahkan melalui fasilitas Beli Lagi adalah satu unit pada setiap tindakan. Jumlah dapat disesuaikan kembali melalui halaman keranjang.
-
-Apabila stok produk habis atau tidak mencukupi, aplikasi akan menampilkan pemberitahuan dan tidak menambahkan produk ke keranjang.
-
-\textit{Dokumentasi visual: Gambar 6.22 menampilkan fasilitas Beli Lagi pada halaman riwayat.}
-
-\section{Mengelola Profil}
-
-Halaman profil digunakan pelanggan untuk melihat dan memperbarui informasi akun yang telah didaftarkan.
-
-\subsection{Langkah-Langkah Membuka Profil}
-
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
-
-	\item Buka menu navigasi akun.
-
-	\item Pilih menu \textbf{Profil Saya}.
-
-	\item Sistem akan menampilkan halaman pengaturan profil.
-
-	\item Periksa informasi pribadi yang tersedia.
-\end{enumerate}
-
-\subsection{Mengubah Informasi Profil}
-
-Informasi yang dapat diperbarui meliputi:
+Informasi yang dapat diubah meliputi:
 
 \begin{itemize}
-	\item Nama lengkap atau username.
+	\item Nama atau username.
 	\item Nomor WhatsApp.
-	\item Alamat pengiriman.
-	\item Password baru.
+	\item Alamat.
+	\item Password.
 	\item Foto profil.
 \end{itemize}
 
 Alamat email ditampilkan sebagai informasi akun dan tidak dapat diubah melalui formulir profil user.
 
-Langkah-langkah memperbarui profil:
+Untuk menyimpan perubahan, perbarui informasi yang diperlukan, kemudian tekan \textbf{Simpan Perubahan}. Kosongkan kolom password apabila tidak ingin menggantinya. Password baru harus memiliki panjang minimal enam karakter.
 
-\begin{enumerate}
-	\item Buka halaman pengaturan profil.
+Foto profil menerima format JPG, JPEG, PNG, atau WEBP dengan ukuran maksimal 2 MB. Gambar diunggah ke Cloudinary dan digunakan pada informasi akun setelah berhasil diperbarui.
 
-	\item Ubah nama lengkap apabila diperlukan.
+\section{Pengajuan Pendaftaran Agent}
 
-	\item Perbarui nomor WhatsApp apabila terdapat perubahan.
+Pelanggan dapat mengajukan pendaftaran sebagai agent melalui menu \textbf{Daftar Jadi Agent}.
 
-	\item Masukkan alamat pengiriman terbaru.
-
-	\item Masukkan password baru apabila ingin mengganti password.
-
-	\item Biarkan kolom password kosong apabila tidak ingin mengubahnya.
-
-	\item Pilih foto baru melalui tombol \textbf{Ubah Foto} apabila ingin mengganti gambar profil.
-
-	\item Periksa kembali informasi yang telah diubah.
-
-	\item Tekan tombol \textbf{Simpan Perubahan}.
-\end{enumerate}
-
-\subsection{Ketentuan Foto Profil}
-
-Pengunggahan foto profil memiliki ketentuan sebagai berikut:
-
-\begin{itemize}
-	\item Format gambar JPG, JPEG, PNG, atau WEBP.
-	\item Ukuran file maksimal 2 MB.
-	\item Gambar akan diunggah ke Cloudinary.
-	\item Foto profil yang berhasil diperbarui akan digunakan pada informasi akun.
-\end{itemize}
-
-\subsection{Penggantian Password}
-
-Apabila pelanggan ingin mengganti password:
-
-\begin{enumerate}
-	\item Buka halaman profil.
-
-	\item Masukkan password baru pada kolom Password Baru.
-
-	\item Pastikan panjang password minimal enam karakter.
-
-	\item Tekan tombol Simpan Perubahan.
-
-	\item Aplikasi akan menyimpan password baru dalam bentuk hash.
-\end{enumerate}
-
-\textit{Dokumentasi visual: Gambar 6.23 menampilkan halaman pengaturan profil pelanggan.}
-
-\section{Mengajukan Pendaftaran Agent}
-
-GalonKu menyediakan fasilitas bagi pelanggan yang ingin mendaftarkan depot untuk menjadi bagian dari penyedia produk pada aplikasi.
-
-Pengajuan dilakukan melalui halaman Daftar Jadi Agent dan akan ditinjau oleh admin.
-
-\subsection{Langkah-Langkah Pengajuan Agent}
-
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
-
-	\item Buka dashboard atau menu navigasi.
-
-	\item Pilih menu \textbf{Daftar Jadi Agent}.
-
-	\item Sistem akan menampilkan formulir pengajuan pendaftaran agent.
-
-	\item Lengkapi informasi depot yang diminta.
-
-	\item Pastikan data yang dimasukkan telah sesuai.
-
-	\item Tekan tombol \textbf{Kirim Pengajuan Agent}.
-
-	\item Tunggu hingga aplikasi menampilkan pemberitahuan bahwa pengajuan berhasil dikirim.
-
-	\item Admin akan melakukan pemeriksaan terhadap data pengajuan.
-\end{enumerate}
-
-\subsection{Informasi yang Harus Diisi}
-
-Formulir pengajuan agent menyediakan beberapa informasi berikut:
+Isi formulir pengajuan dengan informasi berikut:
 
 \begin{table}[H]
 	\centering
-	\caption{Data formulir pengajuan agent}
+	\caption{Informasi pengajuan agent}
 	\label{tab:form-agent-user}
 	\begin{tabular}{|p{4cm}|p{10cm}|}
 		\hline
-		\textbf{Informasi}  & \textbf{Keterangan}                                                       \\
+		\textbf{Informasi}     & \textbf{Ketentuan}     \\
 		\hline
-		Nama Depot          & Nama usaha depot yang akan didaftarkan.                                   \\
+		Nama Depot             & 3 sampai 100 karakter. \\
 		\hline
-		Nomor HP Depot      & Nomor telepon atau WhatsApp yang dapat dihubungi.                         \\
+		Nomor HP Depot         & 8 sampai 30 karakter.  \\
 		\hline
-		Alamat Depot        & Alamat lengkap lokasi depot.                                              \\
+		Alamat Depot           & Minimal 10 karakter.   \\
 		\hline
-		Alasan / Keterangan & Informasi singkat mengenai produk yang akan dijual atau area pengantaran. \\
+		Alasan atau Keterangan & Minimal 10 karakter.   \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Data harus memenuhi ketentuan berikut:
-
-\begin{itemize}
-	\item Nama depot minimal tiga karakter dan maksimal 100 karakter.
-	\item Nomor HP terdiri atas 8 sampai 30 karakter.
-	\item Alamat depot minimal sepuluh karakter.
-	\item Alasan atau keterangan minimal sepuluh karakter.
-	\item Seluruh kolom pengajuan wajib diisi.
-\end{itemize}
-
-\subsection{Melihat Status Pengajuan}
-
-Setelah pengajuan dikirim, pelanggan dapat membuka kembali halaman Daftar Jadi Agent untuk melihat status permohonan.
+Setelah seluruh kolom diisi, tekan \textbf{Kirim Pengajuan Agent}. Pengajuan akan disimpan dan diperiksa oleh admin.
 
 Status pengajuan terdiri atas:
 
 \begin{itemize}
-	\item \textbf{PENDING:} Pengajuan telah dikirim dan sedang menunggu pemeriksaan admin.
-
-	\item \textbf{APPROVED:} Pengajuan telah disetujui oleh admin.
-
-	\item \textbf{REJECTED:} Pengajuan ditolak oleh admin.
+	\item \texttt{PENDING}: menunggu pemeriksaan admin.
+	\item \texttt{APPROVED}: pengajuan disetujui.
+	\item \texttt{REJECTED}: pengajuan ditolak.
 \end{itemize}
 
-Apabila pengajuan masih berstatus \texttt{PENDING}, sistem menampilkan informasi bahwa pengajuan sedang menunggu verifikasi.
+Status dapat diperiksa kembali melalui halaman pengajuan agent. Selama masih terdapat pengajuan berstatus \texttt{PENDING}, pengguna tidak dapat mengirim pengajuan baru.
 
-Selama masih terdapat pengajuan berstatus pending, pelanggan tidak dapat mengirim pengajuan baru.
+Apabila ditolak, pengguna dapat memperbaiki informasi dan mengajukan kembali sesuai fasilitas yang tersedia. Apabila disetujui, role akun diperbarui menjadi agent dan pengguna dapat mengakses dashboard agent setelah perubahan role dikenali oleh aplikasi.
 
-\subsection{Pengajuan Ditolak}
+\section{Reminder}
 
-Apabila pengajuan ditolak, pelanggan dapat melihat catatan admin apabila tersedia.
+Reminder digunakan untuk mengatur jadwal pengingat pembelian.
 
-Pelanggan dapat memperbaiki informasi depot dan mengirimkan pengajuan ulang melalui formulir yang disediakan.
+\subsection{Membuat Reminder}
 
-\subsection{Pengajuan Disetujui}
+Buka menu \textbf{Reminder}, tekan \textbf{Buat Pengingat}, kemudian tentukan tanggal dan waktu. Tekan \textbf{Simpan} untuk menambahkan jadwal.
 
-Ketika pengajuan disetujui, role akun akan diperbarui menjadi agent.
+Jadwal tidak boleh menggunakan waktu yang telah lewat. Sistem juga mencegah dua reminder dengan tanggal dan waktu sama pada akun yang sama.
 
-Aplikasi akan menyinkronkan perubahan role dari database dan mengarahkan pengguna menuju dashboard agent ketika halaman terkait dimuat kembali.
+\subsection{Rekomendasi Jadwal}
 
-Dengan demikian, pelanggan tidak perlu membuat akun baru setelah pengajuannya disetujui.
+GalonKu menyediakan rekomendasi waktu pembelian berdasarkan tanggal transaksi sebelumnya. Sistem menghitung interval antartransaksi dan memperkirakan jadwal pembelian berikutnya.
 
-\textit{Dokumentasi visual: Gambar 6.24 menampilkan formulir pengajuan agent dan Gambar 6.25 menampilkan informasi status pengajuan.}
+Rekomendasi memerlukan minimal dua transaksi yang dapat digunakan untuk menghitung interval. Jarak rekomendasi dibatasi antara dua hingga enam puluh hari, dengan waktu pengingat pukul 09.00 WIB.
 
-\section{Mengelola Reminder}
+Apabila rekomendasi tersedia, periksa tanggal yang ditampilkan dan tekan \textbf{Terapkan} untuk menyimpannya sebagai reminder.
 
-Reminder merupakan fitur pengingat yang digunakan pelanggan untuk mengatur jadwal pembelian galon air atau gas.
+\subsection{Mengelola Pengingat}
 
-Pelanggan dapat membuat jadwal secara manual maupun menggunakan rekomendasi waktu berdasarkan pola tanggal transaksi sebelumnya.
+Daftar reminder menampilkan tanggal, waktu, dan tindakan penghapusan. Untuk menghapus jadwal, tekan tombol hapus dan setujui konfirmasi.
 
-\subsection{Membuka Halaman Reminder}
+Ketika waktu pengingat tiba, aplikasi dapat menampilkan popup pada dashboard atau halaman yang memuat komponen reminder. Popup menyediakan tindakan \textbf{Pesan Sekarang} untuk membuka katalog dan \textbf{Nanti Saja} untuk menutup pemberitahuan.
 
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
+Reminder bergantung pada halaman aplikasi dan JavaScript browser. Fitur ini bukan notifikasi push yang berjalan secara mandiri ketika browser ditutup.
 
-	\item Buka menu navigasi aplikasi.
+\section{Sistem Tiket}
 
-	\item Pilih menu Reminder atau Pengingat.
+Sistem tiket digunakan untuk komunikasi antara pelanggan dan agent terkait pesanan.
 
-	\item Sistem akan menampilkan daftar jadwal pengingat yang telah dibuat.
-\end{enumerate}
+\subsection{Membuat Tiket}
 
-\subsection{Membuat Reminder Secara Manual}
+Buka menu \textbf{Pesanan Saya}, pilih transaksi yang ingin dibahas, kemudian tekan \textbf{Chat Agent}.
 
-Langkah-langkah membuat pengingat:
+Isi subjek dan pesan pengaduan, lalu tekan tombol kirim. Subjek memiliki batas maksimal 100 karakter dan isi pesan maksimal 1.000 karakter.
 
-\begin{enumerate}
-	\item Buka halaman Pengingat.
-
-	\item Tekan tombol \textbf{Buat Pengingat}.
-
-	\item Sistem akan menampilkan formulir pembuatan jadwal.
-
-	\item Tentukan tanggal pengingat.
-
-	\item Tentukan waktu pengingat.
-
-	\item Tekan tombol \textbf{Simpan}.
-
-	\item Aplikasi akan memeriksa format jadwal dan memastikan waktu yang dipilih belum terlewati.
-
-	\item Apabila berhasil, jadwal akan disimpan dan ditampilkan pada daftar reminder.
-\end{enumerate}
-
-Tanggal dan waktu pengingat tidak boleh berada pada waktu yang telah lewat.
-
-Sistem juga mencegah penyimpanan dua reminder dengan tanggal dan waktu yang sama untuk akun pelanggan yang sama.
-
-\subsection{Rekomendasi Jadwal Pembelian}
-
-Halaman reminder menyediakan fitur rekomendasi berdasarkan pola pemesanan pelanggan.
-
-Rekomendasi dihitung berdasarkan riwayat tanggal transaksi yang ditemukan pada database.
-
-Secara umum, proses rekomendasi menggunakan langkah berikut:
-
-\begin{enumerate}
-	\item Sistem mengambil tanggal transaksi pelanggan.
-
-	\item Sistem mengurutkan tanggal transaksi berdasarkan waktu.
-
-	\item Sistem menghitung selisih hari antartransaksi.
-
-	\item Sistem menghitung rata-rata interval pembelian.
-
-	\item Sistem menentukan perkiraan tanggal pembelian berikutnya.
-
-	\item Sistem menampilkan rekomendasi tanggal dan waktu pengingat.
-\end{enumerate}
-
-Perhitungan rekomendasi memerlukan minimal dua transaksi dengan tanggal yang memungkinkan interval pembelian dihitung.
-
-Interval rekomendasi dibatasi antara dua sampai enam puluh hari. Waktu rekomendasi yang digunakan adalah pukul 09.00 WIB.
-
-Apabila data transaksi belum mencukupi, aplikasi akan menampilkan informasi bahwa pola pembelian belum dapat dianalisis.
-
-\subsection{Menerapkan Rekomendasi}
-
-Apabila rekomendasi tersedia:
-
-\begin{enumerate}
-	\item Perhatikan bagian \textbf{Rekomendasi Berdasarkan Pola Pesanan}.
-
-	\item Periksa tanggal yang disarankan.
-
-	\item Periksa interval rata-rata pembelian.
-
-	\item Tekan tombol \textbf{Terapkan}.
-
-	\item Sistem akan menyimpan tanggal dan waktu rekomendasi sebagai reminder baru.
-
-	\item Periksa jadwal yang telah ditambahkan pada daftar pengingat.
-\end{enumerate}
-
-\subsection{Melihat Daftar Reminder}
-
-Daftar reminder menampilkan:
-
-\begin{itemize}
-	\item Tanggal pengingat.
-	\item Waktu pengingat.
-	\item Tombol untuk menghapus pengingat.
-\end{itemize}
-
-Jadwal yang telah lewat ditampilkan dengan penanda visual berbeda.
-
-\subsection{Menghapus Reminder}
-
-Untuk menghapus jadwal:
-
-\begin{enumerate}
-	\item Buka halaman Pengingat.
-
-	\item Temukan jadwal yang ingin dihapus.
-
-	\item Tekan tombol hapus pada jadwal tersebut.
-
-	\item Aplikasi akan menampilkan dialog konfirmasi.
-
-	\item Tekan tombol konfirmasi untuk menghapus jadwal.
-
-	\item Sistem akan menghapus data reminder dari daftar pengguna.
-\end{enumerate}
-
-\subsection{Pemberitahuan Reminder}
-
-Reminder ditampilkan melalui popup pada dashboard pelanggan dan halaman pengingat.
-
-Ketika tanggal dan waktu jadwal telah tiba, aplikasi akan menampilkan pemberitahuan pada halaman yang memuat komponen reminder tersebut.
-
-Popup menyediakan dua tindakan:
-
-\begin{enumerate}
-	\item \textbf{Pesan Sekarang:} Membuka katalog produk untuk melakukan pembelian.
-
-	\item \textbf{Nanti Saja:} Menutup pemberitahuan untuk sesi pengingat tersebut.
-\end{enumerate}
-
-Pemberitahuan ini bergantung pada halaman aplikasi yang sedang dibuka dan JavaScript browser. Reminder bukan layanan notifikasi push yang berjalan secara mandiri ketika browser ditutup.
-
-\textit{Dokumentasi visual: Gambar 6.26 menampilkan halaman reminder dan Gambar 6.27 menampilkan popup pemberitahuan pengingat.}
-
-\section{Menggunakan Sistem Tiket}
-
-Sistem tiket merupakan fasilitas komunikasi antara pelanggan dan agent untuk membahas kendala atau pertanyaan yang berkaitan dengan pesanan.
-
-Pelanggan dapat membuat tiket melalui halaman Pesanan Saya. Setiap tiket dihubungkan dengan transaksi yang dipilih.
-
-\subsection{Membuat Tiket Pengaduan}
-
-Langkah-langkah membuat tiket:
-
-\begin{enumerate}
-	\item Login menggunakan akun pelanggan.
-
-	\item Buka halaman \textbf{Pesanan Saya}.
-
-	\item Temukan transaksi yang ingin ditanyakan atau diadukan.
-
-	\item Tekan tombol \textbf{Chat Agent} pada transaksi tersebut.
-
-	\item Sistem akan menampilkan formulir pembuatan tiket.
-
-	\item Masukkan subjek atau judul pengaduan.
-
-	\item Masukkan isi pesan yang ingin disampaikan kepada agent.
-
-	\item Tekan tombol kirim tiket.
-
-	\item Apabila berhasil, sistem akan membuat tiket dan membuka halaman percakapan.
-\end{enumerate}
-
-\subsection{Informasi Formulir Tiket}
-
-Formulir pembuatan tiket menyediakan dua informasi utama.
-
-\begin{table}[H]
-	\centering
-	\caption{Data formulir tiket pelanggan}
-	\label{tab:form-tiket-user}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Informasi} & \textbf{Keterangan}                                                \\
-		\hline
-		Subjek             & Judul atau topik pengaduan yang disampaikan pelanggan.             \\
-		\hline
-		Pesan              & Penjelasan mengenai pertanyaan, kendala, atau pengaduan pelanggan. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Subjek memiliki batas maksimal 100 karakter, sedangkan isi pesan memiliki batas maksimal 1.000 karakter.
-
-\subsection{Membuka Percakapan Tiket}
-
-Setelah tiket berhasil dibuat, aplikasi akan menyediakan tautan untuk membuka ruang percakapan.
-
-Halaman percakapan menampilkan:
-
-\begin{itemize}
-	\item Nomor tiket.
-	\item Subjek pengaduan.
-	\item Nomor pesanan terkait.
-	\item Informasi agent.
-	\item Tanggal pembuatan tiket.
-	\item Status tiket.
-	\item Riwayat pesan antara pelanggan dan agent.
-\end{itemize}
+Setelah berhasil, aplikasi membuat tiket dan membuka halaman percakapan.
 
 \subsection{Mengirim Pesan}
 
-Untuk mengirim pesan kepada agent:
+Halaman percakapan menampilkan nomor tiket, subjek, nomor pesanan, informasi agent, status, dan riwayat pesan.
 
-\begin{enumerate}
-	\item Buka halaman percakapan tiket.
+Masukkan pesan pada kolom balasan, kemudian tekan \textbf{Kirim Pesan}. Pesan akan disimpan dan ditampilkan berdasarkan urutan waktu.
 
-	\item Periksa riwayat percakapan sebelumnya.
+Apabila pesanan telah memiliki tiket aktif, gunakan tombol \textbf{Lanjut Chat} untuk membuka percakapan sebelumnya tanpa membuat tiket baru.
 
-	\item Masukkan pesan pada kolom balasan.
+\subsection{Status dan Penutupan Tiket}
 
-	\item Tekan tombol \textbf{Kirim Pesan}.
-
-	\item Sistem akan menyimpan pesan dan menampilkannya pada ruang percakapan.
-\end{enumerate}
-
-Pesan ditampilkan berdasarkan urutan waktu pengiriman.
-
-Apabila pelanggan mengirim pesan pada tiket yang masih berstatus \texttt{OPEN}, status tiket akan berubah menjadi \texttt{IN\_PROGRESS}.
-
-\subsection{Melanjutkan Tiket Aktif}
-
-Apabila pesanan telah memiliki tiket yang masih aktif, aplikasi akan menyediakan tombol \textbf{Lanjut Chat}.
-
-Pelanggan dapat menggunakan tombol tersebut untuk membuka kembali ruang percakapan yang telah dibuat sebelumnya.
-
-Dengan demikian, pelanggan tidak perlu membuat tiket baru untuk pesanan yang sama selama tiket sebelumnya masih aktif.
-
-\subsection{Status Tiket}
-
-Sistem menggunakan tiga status tiket.
+Tiket memiliki tiga status:
 
 \begin{table}[H]
 	\centering
-	\caption{Status tiket GalonKu}
+	\caption{Status tiket pelanggan}
 	\label{tab:status-tiket-user}
 	\begin{tabular}{|p{4cm}|p{10cm}|}
 		\hline
-		\textbf{Status} & \textbf{Keterangan}                                      \\
+		\textbf{Status}       & \textbf{Keterangan}                                  \\
 		\hline
-		OPEN            & Tiket baru dibuat dan menunggu proses penanganan.        \\
+		\texttt{OPEN}         & Tiket baru dibuat.                                   \\
 		\hline
-		IN\_PROGRESS    & Tiket sedang dalam proses komunikasi atau penanganan.    \\
+		\texttt{IN\_PROGRESS} & Tiket sedang ditangani atau dalam proses komunikasi. \\
 		\hline
-		CLOSED          & Tiket telah ditutup dan tidak dapat menerima pesan baru. \\
+		\texttt{CLOSED}       & Tiket telah ditutup dan tidak menerima pesan baru.   \\
 		\hline
 	\end{tabular}
 \end{table}
 
-\subsection{Menutup Tiket}
+Untuk menutup tiket, tekan tombol \textbf{Tutup Tiket} pada halaman percakapan dan setujui konfirmasi.
 
-Pelanggan dapat menutup tiket secara manual melalui halaman percakapan.
-
-Langkah-langkahnya:
-
-\begin{enumerate}
-	\item Buka ruang percakapan tiket.
-
-	\item Tekan tombol \textbf{Tutup Tiket}.
-
-	\item Sistem akan meminta konfirmasi.
-
-	\item Setujui tindakan penutupan apabila sudah tidak memerlukan komunikasi lebih lanjut.
-
-	\item Status tiket akan berubah menjadi \texttt{CLOSED}.
-\end{enumerate}
-
-Tiket yang telah ditutup tidak dapat digunakan untuk mengirim pesan baru. Apabila memerlukan bantuan kembali, pelanggan dapat membuat tiket baru dari halaman pesanan.
-
-Tiket yang tidak memiliki aktivitas selama 72 jam juga akan ditutup secara otomatis ketika proses pemeriksaan tiket dijalankan.
-
-\textit{Dokumentasi visual: Gambar 6.28 menampilkan formulir pembuatan tiket dan Gambar 6.29 menampilkan ruang percakapan pelanggan.}
+Tiket yang tidak memiliki aktivitas selama 72 jam juga dapat ditutup otomatis ketika halaman terkait menjalankan pemeriksaan tiket. Apabila tiket telah berstatus \texttt{CLOSED}, pelanggan perlu membuat tiket baru untuk melanjutkan komunikasi.
 
 \section{Logout}
 
-Logout merupakan proses mengakhiri sesi penggunaan akun GalonKu.
+Untuk mengakhiri penggunaan aplikasi, buka menu akun dan pilih \textbf{Logout} atau \textbf{Keluar}. Sistem akan mengakhiri session dan mengarahkan pengguna kembali ke halaman login.
 
-Fitur ini digunakan ketika pelanggan telah selesai menggunakan aplikasi atau ingin keluar dari akun.
-
-\subsection{Langkah-Langkah Logout}
-
-\begin{enumerate}
-	\item Buka menu navigasi akun.
-
-	\item Pilih menu \textbf{Logout} atau \textbf{Keluar}.
-
-	\item Sistem akan mengakhiri session pengguna.
-
-	\item Aplikasi akan mengarahkan kembali ke halaman login.
-\end{enumerate}
-
-Setelah proses logout berhasil, pelanggan harus melakukan autentikasi kembali apabila ingin menggunakan fitur yang memerlukan login.
-
-\textit{Dokumentasi visual: Gambar 6.30 menampilkan menu logout pada navigasi aplikasi.}
-
-\section{Ringkasan Penggunaan User}
-
-Berdasarkan seluruh fitur yang telah dijelaskan, aktivitas utama pelanggan dalam menggunakan GalonKu dapat dirangkum sebagai berikut.
-
-\begin{verbatim}
-Registrasi Akun
-      |
-      v
-     Login
-      |
-      v
-   Dashboard
-      |
-      v
-  Katalog Produk
-      |
-      v
-  Detail Produk
-      |
-      v
-   Keranjang
-      |
-      v
-  Gunakan Voucher
-      |
-      v
-   Checkout
-      |
-      v
-  Pembayaran Midtrans
-      |
-      v
-  Pesanan Dibuat
-      |
-      v
-  Konfirmasi Agent
-      |
-      v
-  Pesanan Diproses
-      |
-      v
-  Pengantaran
-      |
-      v
-    Selesai
-      |
-      +----> Invoice
-      |
-      +----> Riwayat
-      |
-      +----> Tiket Pengaduan
-      |
-      +----> Reminder Pembelian
-\end{verbatim}
-
-Selain proses pemesanan, pelanggan juga dapat mengelola profil dan mengajukan pendaftaran sebagai agent melalui fasilitas yang tersedia.
-
-Dengan demikian, seluruh fitur user pada GalonKu mendukung aktivitas pelanggan mulai dari pembuatan akun, pencarian produk, pemesanan, pembayaran, pemantauan transaksi, hingga komunikasi dengan pemilik depot.
+Setelah logout, pengguna harus melakukan login kembali untuk mengakses fitur yang memerlukan autentikasi.

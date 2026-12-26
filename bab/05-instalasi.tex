@@ -1,288 +1,70 @@
 
 \chapter{Instalasi dan Konfigurasi}
 
-\section{Persiapan Instalasi}
+\section{Kebutuhan Instalasi}
 
-Instalasi aplikasi GalonKu memerlukan lingkungan perangkat lunak yang mendukung pemrosesan PHP, pengelolaan database MySQL, dan komunikasi dengan layanan eksternal.
-
-Proses instalasi dapat dilakukan melalui dua lingkungan, yaitu lingkungan lokal untuk pengembangan dan pengujian serta lingkungan server untuk deployment aplikasi agar dapat diakses melalui jaringan.
-
-Sebelum memulai instalasi, pastikan source code aplikasi telah tersedia dan seluruh komponen pendukung telah disiapkan.
-
-Secara umum, tahapan instalasi GalonKu meliputi:
-
-\begin{enumerate}
-	\item Menyiapkan sistem operasi dan perangkat lunak server.
-	\item Menyiapkan PHP dan ekstensi yang diperlukan.
-	\item Menyiapkan database MySQL.
-	\item Menempatkan source code pada direktori web server.
-	\item Mengimpor struktur dan data database.
-	\item Mengatur koneksi database.
-	\item Memastikan dependency Composer tersedia.
-	\item Mengatur konfigurasi Midtrans.
-	\item Mengatur konfigurasi Cloudinary.
-	\item Mengonfigurasi web server.
-	\item Menjalankan dan menguji aplikasi.
-\end{enumerate}
-
-\section{Kebutuhan Server}
-
-Aplikasi GalonKu membutuhkan beberapa komponen perangkat lunak agar dapat dijalankan.
-
-Berikut merupakan kebutuhan dasar lingkungan server.
+Sebelum menjalankan GalonKu, siapkan komponen berikut:
 
 \begin{table}[H]
 	\centering
-	\caption{Kebutuhan perangkat lunak server}
-	\label{tab:kebutuhan-server-instalasi}
-	\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
+	\caption{Kebutuhan instalasi GalonKu}
+	\label{tab:kebutuhan-instalasi}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Komponen} & \textbf{Kebutuhan}    & \textbf{Fungsi}                                    \\
+		\textbf{Komponen} & \textbf{Kebutuhan}                                           \\
 		\hline
-		Sistem operasi    & Linux atau Windows    & Menyediakan lingkungan untuk menjalankan aplikasi. \\
+		Sistem Operasi    & Linux atau Windows.                                          \\
 		\hline
-		Web server        & Apache atau Nginx     & Menangani request HTTP dan menjalankan PHP.        \\
+		Web Server        & Apache atau Nginx untuk deployment.                          \\
 		\hline
-		PHP               & Versi 8.4.x           & Menjalankan logika backend aplikasi.               \\
+		PHP               & Versi 8.4.x sebagai acuan metadata proyek.                   \\
 		\hline
-		DBMS              & MySQL 8.0.x           & Menyimpan data aplikasi.                           \\
+		Ekstensi PHP      & MySQLi, cURL, JSON, OpenSSL, dan ekstensi pendukung lainnya. \\
 		\hline
-		Composer          & Versi yang kompatibel & Mengelola dependency PHP.                          \\
+		DBMS              & MySQL 8.0.x.                                                 \\
 		\hline
-		Browser           & Browser modern        & Mengakses aplikasi melalui antarmuka web.          \\
+		Composer          & Untuk mengelola dependency PHP apabila diperlukan.           \\
 		\hline
-		Internet          & Koneksi aktif         & Menghubungkan aplikasi dengan layanan eksternal.   \\
+		Browser           & Browser modern dengan JavaScript aktif.                      \\
+		\hline
+		Internet          & Untuk mengakses Midtrans, Cloudinary, dan CDN.               \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Versi PHP dan MySQL tersebut merupakan acuan lingkungan yang tercatat pada metadata proyek. Penggunaan versi yang sesuai dianjurkan agar struktur database dan dependency aplikasi dapat berjalan dengan kompatibilitas yang diharapkan.
-
-\subsection{Kebutuhan Ekstensi PHP}
-
-Selain instalasi PHP, beberapa ekstensi harus tersedia.
-
-\begin{table}[H]
-	\centering
-	\caption{Ekstensi PHP yang diperlukan}
-	\label{tab:ekstensi-php-instalasi}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Ekstensi} & \textbf{Keterangan}                                                     \\
-		\hline
-		mysqli            & Menghubungkan PHP dengan database MySQL.                                \\
-		\hline
-		curl              & Mendukung komunikasi HTTP ke layanan eksternal.                         \\
-		\hline
-		json              & Mengelola pertukaran data dalam format JSON.                            \\
-		\hline
-		openssl           & Mendukung operasi kriptografi dan komunikasi SSL/TLS.                   \\
-		\hline
-		mbstring          & Menyediakan fungsi pengolahan string multibyte yang digunakan aplikasi. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Ekstensi tersebut dapat diperiksa melalui terminal menggunakan perintah:
-
-\begin{verbatim}
-php -m
-\end{verbatim}
-
-Pastikan ekstensi yang diperlukan muncul dalam daftar modul PHP.
-
-Untuk memeriksa versi PHP yang digunakan:
-
-\begin{verbatim}
-php -v
-\end{verbatim}
-
-Untuk memeriksa versi MySQL:
-
-\begin{verbatim}
-mysql --version
-\end{verbatim}
-
-\section{Kebutuhan Database}
-
-Database merupakan komponen utama yang digunakan untuk menyimpan informasi aplikasi GalonKu.
-
-Database yang digunakan bernama \texttt{db\_toko} dan menggunakan MySQL 8.0.
-
-Sebelum memulai instalasi, pastikan:
-
-\begin{enumerate}
-	\item MySQL Server telah terpasang.
-	\item Service MySQL dapat dijalankan.
-	\item Pengguna memiliki akses untuk membuat database.
-	\item File dump SQL GalonKu telah disiapkan.
-	\item Database menggunakan character set dan collation yang sesuai dengan dump.
-\end{enumerate}
-
-File dump SQL yang digunakan untuk instalasi berasal dari struktur database GalonKu. File tersebut perlu disediakan secara terpisah karena tidak terdapat dalam arsip source code.
+Versi PHP dan MySQL merupakan acuan berdasarkan metadata proyek. DNS hanya diperlukan apabila aplikasi menggunakan domain publik, sedangkan FTP atau SFTP bersifat opsional untuk pemindahan file ke server.
 
 \section{Persiapan Source Code}
 
-Source code GalonKu diperoleh dalam bentuk arsip yang berisi direktori aplikasi, file PHP, aset gambar, dan dependency Composer.
+Ekstrak arsip source code GalonKu ke direktori kerja. Pastikan direktori utama aplikasi memiliki komponen berikut:
 
-Lakukan langkah berikut untuk menyiapkan source code.
+\begin{itemize}
+	\item \texttt{action/}, \texttt{admin/}, \texttt{agent/}, dan \texttt{user/}: halaman dan proses aplikasi.
+	\item \texttt{layout/} dan \texttt{poto/}: komponen tampilan dan aset gambar.
+	\item \texttt{vendor/}: dependency PHP.
+	\item \texttt{koneksi.php}: konfigurasi koneksi database.
+	\item \texttt{composer.json} dan \texttt{composer.lock}: konfigurasi dependency.
+\end{itemize}
 
-\begin{enumerate}
-	\item Siapkan arsip source code GalonKu.
-	\item Ekstrak arsip ke komputer.
-	\item Pastikan direktori utama aplikasi tersedia.
-	\item Periksa keberadaan direktori \texttt{vendor}.
-	\item Siapkan file konfigurasi layanan eksternal.
-	\item Siapkan file dump SQL database.
-\end{enumerate}
-
-Struktur direktori hasil ekstraksi secara umum adalah sebagai berikut.
-
-\begin{verbatim}
-galonku/
-|
-|-- action/
-|-- admin/
-|-- agent/
-|-- user/
-|-- layout/
-|-- poto/
-|-- vendor/
-|
-|-- koneksi.php
-|-- login.php
-|-- register.php
-|-- registerdepot.php
-|-- media_helper.php
-|-- migrate_cloudinary.php
-|-- composer.json
-`-- composer.lock
-\end{verbatim}
-
-Direktori \texttt{vendor} pada arsip proyek sudah berisi dependency Midtrans PHP SDK. Apabila direktori tersebut tidak tersedia atau dependency perlu dipasang kembali, proses instalasi dapat dilakukan menggunakan Composer.
-
-\section{Instalasi Web Server}
-
-Web server digunakan untuk menerima request dari browser dan menjalankan file PHP pada aplikasi GalonKu.
-
-Aplikasi dapat dijalankan menggunakan Apache atau Nginx. Untuk instalasi lokal, PHP juga menyediakan web server bawaan yang dapat digunakan untuk pengembangan dan pengujian.
-
-\subsection{Menggunakan PHP Built-in Development Server}
-
-PHP menyediakan web server bawaan yang dapat digunakan tanpa memasang Apache atau Nginx.
-
-Metode ini dapat digunakan untuk menjalankan GalonKu dalam lingkungan lokal.
-
-Langkah-langkahnya:
+Siapkan juga tiga file yang tidak disertakan dalam arsip source code:
 
 \begin{enumerate}
-	\item Buka terminal.
-	\item Masuk ke direktori utama GalonKu.
-	\item Pastikan PHP telah terpasang.
-	\item Jalankan server bawaan PHP.
+	\item Dump SQL database untuk membuat dan mengisi database \texttt{db\_toko}.
+	\item \texttt{midtrans\_config.php} untuk konfigurasi pembayaran.
+	\item \texttt{cloudinary\_config.php} untuk konfigurasi penyimpanan gambar.
 \end{enumerate}
 
-Perintah untuk menjalankan aplikasi:
+\section{Instalasi Database}
 
-\begin{verbatim}
-cd /lokasi/galonku
+GalonKu menggunakan database MySQL dengan nama \texttt{db\_toko}.
 
-php -S 127.0.0.1:8000
-\end{verbatim}
-
-Apabila server berhasil dijalankan, terminal akan menampilkan informasi bahwa development server sedang aktif.
-
-Buka browser dan akses alamat:
-
-\begin{verbatim}
-http://127.0.0.1:8000
-\end{verbatim}
-
-Untuk menghentikan server, tekan kombinasi tombol \texttt{Ctrl+C} pada terminal.
-
-PHP Built-in Development Server ditujukan untuk kebutuhan pengembangan dan pengujian lokal. Penggunaan pada deployment publik tidak direkomendasikan.
-
-\subsection{Menggunakan Apache}
-
-Apache merupakan salah satu web server yang dapat digunakan untuk menjalankan aplikasi PHP.
-
-Pada lingkungan Linux, direktori aplikasi dapat ditempatkan di dalam document root Apache.
-
-Contoh lokasi direktori:
-
-\begin{verbatim}
-/var/www/html/galonku/
-\end{verbatim}
-
-Langkah instalasinya:
-
-\begin{enumerate}
-	\item Pastikan Apache telah terpasang.
-	\item Pastikan PHP dan ekstensi MySQLi tersedia.
-	\item Tempatkan direktori GalonKu pada document root Apache.
-	\item Pastikan Apache dapat membaca file aplikasi.
-	\item Jalankan service Apache.
-	\item Buka browser dan akses aplikasi.
-\end{enumerate}
-
-Pada sistem Linux yang menggunakan systemd, service Apache umumnya dapat dijalankan dengan:
-
-\begin{verbatim}
-sudo systemctl start httpd
-\end{verbatim}
-
-Untuk memeriksa status service:
-
-\begin{verbatim}
-sudo systemctl status httpd
-\end{verbatim}
-
-Nama service dapat berbeda bergantung pada distribusi Linux yang digunakan. Pada beberapa sistem, Apache menggunakan nama service \texttt{apache2}.
-
-Setelah Apache berjalan, aplikasi dapat diakses melalui:
-
-\begin{verbatim}
-http://localhost/galonku/
-\end{verbatim}
-
-\subsection{Menggunakan Nginx}
-
-Nginx juga dapat digunakan sebagai web server untuk GalonKu.
-
-Berbeda dengan Apache yang dapat menggunakan modul PHP tertentu, Nginx umumnya meneruskan pemrosesan file PHP kepada PHP-FPM.
-
-Persiapan yang diperlukan meliputi:
-
-\begin{enumerate}
-	\item Memasang Nginx.
-	\item Memasang PHP-FPM.
-	\item Memastikan ekstensi PHP yang diperlukan telah tersedia.
-	\item Mengatur document root menuju direktori GalonKu.
-	\item Mengatur pemrosesan file PHP melalui PHP-FPM.
-	\item Menjalankan service Nginx dan PHP-FPM.
-\end{enumerate}
-
-Document root harus mengarah ke direktori utama aplikasi karena struktur source code GalonKu tidak menggunakan direktori khusus bernama \texttt{public} sebagai document root.
-
-Konfigurasi Nginx harus disesuaikan dengan lokasi instalasi PHP-FPM dan direktori aplikasi pada server yang digunakan.
-
-\section{Instalasi dan Konfigurasi Database}
-
-Setelah web server dan MySQL tersedia, tahap berikutnya adalah membuat database dan mengimpor struktur serta data GalonKu.
-
-Proses ini dapat dilakukan melalui phpMyAdmin atau MySQL client.
-
-\subsection{Membuat Database}
-
-Jalankan MySQL Server, kemudian masuk menggunakan akun database yang memiliki hak untuk membuat database.
-
-Contoh menggunakan terminal:
+Buat database melalui MySQL client:
 
 \begin{verbatim}
 mysql -u root -p
 \end{verbatim}
 
-Setelah berhasil masuk ke MySQL, buat database dengan perintah:
+Jalankan perintah SQL berikut:
 
 \begin{verbatim}
 CREATE DATABASE db_toko
@@ -290,101 +72,26 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_0900_ai_ci;
 \end{verbatim}
 
-Pilih database yang baru dibuat:
-
-\begin{verbatim}
-USE db_toko;
-\end{verbatim}
-
-Database \texttt{db\_toko} sekarang siap digunakan untuk proses impor.
-
-\subsection{Mengimpor Database}
-
-Siapkan file SQL yang berisi struktur dan data database GalonKu.
-
-Simpan dump SQL dengan nama:
-
-\begin{verbatim}
-db_toko.sql
-\end{verbatim}
-
-Apabila menggunakan MySQL client, jalankan perintah berikut dari terminal:
+Siapkan dump SQL GalonKu, kemudian impor melalui terminal:
 
 \begin{verbatim}
 mysql -u root -p db_toko < db_toko.sql
 \end{verbatim}
 
-Perintah tersebut akan membaca isi file SQL dan menjalankannya pada database \texttt{db\_toko}.
-
-Selain melalui terminal, impor juga dapat dilakukan melalui phpMyAdmin dengan langkah berikut:
-
-\begin{enumerate}
-	\item Buka phpMyAdmin melalui browser.
-	\item Pilih database \texttt{db\_toko}.
-	\item Buka menu Import.
-	\item Pilih file \texttt{db\_toko.sql}.
-	\item Pastikan format impor menggunakan SQL.
-	\item Jalankan proses impor.
-	\item Tunggu hingga proses selesai.
-\end{enumerate}
-
-\subsection{Verifikasi Database}
-
-Setelah proses impor selesai, periksa apakah seluruh tabel telah berhasil dibuat.
-
-Jalankan perintah:
+Periksa hasil impor:
 
 \begin{verbatim}
 USE db_toko;
-
 SHOW TABLES;
 \end{verbatim}
 
-Database GalonKu memiliki sebelas tabel utama sebagai berikut:
+Pastikan seluruh 11 tabel berhasil dibuat, yaitu \texttt{users}, \texttt{role}, \texttt{agent\_requests}, \texttt{product}, \texttt{orders}, \texttt{order\_detail}, \texttt{vouchers}, \texttt{tickets}, \texttt{ticket\_messages}, \texttt{reminder}, dan \texttt{history}.
 
-\begin{verbatim}
-agent_requests
-history
-orders
-order_detail
-product
-reminder
-role
-tickets
-ticket_messages
-users
-vouchers
-\end{verbatim}
+\section{Konfigurasi Database}
 
-Periksa juga data awal pada tabel role:
+Pengaturan koneksi terdapat pada file \texttt{koneksi.php}.
 
-\begin{verbatim}
-SELECT * FROM role;
-\end{verbatim}
-
-Data role yang digunakan aplikasi terdiri atas:
-
-\begin{itemize}
-	\item \texttt{user}
-	\item \texttt{agent}
-	\item \texttt{admin}
-\end{itemize}
-
-Dengan demikian, database telah tersedia dan dapat digunakan oleh aplikasi.
-
-\section{Konfigurasi Koneksi Database}
-
-Setelah database dibuat dan diimpor, aplikasi perlu dihubungkan dengan database MySQL.
-
-Pengaturan koneksi berada pada file:
-
-\begin{verbatim}
-koneksi.php
-\end{verbatim}
-
-File tersebut menggunakan ekstensi MySQLi untuk membuat koneksi.
-
-Konfigurasi koneksi pada source code yang diberikan adalah sebagai berikut.
+Sesuaikan parameter koneksi dengan akun MySQL yang digunakan:
 
 \begin{verbatim}
 <?php
@@ -393,520 +100,137 @@ date_default_timezone_set('Asia/Jakarta');
 
 $koneksi = mysqli_connect(
     'localhost',
-    'root',
-    '',
-    'db_toko'
-) or die ('Koneksi Gagal');
-
-?>
-\end{verbatim}
-
-Parameter koneksi memiliki fungsi sebagai berikut.
-
-\begin{table}[H]
-	\centering
-	\caption{Parameter koneksi database}
-	\label{tab:parameter-koneksi}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Parameter} & \textbf{Keterangan}                                                           \\
-		\hline
-		Hostname           & Alamat server database, pada konfigurasi awal menggunakan \texttt{localhost}. \\
-		\hline
-		Username           & Nama akun database yang digunakan untuk koneksi.                              \\
-		\hline
-		Password           & Password akun database.                                                       \\
-		\hline
-		Database           & Nama database yang digunakan, yaitu \texttt{db\_toko}.                        \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Apabila menggunakan konfigurasi database yang berbeda, parameter koneksi pada file tersebut perlu disesuaikan.
-
-Contoh apabila database menggunakan akun khusus:
-
-\begin{verbatim}
-$koneksi = mysqli_connect(
-    'localhost',
     'galonku_user',
     'password_database',
     'db_toko'
 );
+
+?>
 \end{verbatim}
 
-Zona waktu aplikasi diatur menggunakan \texttt{Asia/Jakarta} agar informasi waktu pada proses aplikasi mengikuti zona waktu Indonesia bagian barat.
+Gunakan username dan password database yang sesuai dengan lingkungan instalasi. Untuk deployment, gunakan akun database khusus dengan hak akses terbatas, bukan akun \texttt{root} tanpa password.
 
-\section{Instalasi Dependency Composer}
+\section{Instalasi Dependency}
 
-Composer digunakan untuk mengelola library PHP yang dibutuhkan oleh GalonKu.
+GalonKu menggunakan Composer untuk mengelola Midtrans PHP SDK versi 2.6.2.
 
-Dependency utama yang digunakan dalam proyek adalah Midtrans PHP SDK dengan nama package:
-
-\begin{verbatim}
-midtrans/midtrans-php
-\end{verbatim}
-
-Versi yang tercatat dalam file \texttt{composer.lock} adalah 2.6.2.
-
-Pada arsip source code GalonKu, direktori \texttt{vendor} telah disertakan sehingga dependency sudah tersedia.
-
-Apabila direktori \texttt{vendor} tidak tersedia atau perlu dipasang kembali, pastikan Composer telah terpasang dan jalankan perintah:
+Apabila direktori \texttt{vendor/} belum tersedia, jalankan perintah berikut dari direktori utama aplikasi:
 
 \begin{verbatim}
 composer install
 \end{verbatim}
 
-Composer akan membaca file \texttt{composer.json} dan \texttt{composer.lock}, kemudian memasang dependency sesuai versi yang telah dikunci.
-
-Untuk memeriksa dependency yang terpasang, jalankan:
-
-\begin{verbatim}
-composer show
-\end{verbatim}
-
-Setelah proses instalasi berhasil, file autoload Composer dapat ditemukan pada:
+Pastikan file berikut tersedia setelah instalasi:
 
 \begin{verbatim}
 vendor/autoload.php
 \end{verbatim}
 
-File tersebut digunakan untuk memuat class dari library yang telah dipasang.
+Apabila direktori \texttt{vendor/} sudah tersedia dan dependency berfungsi, tahap instalasi ulang tidak diperlukan.
 
-\section{Konfigurasi Midtrans}
+\section{Konfigurasi Layanan Eksternal}
 
-Midtrans digunakan sebagai layanan payment gateway dalam proses pembayaran transaksi GalonKu.
+GalonKu menggunakan Midtrans untuk pembayaran dan Cloudinary untuk penyimpanan gambar. Kedua layanan memerlukan akun dan kredensial masing-masing.
 
-Aplikasi menggunakan Midtrans Snap untuk menghasilkan token pembayaran dan menampilkan antarmuka pembayaran kepada pelanggan.
+\subsection{Midtrans}
 
-Sebelum mengonfigurasi integrasi, siapkan akun Midtrans dan kredensial pembayaran yang diperlukan.
+Buat atau siapkan akun Midtrans, kemudian ambil kredensial Sandbox berupa Server Key dan Client Key.
 
-Informasi yang dibutuhkan meliputi:
+Buat file \texttt{midtrans\_config.php} pada direktori utama aplikasi. Isi konfigurasi harus menyediakan pengaturan Midtrans PHP SDK dan Client Key sesuai kredensial yang digunakan.
 
-\begin{enumerate}
-	\item Server Key.
-	\item Client Key.
-	\item Lingkungan pembayaran Sandbox atau Production.
-\end{enumerate}
-
-\subsection{Menyiapkan Kredensial Midtrans}
-
-Langkah yang perlu dilakukan:
-
-\begin{enumerate}
-	\item Siapkan akun pada layanan Midtrans.
-	\item Buka dashboard pengelolaan akun.
-	\item Pilih lingkungan Sandbox untuk pengujian.
-	\item Buka bagian konfigurasi atau pengaturan akses API.
-	\item Ambil nilai Server Key dan Client Key pada lingkungan yang dipilih.
-	\item Simpan kredensial tersebut untuk digunakan pada file konfigurasi aplikasi.
-\end{enumerate}
-
-Kredensial Sandbox digunakan untuk pengujian pembayaran dan tidak sama dengan kredensial Production.
-
-\subsection{Membuat File Konfigurasi Midtrans}
-
-Pada source code GalonKu terdapat pemanggilan file:
+Pengaturan lingkungan Sandbox menggunakan:
 
 \begin{verbatim}
-midtrans_config.php
-\end{verbatim}
-
-File tersebut tidak disertakan dalam arsip source code karena dikecualikan melalui konfigurasi \texttt{.gitignore}.
-
-Buat file \texttt{midtrans\_config.php} pada direktori utama GalonKu.
-
-Contoh konfigurasi untuk lingkungan Sandbox:
-
-\begin{verbatim}
-<?php
-
-require_once __DIR__ . '/vendor/autoload.php';
-
-\Midtrans\Config::$serverKey = 'SERVER_KEY_ANDA';
-\Midtrans\Config::$clientKey = 'CLIENT_KEY_ANDA';
 \Midtrans\Config::$isProduction = false;
-
-define(
-    'MIDTRANS_CLIENT_KEY',
-    'CLIENT_KEY_ANDA'
-);
-
-?>
 \end{verbatim}
 
-Ganti nilai \texttt{SERVER\_KEY\_ANDA} dan \texttt{CLIENT\_KEY\_ANDA} dengan kredensial Sandbox yang diperoleh dari dashboard Midtrans.
-
-Konfigurasi tersebut digunakan untuk:
-
-\begin{itemize}
-	\item Menghubungkan aplikasi PHP dengan Midtrans.
-	\item Menghasilkan Snap Token melalui Midtrans PHP SDK.
-	\item Menyediakan Client Key untuk Midtrans Snap JavaScript.
-	\item Memverifikasi notifikasi pembayaran melalui Server Key.
-\end{itemize}
-
-Jangan membagikan Server Key kepada pengguna atau mencantumkannya pada dokumentasi publik.
-
-\subsection{Konfigurasi Midtrans Snap JavaScript}
-
-GalonKu memuat library Midtrans Snap JavaScript pada halaman checkout.
-
-Alamat yang digunakan dalam source code saat ini adalah:
+Endpoint pembayaran yang digunakan pada lingkungan Sandbox:
 
 \begin{verbatim}
 https://app.sandbox.midtrans.com/snap/snap.js
 \end{verbatim}
 
-Client Key dimasukkan melalui atribut \texttt{data-client-key}.
-
-Library tersebut digunakan untuk menampilkan antarmuka pembayaran ketika pelanggan melanjutkan transaksi dari halaman checkout.
-
-\subsection{Konfigurasi Webhook}
-
-Webhook digunakan untuk menerima notifikasi transaksi yang dikirim oleh server Midtrans.
-
-File yang digunakan adalah:
-
-\begin{verbatim}
-action/midtrans_webhook.php
-\end{verbatim}
-
-Pada dashboard Midtrans, atur alamat notifikasi pembayaran menuju endpoint tersebut.
-
-Contoh alamat endpoint untuk deployment publik:
+Konfigurasikan notifikasi pembayaran pada dashboard Midtrans menuju endpoint:
 
 \begin{verbatim}
 https://domain-aplikasi/action/midtrans_webhook.php
 \end{verbatim}
 
-Pastikan domain dapat diakses oleh server Midtrans melalui HTTPS dan endpoint tersebut dapat menerima request notifikasi.
+Gunakan domain dan HTTPS yang dapat dijangkau oleh server Midtrans. Kredensial Production dan endpoint pembayarannya harus disesuaikan ketika aplikasi akan digunakan secara nyata.
 
-Aplikasi menggunakan Server Key untuk memeriksa signature notifikasi sebelum memperbarui status pesanan.
+\subsection{Cloudinary}
 
-\subsection{Peralihan ke Lingkungan Production}
+Siapkan akun Cloudinary dan kredensial berikut:
 
-Pengujian awal dilakukan menggunakan lingkungan Sandbox.
-
-Apabila aplikasi akan dipindahkan ke lingkungan Production, beberapa penyesuaian diperlukan:
-
-\begin{enumerate}
-	\item Gunakan Server Key dan Client Key Production.
-	\item Ubah konfigurasi \texttt{Midtrans\textbackslash{}Config::\$isProduction} menjadi \texttt{true}.
-	\item Sesuaikan alamat Snap JavaScript pada source code checkout ke endpoint Production Midtrans.
-	\item Pastikan URL webhook Production telah dikonfigurasi.
-	\item Lakukan pengujian kembali menggunakan transaksi pada lingkungan yang sesuai.
-\end{enumerate}
-
-Lingkungan Sandbox dan Production menggunakan kredensial serta endpoint yang berbeda.
-
-\section{Konfigurasi Cloudinary}
-
-Cloudinary digunakan untuk menyimpan gambar produk dan foto profil pengguna.
-
-Aplikasi mengunggah gambar ke layanan Cloudinary, kemudian menyimpan URL dan \textit{public ID} gambar ke dalam database.
-
-Sebelum melakukan konfigurasi, siapkan informasi akun Cloudinary yang meliputi:
-
-\begin{enumerate}
+\begin{itemize}
 	\item Cloud Name.
 	\item API Key.
 	\item API Secret.
-\end{enumerate}
-
-\subsection{Menyiapkan Akun Cloudinary}
-
-Langkah persiapan:
-
-\begin{enumerate}
-	\item Siapkan akun Cloudinary.
-	\item Buka dashboard akun.
-	\item Temukan informasi Cloud Name.
-	\item Catat API Key.
-	\item Siapkan API Secret.
-	\item Gunakan informasi tersebut untuk menghubungkan aplikasi dengan Cloudinary.
-\end{enumerate}
-
-\subsection{Membuat File Konfigurasi Cloudinary}
-
-Aplikasi membutuhkan file konfigurasi:
-
-\begin{verbatim}
-cloudinary_config.php
-\end{verbatim}
-
-File tersebut tidak disertakan dalam arsip source code karena dikecualikan melalui \texttt{.gitignore}.
-
-Buat file tersebut pada direktori utama GalonKu dan sediakan konfigurasi Cloudinary berdasarkan kredensial akun yang digunakan.
-
-Konfigurasi harus menyediakan fungsi yang digunakan oleh source code aplikasi, yaitu:
-
-\begin{itemize}
-	\item \texttt{cloudinary\_upload\_webp()}: Mengunggah gambar dan menghasilkan URL serta \textit{public ID} aset.
-	\item \texttt{cloudinary\_destroy()}: Menghapus aset gambar berdasarkan \textit{public ID}.
 \end{itemize}
 
-Pastikan kedua fungsi tersebut tersedia sebelum menggunakan fitur pengelolaan gambar produk, foto profil, dan migrasi media.
+Buat file \texttt{cloudinary\_config.php} pada direktori utama aplikasi. File tersebut harus menyediakan konfigurasi dan fungsi yang dibutuhkan source code, yaitu \texttt{cloudinary\_upload\_webp()} dan \texttt{cloudinary\_destroy()}.
 
-\subsection{Pengelolaan Gambar Produk}
-
-Gambar produk dikelola melalui halaman:
-
-\begin{verbatim}
-agent/produk.php
-\end{verbatim}
-
-Ketika agent menambahkan atau mengubah produk, gambar dapat diunggah ke Cloudinary.
-
-Berdasarkan implementasi aplikasi, format gambar yang diterima meliputi:
-
-\begin{itemize}
-	\item JPG.
-	\item JPEG.
-	\item PNG.
-	\item WEBP.
-\end{itemize}
-
-Ukuran maksimum file gambar produk adalah 5 MB.
-
-Gambar diunggah menggunakan fungsi \texttt{cloudinary\_upload\_webp()} dan disimpan dalam folder aset:
-
-\begin{verbatim}
-pbl/products
-\end{verbatim}
-
-\subsection{Pengelolaan Foto Profil}
-
-Foto profil dikelola melalui proses pembaruan profil pengguna.
-
-File proses yang digunakan adalah:
-
-\begin{verbatim}
-action/updateprofile.php
-\end{verbatim}
-
-Format gambar yang diterima meliputi JPG, JPEG, PNG, dan WEBP, dengan batas ukuran maksimum 2 MB.
-
-Foto profil diunggah ke folder aset:
-
-\begin{verbatim}
-pbl/users
-\end{verbatim}
-
-\subsection{Migrasi Gambar Lokal}
-
-GalonKu menyediakan file:
-
-\begin{verbatim}
-migrate_cloudinary.php
-\end{verbatim}
-
-File ini digunakan untuk memindahkan gambar lokal yang telah tersedia ke Cloudinary.
-
-Proses migrasi meliputi gambar utama aplikasi, gambar produk, dan foto profil. Setelah proses berhasil, informasi gambar pada database diperbarui menggunakan URL dan \textit{public ID} yang diperoleh dari Cloudinary.
-
-Migrasi hanya perlu dilakukan ketika memang diperlukan untuk memindahkan media yang masih tersimpan secara lokal. Proses ini bukan bagian dari langkah rutin setiap kali aplikasi dijalankan.
-
-\section{Konfigurasi Web Server}
-
-Setelah database, dependency, dan konfigurasi layanan eksternal tersedia, langkah berikutnya adalah mengatur web server agar dapat melayani permintaan aplikasi.
-
-\subsection{Penempatan Direktori Aplikasi}
-
-Pastikan direktori GalonKu ditempatkan pada lokasi yang dapat diakses oleh web server.
-
-Contoh lokasi untuk Apache:
-
-\begin{verbatim}
-/var/www/html/galonku/
-\end{verbatim}
-
-Document root untuk konfigurasi web server harus mengarah ke direktori utama GalonKu karena source code menggunakan direktori \texttt{user}, \texttt{agent}, \texttt{admin}, dan \texttt{action} sebagai bagian dari URL aplikasi.
-
-\subsection{Konfigurasi Hak Akses File}
-
-Pastikan web server mempunyai hak akses untuk membaca source code aplikasi.
-
-Direktori dan file yang memerlukan akses tulis harus disesuaikan dengan kebutuhan proses aplikasi, termasuk kebutuhan upload sementara PHP.
-
-Pengaturan hak akses sebaiknya mengikuti pengguna dan grup service web server yang digunakan.
-
-\subsection{Konfigurasi PHP Upload}
-
-Aplikasi menerima upload gambar melalui formulir profil dan pengelolaan produk.
-
-Pengaturan PHP berikut perlu disesuaikan agar proses upload dapat berjalan:
-
-\begin{verbatim}
-file_uploads = On
-upload_max_filesize = 5M
-post_max_size = 8M
-\end{verbatim}
-
-Pengaturan tersebut menyediakan batas upload yang sesuai dengan kebutuhan gambar produk dan profil.
-
-Setelah mengubah konfigurasi PHP, muat ulang service web server atau PHP-FPM sesuai lingkungan instalasi yang digunakan.
-
-\section{Konfigurasi Domain dan DNS}
-
-Penggunaan DNS diperlukan apabila aplikasi akan diakses melalui nama domain pada server publik.
-
-Pada instalasi lokal, pengguna dapat langsung mengakses aplikasi menggunakan \texttt{localhost} atau alamat loopback tanpa konfigurasi DNS publik.
-
-Untuk deployment menggunakan domain, lakukan langkah berikut:
-
-\begin{enumerate}
-	\item Siapkan domain yang akan digunakan.
-	\item Siapkan server dengan alamat IP publik.
-	\item Buat DNS record yang mengarahkan domain ke IP server.
-	\item Konfigurasikan virtual host Apache atau server block Nginx.
-	\item Pastikan domain mengarah ke direktori aplikasi.
-	\item Uji akses domain melalui browser.
-\end{enumerate}
-
-DNS berfungsi menerjemahkan nama domain menjadi alamat IP server sehingga pengguna tidak perlu memasukkan alamat IP secara langsung.
-
-\section{Konfigurasi HTTPS}
-
-Untuk deployment publik, aplikasi sebaiknya diakses menggunakan HTTPS.
-
-HTTPS menggunakan sertifikat TLS untuk melindungi komunikasi antara browser dan server.
-
-Tahapan konfigurasi meliputi:
-
-\begin{enumerate}
-	\item Menyiapkan domain yang telah mengarah ke server.
-	\item Memasang sertifikat TLS pada web server.
-	\item Mengaktifkan akses HTTPS.
-	\item Memastikan halaman aplikasi dapat dibuka melalui alamat HTTPS.
-	\item Memperbarui URL webhook Midtrans menggunakan alamat HTTPS.
-\end{enumerate}
-
-Penggunaan HTTPS membantu melindungi pertukaran informasi selama pengguna mengakses aplikasi dan melakukan aktivitas transaksi.
+Cloudinary digunakan untuk mengelola gambar produk dan foto profil pengguna. Jangan menyimpan kredensial layanan eksternal dalam repository publik.
 
 \section{Menjalankan Aplikasi}
 
-Setelah seluruh komponen selesai dikonfigurasi, aplikasi GalonKu dapat dijalankan.
+Untuk pengembangan dan pengujian lokal, GalonKu dapat dijalankan menggunakan PHP Built-in Development Server.
 
-Pastikan beberapa kondisi berikut telah terpenuhi:
-
-\begin{enumerate}
-	\item Web server telah berjalan.
-	\item PHP dapat menjalankan file aplikasi.
-	\item Database MySQL telah berjalan.
-	\item Database \texttt{db\_toko} telah diimpor.
-	\item File \texttt{koneksi.php} telah disesuaikan.
-	\item Direktori \texttt{vendor} tersedia.
-	\item File \texttt{midtrans\_config.php} telah disiapkan.
-	\item File \texttt{cloudinary\_config.php} telah disiapkan.
-\end{enumerate}
-
-Untuk lingkungan lokal menggunakan PHP Built-in Development Server, jalankan:
+Masuk ke direktori utama aplikasi:
 
 \begin{verbatim}
 cd /lokasi/galonku
+\end{verbatim}
 
+Jalankan server:
+
+\begin{verbatim}
 php -S 127.0.0.1:8000
 \end{verbatim}
 
-Kemudian akses aplikasi melalui browser:
+Buka browser dan akses:
 
 \begin{verbatim}
 http://127.0.0.1:8000
 \end{verbatim}
 
-Untuk lingkungan Apache lokal, akses alamat sesuai dengan nama direktori aplikasi:
+Tekan \texttt{Ctrl+C} pada terminal untuk menghentikan server.
 
-\begin{verbatim}
-http://localhost/galonku/
-\end{verbatim}
+Untuk deployment publik, tempatkan aplikasi pada server Apache atau Nginx dengan PHP yang sesuai. Konfigurasikan document root, PHP, database, dan HTTPS sebelum aplikasi diakses melalui domain.
 
-Sementara itu, pada deployment publik, aplikasi dapat diakses menggunakan domain yang telah dikonfigurasi.
+PHP Built-in Development Server hanya digunakan untuk pengembangan dan pengujian lokal, bukan sebagai web server production.
 
 \section{Verifikasi Instalasi}
 
-Setelah aplikasi berhasil dijalankan, lakukan pengujian untuk memastikan setiap komponen utama telah berfungsi.
+Setelah aplikasi dijalankan, lakukan pemeriksaan berikut:
 
-Verifikasi dilakukan terhadap halaman aplikasi, koneksi database, autentikasi, katalog, transaksi, dan integrasi layanan eksternal.
+\begin{table}[H]
+	\centering
+	\caption{Verifikasi instalasi GalonKu}
+	\label{tab:verifikasi-instalasi}
+	\begin{tabular}{|p{4cm}|p{9.5cm}|}
+		\hline
+		\textbf{Pengujian}     & \textbf{Hasil yang Diharapkan}                     \\
+		\hline
+		Akses aplikasi         & Halaman login dapat ditampilkan.                   \\
+		\hline
+		Koneksi database       & Data aplikasi dapat dibaca dan disimpan.           \\
+		\hline
+		Autentikasi            & Pengguna dapat login sesuai role.                  \\
+		\hline
+		Katalog produk         & Data produk dapat ditampilkan.                     \\
+		\hline
+		Cloudinary             & Gambar dapat diunggah dan ditampilkan.             \\
+		\hline
+		Keranjang dan checkout & Pesanan dapat dibuat dan disimpan.                 \\
+		\hline
+		Midtrans               & Halaman pembayaran Sandbox dapat dibuka.           \\
+		\hline
+		Webhook                & Notifikasi pembayaran dapat diterima dan diproses. \\
+		\hline
+		Sistem tiket           & Tiket dapat dibuat dan ditampilkan oleh agent.     \\
+		\hline
+	\end{tabular}
+\end{table}
 
-\begin{longtable}{|p{4cm}|p{6cm}|p{4cm}|}
-	\caption{Daftar verifikasi instalasi GalonKu}
-	\label{tab:verifikasi-instalasi}                                                                                       \\
-	\hline
-	\textbf{Pengujian}                                                 & \textbf{Langkah} & \textbf{Hasil yang Diharapkan} \\
-	\hline
-	\endfirsthead
-
-	\hline
-	\textbf{Pengujian}                                                 & \textbf{Langkah} & \textbf{Hasil yang Diharapkan} \\
-	\hline
-	\endhead
-
-	Akses aplikasi                                                     &
-	Buka alamat aplikasi melalui browser.                              &
-	Halaman login dapat ditampilkan.                                                                                       \\
-	\hline
-
-	Registrasi                                                         &
-	Buat akun user baru melalui formulir registrasi.                   &
-	Akun berhasil dibuat.                                                                                                  \\
-	\hline
-
-	Login                                                              &
-	Masuk menggunakan akun yang tersedia.                              &
-	Pengguna diarahkan ke dashboard sesuai role.                                                                           \\
-	\hline
-
-	Database                                                           &
-	Buka halaman yang mengambil data dari database.                    &
-	Data aplikasi dapat ditampilkan.                                                                                       \\
-	\hline
-
-	Katalog                                                            &
-	Buka halaman katalog sebagai user.                                 &
-	Daftar produk dapat ditampilkan.                                                                                       \\
-	\hline
-
-	Profil                                                             &
-	Buka halaman profil pengguna.                                      &
-	Informasi akun dapat ditampilkan.                                                                                      \\
-	\hline
-
-	Cloudinary                                                         &
-	Lakukan upload gambar produk melalui akun agent.                   &
-	Gambar berhasil disimpan dan ditampilkan.                                                                              \\
-	\hline
-
-	Keranjang                                                          &
-	Tambahkan salah satu produk ke keranjang.                          &
-	Produk muncul pada halaman keranjang.                                                                                  \\
-	\hline
-
-	Checkout                                                           &
-	Lakukan proses checkout menggunakan produk pengujian.              &
-	Transaksi berhasil dibuat dalam database.                                                                              \\
-	\hline
-
-	Midtrans                                                           &
-	Jalankan simulasi pembayaran pada lingkungan Sandbox.              &
-	Antarmuka pembayaran dapat digunakan.                                                                                  \\
-	\hline
-
-	Webhook                                                            &
-	Kirim notifikasi pembayaran melalui lingkungan pengujian Midtrans. &
-	Aplikasi menerima notifikasi dan memproses status transaksi.                                                           \\
-	\hline
-
-	Tiket                                                              &
-	Buat tiket pengaduan dari akun user.                               &
-	Tiket berhasil disimpan dan dapat dilihat oleh agent.                                                                  \\
-	\hline
-\end{longtable}
-
-\subsection{Pemeriksaan Hasil Instalasi}
-
-Apabila seluruh pengujian utama dapat dilakukan sesuai hasil yang diharapkan, lingkungan instalasi GalonKu telah siap digunakan untuk pengujian fitur aplikasi.
-
-Untuk pengujian pembayaran, gunakan lingkungan Midtrans Sandbox terlebih dahulu agar transaksi yang dilakukan merupakan simulasi dan tidak menggunakan pembayaran Production.
-
-Hasil pengujian instalasi dapat dicatat sebagai bagian dari dokumentasi pelaksanaan deployment aplikasi.
+Gunakan akun dan transaksi pengujian untuk memeriksa fungsi aplikasi. Pengujian pembayaran dilakukan melalui lingkungan Midtrans Sandbox sebelum konfigurasi Production digunakan.
