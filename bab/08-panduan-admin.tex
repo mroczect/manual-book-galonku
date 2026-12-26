@@ -1,0 +1,957 @@
+
+\chapter{Panduan Penggunaan Admin}
+
+\section{Login Admin}
+
+Login merupakan proses autentikasi yang digunakan administrator untuk mengakses halaman pengelolaan aplikasi GalonKu.
+
+Administrator harus memiliki akun dengan role \texttt{admin} agar dapat menggunakan fasilitas administrasi.
+
+\subsection{Langkah-Langkah Login}
+
+\begin{enumerate}
+	\item Buka halaman utama aplikasi GalonKu melalui browser.
+
+	\item Pilih menu Login.
+
+	\item Masukkan username akun administrator.
+
+	\item Masukkan password akun.
+
+	\item Tekan tombol \textbf{Masuk Sekarang}.
+
+	\item Tunggu hingga proses autentikasi selesai.
+
+	\item Apabila username dan password sesuai, aplikasi akan mengarahkan administrator menuju dashboard admin.
+\end{enumerate}
+
+\subsection{Identifikasi Role Admin}
+
+Akun administrator menggunakan nilai role:
+
+\begin{verbatim}
+id_role = 3
+\end{verbatim}
+
+Setelah autentikasi berhasil, aplikasi membuat session pengguna yang digunakan untuk mengidentifikasi akun dan hak aksesnya.
+
+Halaman utama administrator berada pada:
+
+\begin{verbatim}
+admin/dashboard.php
+\end{verbatim}
+
+Apabila pengguna yang tidak mempunyai role admin mencoba membuka halaman administrasi, aplikasi akan menolak akses dan mengarahkannya kembali ke halaman login.
+
+\subsection{Hasil Login}
+
+Setelah login berhasil, aplikasi menampilkan dashboard admin yang berisi ringkasan informasi pengguna, agent, transaksi, dan pengajuan agent yang masih menunggu pemeriksaan.
+
+Aplikasi juga menampilkan pemberitahuan bahwa akses administrator berhasil diterima.
+
+\textit{Dokumentasi visual: Gambar 8.1 menampilkan halaman login dan Gambar 8.2 menampilkan dashboard setelah login admin berhasil.}
+
+\section{Dashboard Admin}
+
+Dashboard admin merupakan halaman utama administrasi yang digunakan untuk melihat ringkasan kondisi sistem GalonKu.
+
+Halaman ini menyediakan informasi statistik dan akses menuju fitur pengelolaan pengguna serta pengajuan pendaftaran agent.
+
+\subsection{Informasi Statistik Dashboard}
+
+Dashboard menampilkan empat informasi utama.
+
+\begin{enumerate}
+	\item \textbf{Total Konsumen}
+
+	      Menampilkan jumlah akun yang memiliki role \texttt{user} dalam database.
+
+	\item \textbf{Total Agent Depot}
+
+	      Menampilkan jumlah akun yang memiliki role \texttt{agent}.
+
+	\item \textbf{Total Transaksi}
+
+	      Menampilkan jumlah keseluruhan transaksi yang tercatat dalam tabel \texttt{orders}.
+
+	\item \textbf{Pengajuan Pending}
+
+	      Menampilkan jumlah permohonan pendaftaran agent yang masih memiliki status \texttt{PENDING}.
+\end{enumerate}
+
+\subsection{Langkah-Langkah Membuka Dashboard}
+
+\begin{enumerate}
+	\item Login menggunakan akun administrator.
+
+	\item Setelah berhasil login, aplikasi akan membuka dashboard admin.
+
+	\item Perhatikan empat kartu statistik yang tersedia.
+
+	\item Periksa jumlah konsumen, agent depot, transaksi, dan pengajuan yang menunggu pemeriksaan.
+
+	\item Gunakan tombol navigasi untuk membuka halaman pengelolaan pengguna atau pengajuan agent.
+\end{enumerate}
+
+\subsection{Navigasi Dashboard}
+
+Dashboard menyediakan dua tombol utama.
+
+\begin{enumerate}
+	\item \textbf{Kelola Pengguna}
+
+	      Digunakan untuk membuka halaman pengelolaan akun seluruh pengguna GalonKu.
+
+	\item \textbf{Tinjau Pengajuan Agent}
+
+	      Digunakan untuk membuka halaman pemeriksaan permohonan pendaftaran agent.
+\end{enumerate}
+
+Apabila terdapat pengajuan yang masih berstatus pending, jumlahnya akan ditampilkan pada tombol Tinjau Pengajuan Agent.
+
+\subsection{Informasi pada Dashboard}
+
+Perhitungan statistik dilakukan dengan membaca data dari tabel database berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Sumber data statistik dashboard admin}
+	\label{tab:dashboard-admin}
+	\begin{tabular}{|p{5cm}|p{9cm}|}
+		\hline
+		\textbf{Informasi} & \textbf{Sumber Data}                                           \\
+		\hline
+		Total Konsumen     & Tabel \texttt{users} dengan role 1.                            \\
+		\hline
+		Total Agent Depot  & Tabel \texttt{users} dengan role 2.                            \\
+		\hline
+		Total Transaksi    & Jumlah seluruh data pada tabel \texttt{orders}.                \\
+		\hline
+		Pengajuan Pending  & Tabel \texttt{agent\_requests} dengan status \texttt{PENDING}. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Dashboard tidak menghitung pendapatan atau total nilai transaksi. Informasi yang ditampilkan merupakan jumlah data berdasarkan kategori masing-masing.
+
+\textit{Dokumentasi visual: Gambar 8.3 menampilkan dashboard admin dan seluruh kartu statistik.}
+
+\section{Melihat Data Pengguna}
+
+Fitur pengelolaan pengguna digunakan administrator untuk melihat seluruh akun yang terdaftar dalam aplikasi GalonKu.
+
+Data yang ditampilkan mencakup akun konsumen, agent depot, dan administrator.
+
+\subsection{Langkah-Langkah Membuka Data Pengguna}
+
+\begin{enumerate}
+	\item Login menggunakan akun admin.
+
+	\item Buka dashboard administrasi.
+
+	\item Tekan tombol \textbf{Kelola Pengguna}.
+
+	\item Aplikasi akan membuka halaman Kelola Pengguna.
+
+	\item Periksa daftar akun yang tersedia.
+\end{enumerate}
+
+\subsection{Informasi pada Daftar Pengguna}
+
+Halaman Kelola Pengguna menyediakan informasi berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Informasi daftar pengguna}
+	\label{tab:informasi-datauser}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Informasi} & \textbf{Keterangan}                                            \\
+		\hline
+		ID                 & Identitas unik setiap akun pengguna.                           \\
+		\hline
+		Nama / Username    & Nama akun yang terdaftar dalam aplikasi.                       \\
+		\hline
+		Email              & Alamat email pengguna.                                         \\
+		\hline
+		Kontak             & Nomor telepon atau nomor HP pengguna.                          \\
+		\hline
+		Nama Depot         & Informasi nama depot yang ditampilkan khusus untuk akun agent. \\
+		\hline
+		Role               & Jenis peran yang dimiliki pengguna.                            \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Jenis Role Pengguna}
+
+GalonKu mempunyai tiga jenis role utama.
+
+\begin{table}[H]
+	\centering
+	\caption{Jenis role pengguna GalonKu}
+	\label{tab:role-pengguna-admin}
+	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
+		\hline
+		\textbf{ID Role} & \textbf{Nama Role} & \textbf{Jenis Pengguna}       \\
+		\hline
+		1                & user               & Pelanggan atau konsumen.      \\
+		\hline
+		2                & agent              & Pemilik atau pengelola depot. \\
+		\hline
+		3                & admin              & Administrator aplikasi.       \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Daftar pengguna diurutkan berdasarkan role secara menaik, kemudian berdasarkan ID pengguna terbaru.
+
+Administrator dapat menggunakan tombol Edit untuk mengubah informasi akun atau tombol Hapus untuk menghapus akun.
+
+\textit{Dokumentasi visual: Gambar 8.4 menampilkan halaman Kelola Pengguna dan daftar akun yang telah terdaftar.}
+
+\section{Menambahkan Pengguna}
+
+Fitur Tambah Pengguna digunakan administrator untuk membuat akun baru secara langsung melalui halaman administrasi.
+
+Fasilitas ini dapat digunakan untuk membuat akun konsumen, agent depot, maupun administrator.
+
+\subsection{Langkah-Langkah Menambahkan Pengguna}
+
+\begin{enumerate}
+	\item Buka halaman Kelola Pengguna.
+
+	\item Tekan tombol \textbf{Tambah Pengguna}.
+
+	\item Sistem akan menampilkan formulir Tambah Pengguna Baru.
+
+	\item Masukkan username pengguna.
+
+	\item Masukkan password awal akun.
+
+	\item Masukkan nomor HP.
+
+	\item Pilih role akses pengguna.
+
+	\item Masukkan alamat email.
+
+	\item Masukkan alamat lengkap.
+
+	\item Masukkan nama depot apabila akun yang dibuat merupakan agent.
+
+	\item Periksa kembali informasi yang dimasukkan.
+
+	\item Tekan tombol \textbf{Simpan Pengguna}.
+
+	\item Tunggu hingga sistem menyimpan data ke database.
+\end{enumerate}
+
+\subsection{Informasi Formulir Pengguna}
+
+Formulir penambahan pengguna terdiri atas beberapa kolom.
+
+\begin{table}[H]
+	\centering
+	\caption{Data formulir penambahan pengguna}
+	\label{tab:form-tambah-user-admin}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Kolom} & \textbf{Keterangan}                                \\
+		\hline
+		Username       & Nama akun yang digunakan untuk login.              \\
+		\hline
+		Password       & Password awal untuk akun yang dibuat.              \\
+		\hline
+		No. HP         & Nomor telepon pengguna.                            \\
+		\hline
+		Role Akses     & Jenis role akun yang akan diberikan.               \\
+		\hline
+		Email          & Alamat email pengguna.                             \\
+		\hline
+		Alamat Lengkap & Alamat tempat tinggal atau alamat pengguna.        \\
+		\hline
+		Nama Depot     & Nama depot yang digunakan khusus untuk akun agent. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Kolom Nama Depot bersifat opsional pada formulir dan terutama digunakan apabila akun yang dibuat memiliki role agent.
+
+\subsection{Memilih Role Pengguna}
+
+Pada formulir penambahan akun, administrator dapat memilih salah satu dari tiga jenis role.
+
+\begin{enumerate}
+	\item \textbf{Konsumen}
+
+	      Digunakan untuk membuat akun pelanggan dengan role \texttt{user}.
+
+	\item \textbf{Agent Depot}
+
+	      Digunakan untuk membuat akun pemilik depot dengan role \texttt{agent}.
+
+	\item \textbf{Administrator}
+
+	      Digunakan untuk membuat akun pengelola sistem dengan role \texttt{admin}.
+\end{enumerate}
+
+Dengan fasilitas ini, pembuatan akun tidak harus dilakukan melalui halaman registrasi pelanggan atau formulir pendaftaran depot.
+
+\subsection{Penyimpanan Data Pengguna}
+
+Ketika data berhasil disimpan, aplikasi akan melakukan beberapa proses:
+
+\begin{enumerate}
+	\item Memeriksa apakah username atau email telah digunakan.
+
+	\item Membuat hash password menggunakan fungsi \texttt{password\_hash()}.
+
+	\item Menyimpan informasi akun ke tabel \texttt{users}.
+
+	\item Menyimpan role yang dipilih pada kolom \texttt{id\_role}.
+
+	\item Menampilkan pemberitahuan bahwa data pengguna berhasil disimpan.
+\end{enumerate}
+
+Password yang tersimpan dalam database berbentuk hash dan bukan teks password asli.
+
+\subsection{Pemberitahuan Hasil Penambahan}
+
+Apabila proses berhasil, aplikasi menampilkan dialog dengan informasi bahwa data pengguna berhasil disimpan.
+
+Apabila username atau email telah digunakan, aplikasi menampilkan pemberitahuan bahwa akun tersebut sudah terdaftar.
+
+Apabila proses penyimpanan mengalami kegagalan, aplikasi menampilkan informasi kegagalan penyimpanan dan memberikan kesempatan untuk mencoba kembali.
+
+\textit{Dokumentasi visual: Gambar 8.5 menampilkan formulir Tambah Pengguna dan Gambar 8.6 menampilkan pemberitahuan keberhasilan penyimpanan.}
+
+\section{Mengubah Data Pengguna}
+
+Fitur Edit Data Pengguna digunakan administrator untuk memperbarui informasi akun yang telah terdaftar.
+
+Perubahan dapat dilakukan terhadap identitas akun, informasi kontak, alamat, nama depot, role, dan password.
+
+\subsection{Langkah-Langkah Mengubah Data Pengguna}
+
+\begin{enumerate}
+	\item Buka halaman Kelola Pengguna.
+
+	\item Temukan akun yang ingin diperbarui.
+
+	\item Tekan tombol \textbf{Edit} pada baris pengguna tersebut.
+
+	\item Aplikasi akan menampilkan formulir Edit Data Pengguna.
+
+	\item Periksa informasi akun yang ditampilkan secara otomatis.
+
+	\item Ubah informasi yang ingin diperbarui.
+
+	\item Pilih role baru apabila diperlukan.
+
+	\item Masukkan password baru apabila ingin mengganti password.
+
+	\item Periksa kembali data yang telah diubah.
+
+	\item Tekan tombol \textbf{Update Data}.
+
+	\item Tunggu hingga aplikasi menyelesaikan proses pembaruan.
+\end{enumerate}
+
+\subsection{Kolom Edit Data Pengguna}
+
+Formulir edit menyediakan informasi berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Kolom formulir edit pengguna}
+	\label{tab:form-edit-user-admin}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Kolom} & \textbf{Keterangan}                              \\
+		\hline
+		Username       & Memperbarui nama akun pengguna.                  \\
+		\hline
+		Password Baru  & Mengganti password akun apabila diisi.           \\
+		\hline
+		No. HP         & Mengubah nomor telepon pengguna.                 \\
+		\hline
+		Role Akses     & Mengubah jenis role akun.                        \\
+		\hline
+		Email          & Mengubah alamat email pengguna.                  \\
+		\hline
+		Alamat Lengkap & Memperbarui alamat pengguna.                     \\
+		\hline
+		Nama Depot     & Memperbarui nama depot yang terkait dengan akun. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Mengubah Role Pengguna}
+
+Administrator dapat mengubah role akun melalui kolom Role Akses.
+
+Pilihan role yang tersedia meliputi:
+
+\begin{itemize}
+	\item Konsumen (\texttt{user}).
+	\item Agent Depot (\texttt{agent}).
+	\item Administrator (\texttt{admin}).
+\end{itemize}
+
+Setelah perubahan berhasil disimpan, jenis akses akun akan mengikuti role terbaru ketika pengguna melakukan autentikasi.
+
+Perubahan role dapat digunakan untuk menyesuaikan hak akses akun sesuai kebutuhan administrasi aplikasi.
+
+\subsection{Mengganti Password}
+
+Penggantian password pada formulir edit bersifat opsional.
+
+Apabila administrator ingin mengganti password:
+
+\begin{enumerate}
+	\item Masukkan password baru pada kolom Password Baru.
+
+	\item Pastikan kolom tersebut berisi password pengganti.
+
+	\item Tekan tombol Update Data.
+
+	\item Sistem akan membuat hash password baru dan menyimpannya pada database.
+\end{enumerate}
+
+Apabila kolom Password Baru dibiarkan kosong, password akun tidak akan diubah.
+
+\subsection{Hasil Pembaruan Data}
+
+Setelah pembaruan berhasil, aplikasi akan menampilkan pemberitahuan bahwa data pengguna berhasil disimpan ke database.
+
+Informasi terbaru akan ditampilkan pada daftar pengguna setelah halaman diperbarui.
+
+\textit{Dokumentasi visual: Gambar 8.7 menampilkan formulir Edit Data Pengguna dan Gambar 8.8 menampilkan hasil pembaruan data.}
+
+\section{Menghapus Pengguna}
+
+Fitur Hapus Pengguna digunakan administrator untuk menghapus akun yang tidak lagi digunakan dalam sistem.
+
+Penghapusan akun dilakukan melalui halaman Kelola Pengguna.
+
+\subsection{Langkah-Langkah Menghapus Pengguna}
+
+\begin{enumerate}
+	\item Buka halaman Kelola Pengguna.
+
+	\item Temukan akun yang ingin dihapus.
+
+	\item Tekan tombol \textbf{Hapus} pada akun yang dipilih.
+
+	\item Aplikasi akan menampilkan dialog konfirmasi penghapusan.
+
+	\item Periksa username akun yang akan dihapus.
+
+	\item Pastikan akun yang dipilih telah sesuai.
+
+	\item Tekan tombol \textbf{Ya, Hapus} untuk melanjutkan.
+
+	\item Sistem akan menjalankan proses penghapusan data pengguna.
+
+	\item Apabila berhasil, aplikasi akan menampilkan pemberitahuan bahwa data pengguna berhasil dihapus.
+\end{enumerate}
+
+\subsection{Data yang Berkaitan dengan Penghapusan}
+
+Sebelum menghapus akun pengguna, aplikasi menjalankan proses penghapusan terhadap beberapa data yang berkaitan dengan akun tersebut.
+
+Data yang diproses meliputi:
+
+\begin{itemize}
+	\item Data riwayat pada tabel \texttt{history} berdasarkan ID pengguna.
+
+	\item Data reminder pada tabel \texttt{reminder} berdasarkan ID pengguna.
+
+	\item Data transaksi pada tabel \texttt{orders} apabila pengguna merupakan pelanggan atau agent dalam transaksi tersebut.
+
+	\item Data akun pengguna pada tabel \texttt{users}.
+\end{itemize}
+
+Penghapusan transaksi juga memengaruhi data detail order yang memiliki hubungan dengan transaksi induknya sesuai dengan aturan database.
+
+\subsection{Ketentuan Penghapusan Akun}
+
+Administrator tidak dapat menghapus akun yang sedang digunakan untuk menjalankan sesi administrasi.
+
+Apabila admin mencoba menghapus akun miliknya sendiri, aplikasi akan menampilkan pemberitahuan bahwa akun tersebut tidak dapat dihapus.
+
+\subsection{Hasil Penghapusan}
+
+Apabila proses berhasil, sistem menampilkan pemberitahuan bahwa data pengguna berhasil dihapus.
+
+Apabila proses gagal, aplikasi menampilkan informasi bahwa penghapusan tidak dapat diselesaikan.
+
+Penghapusan akun merupakan tindakan permanen melalui halaman administrasi dan dapat berdampak pada data transaksi yang berkaitan dengan akun tersebut.
+
+\textit{Dokumentasi visual: Gambar 8.9 menampilkan dialog konfirmasi penghapusan pengguna.}
+
+\section{Mengelola Hak Akses Pengguna}
+
+Hak akses digunakan untuk membedakan fungsi yang dapat dijalankan oleh setiap akun.
+
+Pada GalonKu, pengaturan role dilakukan melalui halaman Kelola Pengguna.
+
+\subsection{Langkah-Langkah Mengubah Hak Akses}
+
+\begin{enumerate}
+	\item Buka halaman Kelola Pengguna.
+
+	\item Temukan akun yang ingin diubah hak aksesnya.
+
+	\item Tekan tombol \textbf{Edit}.
+
+	\item Temukan kolom Role Akses pada formulir.
+
+	\item Pilih role yang sesuai.
+
+	\item Periksa kembali informasi akun.
+
+	\item Tekan tombol \textbf{Update Data}.
+
+	\item Tunggu hingga sistem menyimpan perubahan.
+\end{enumerate}
+
+\subsection{Jenis Hak Akses}
+
+Setiap role mempunyai fungsi dan tanggung jawab berbeda.
+
+\begin{table}[H]
+	\centering
+	\caption{Pembagian hak akses pengguna}
+	\label{tab:hak-akses-admin}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Role} & \textbf{Hak Akses Utama}                                                                               \\
+		\hline
+		User          & Menggunakan fasilitas katalog, keranjang, checkout, pembayaran, pesanan, riwayat, reminder, dan tiket. \\
+		\hline
+		Agent         & Mengelola produk, stok, pesanan, riwayat transaksi, invoice, dan tiket pelanggan.                      \\
+		\hline
+		Admin         & Mengelola data pengguna, role akun, serta pengajuan pendaftaran agent.                                 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Perubahan role akan memengaruhi halaman tujuan setelah pengguna melakukan login kembali.
+
+Sebagai contoh, perubahan role dari \texttt{user} menjadi \texttt{agent} akan memberikan akses ke dashboard agent.
+
+Apabila administrator mengubah role secara langsung, akun tidak melalui proses persetujuan pada halaman pengajuan agent.
+
+\section{Melihat Pengajuan Agent}
+
+Fitur Pengajuan Agent digunakan administrator untuk memeriksa permohonan pengguna yang ingin menjadi pemilik atau penyedia produk depot dalam aplikasi GalonKu.
+
+Pengajuan dikirim melalui halaman Daftar Jadi Agent pada akun user.
+
+Setelah pengajuan diterima, data disimpan pada tabel \texttt{agent\_requests} dan diberi status awal \texttt{PENDING}.
+
+\subsection{Membuka Halaman Pengajuan Agent}
+
+\begin{enumerate}
+	\item Login menggunakan akun administrator.
+
+	\item Buka halaman dashboard admin.
+
+	\item Tekan tombol \textbf{Tinjau Pengajuan Agent}.
+
+	\item Aplikasi akan membuka halaman Pengajuan Agent.
+
+	\item Periksa daftar permohonan yang tersedia.
+\end{enumerate}
+
+Halaman ini juga dapat dibuka melalui alamat:
+
+\begin{verbatim}
+admin/pengajuan_agent.php
+\end{verbatim}
+
+\subsection{Informasi Pengajuan}
+
+Setiap pengajuan menampilkan informasi berikut.
+
+\begin{table}[H]
+	\centering
+	\caption{Informasi pengajuan pendaftaran agent}
+	\label{tab:data-pengajuan-admin}
+	\begin{tabular}{|p{4cm}|p{10cm}|}
+		\hline
+		\textbf{Informasi} & \textbf{Keterangan}                                                                \\
+		\hline
+		Username           & Identitas akun pelanggan yang mengajukan pendaftaran.                              \\
+		\hline
+		Email              & Alamat email pemohon.                                                              \\
+		\hline
+		Nama Depot         & Nama depot yang ingin didaftarkan.                                                 \\
+		\hline
+		Nomor HP           & Nomor telepon atau WhatsApp depot.                                                 \\
+		\hline
+		Alamat Depot       & Alamat lengkap lokasi depot.                                                       \\
+		\hline
+		Alasan             & Keterangan atau informasi yang diberikan pemohon.                                  \\
+		\hline
+		Tanggal Pengajuan  & Waktu ketika permohonan dibuat.                                                    \\
+		\hline
+		Status             & Kondisi pemeriksaan pengajuan.                                                     \\
+		\hline
+		Catatan Admin      & Keterangan yang ditambahkan administrator pada hasil pemeriksaan apabila tersedia. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Pada tampilan desktop, data disusun dalam bentuk tabel. Sementara itu, pada perangkat dengan layar lebih kecil, informasi pengajuan ditampilkan dalam bentuk kartu.
+
+\subsection{Filter Status Pengajuan}
+
+Halaman Pengajuan Agent menyediakan empat tab untuk mengelompokkan permohonan.
+
+\begin{table}[H]
+	\centering
+	\caption{Filter status pengajuan agent}
+	\label{tab:filter-agent-admin}
+	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
+		\hline
+		\textbf{Tab} & \textbf{Status} & \textbf{Keterangan}                              \\
+		\hline
+		Menunggu     & PENDING         & Menampilkan pengajuan yang belum diproses.       \\
+		\hline
+		Disetujui    & APPROVED        & Menampilkan pengajuan yang telah disetujui.      \\
+		\hline
+		Ditolak      & REJECTED        & Menampilkan pengajuan yang telah ditolak.        \\
+		\hline
+		Semua        & ALL             & Menampilkan seluruh pengajuan dari semua status. \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Langkah-langkah menggunakan filter:
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Perhatikan empat tab filter yang tersedia.
+
+	\item Pilih kategori Menunggu untuk melihat permohonan yang belum diproses.
+
+	\item Pilih Disetujui untuk melihat permohonan yang telah diterima.
+
+	\item Pilih Ditolak untuk melihat permohonan yang ditolak.
+
+	\item Pilih Semua untuk melihat seluruh data pengajuan.
+\end{enumerate}
+
+Setiap tab juga menampilkan jumlah pengajuan pada kategori tersebut.
+
+Secara default, halaman akan menampilkan kategori Menunggu.
+
+Pengajuan yang masih pending ditampilkan lebih dahulu dibandingkan pengajuan yang telah diproses.
+
+Apabila tidak terdapat pengajuan pada kategori yang dipilih, aplikasi akan menampilkan informasi bahwa tidak ada pengajuan pada kategori tersebut.
+
+\textit{Dokumentasi visual: Gambar 8.10 menampilkan halaman Pengajuan Agent dan Gambar 8.11 menampilkan tab filter status pengajuan.}
+
+\section{Menyetujui Pengajuan Agent}
+
+Persetujuan pengajuan merupakan proses untuk mengubah akun pelanggan menjadi akun agent melalui mekanisme peninjauan administrator.
+
+Ketika pengajuan disetujui, informasi depot yang dikirimkan oleh pemohon akan digunakan untuk memperbarui data akun pengguna.
+
+\subsection{Langkah-Langkah Menyetujui Pengajuan}
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Pilih tab \textbf{Menunggu}.
+
+	\item Temukan data pengajuan yang ingin diperiksa.
+
+	\item Periksa username dan email pemohon.
+
+	\item Periksa nama depot.
+
+	\item Periksa nomor HP dan alamat depot.
+
+	\item Baca alasan atau keterangan yang diberikan pemohon.
+
+	\item Setelah informasi dinilai sesuai, tekan tombol \textbf{Setujui}.
+
+	\item Aplikasi akan menampilkan dialog konfirmasi persetujuan.
+
+	\item Periksa kembali username dan nama depot yang akan disetujui.
+
+	\item Tekan tombol \textbf{Ya, Setujui}.
+
+	\item Tunggu hingga sistem menyelesaikan proses persetujuan.
+\end{enumerate}
+
+\subsection{Proses yang Dilakukan Sistem}
+
+Ketika administrator menyetujui pengajuan, aplikasi menjalankan beberapa proses database.
+
+\begin{enumerate}
+	\item Mengubah status pengajuan menjadi \texttt{APPROVED}.
+
+	\item Mengisi waktu pemeriksaan pada kolom \texttt{reviewed\_at}.
+
+	\item Menyimpan ID administrator pada kolom \texttt{reviewed\_by}.
+
+	\item Memperbarui role pengguna menjadi \texttt{agent}.
+
+	\item Memperbarui nama depot pada akun pengguna.
+
+	\item Memperbarui nomor HP pengguna.
+
+	\item Memperbarui alamat pengguna menggunakan alamat depot yang diajukan.
+\end{enumerate}
+
+Proses perubahan data pengajuan dan akun pengguna dijalankan dalam satu transaksi database. Dengan demikian, pembaruan dilakukan sebagai satu rangkaian proses.
+
+\subsection{Hasil Persetujuan}
+
+Apabila persetujuan berhasil:
+
+\begin{itemize}
+	\item Status pengajuan berubah menjadi \texttt{APPROVED}.
+	\item Informasi waktu peninjauan tersimpan.
+	\item Identitas administrator yang memproses pengajuan tersimpan.
+	\item Role akun pengguna berubah menjadi \texttt{agent}.
+	\item Informasi depot dan kontak pada profil pengguna diperbarui.
+	\item Aplikasi menampilkan pemberitahuan persetujuan berhasil.
+\end{itemize}
+
+Setelah perubahan role diterapkan, pengguna dapat mengakses fasilitas agent setelah informasi session diperbarui melalui proses autentikasi atau sinkronisasi role aplikasi.
+
+Pengguna yang telah disetujui tidak perlu melakukan registrasi akun baru.
+
+\subsection{Melihat Riwayat Persetujuan}
+
+Untuk melihat pengajuan yang telah disetujui:
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Pilih tab \textbf{Disetujui}.
+
+	\item Sistem akan menampilkan daftar pengajuan yang memiliki status \texttt{APPROVED}.
+
+	\item Periksa informasi pemohon dan nama depot.
+
+	\item Perhatikan tanggal pemeriksaan yang ditampilkan pada data pengajuan.
+\end{enumerate}
+
+\textit{Dokumentasi visual: Gambar 8.12 menampilkan dialog konfirmasi persetujuan dan Gambar 8.13 menampilkan hasil pengajuan yang disetujui.}
+
+\section{Menolak Pengajuan Agent}
+
+Administrator dapat menolak pengajuan apabila informasi yang diberikan belum sesuai dengan kebutuhan pendaftaran agent.
+
+Penolakan dilakukan melalui halaman Pengajuan Agent dan hanya tersedia untuk permohonan yang masih berstatus pending.
+
+\subsection{Langkah-Langkah Menolak Pengajuan}
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Pilih tab \textbf{Menunggu}.
+
+	\item Temukan pengajuan yang akan ditolak.
+
+	\item Periksa informasi pemohon dan data depot.
+
+	\item Tekan tombol \textbf{Tolak}.
+
+	\item Sistem akan menampilkan dialog penolakan pengajuan.
+
+	\item Periksa username dan nama depot yang akan ditolak.
+
+	\item Masukkan alasan penolakan pada kolom yang tersedia apabila diperlukan.
+
+	\item Periksa kembali informasi yang dimasukkan.
+
+	\item Tekan tombol \textbf{Tolak Pengajuan}.
+
+	\item Tunggu hingga proses penolakan selesai.
+\end{enumerate}
+
+\subsection{Catatan Penolakan}
+
+Pada dialog penolakan tersedia kolom Alasan Penolakan.
+
+Kolom tersebut bersifat opsional sehingga administrator dapat memberikan keterangan tambahan atau menolak pengajuan tanpa menambahkan catatan.
+
+Apabila catatan diisi, informasi tersebut akan disimpan dalam kolom \texttt{catatan\_admin} pada tabel \texttt{agent\_requests}.
+
+Catatan ini dapat digunakan sebagai informasi kepada pemohon mengenai alasan pengajuan tidak disetujui.
+
+\subsection{Hasil Penolakan}
+
+Apabila penolakan berhasil:
+
+\begin{enumerate}
+	\item Status pengajuan berubah menjadi \texttt{REJECTED}.
+
+	\item Catatan administrator disimpan apabila tersedia.
+
+	\item Waktu peninjauan dicatat pada kolom \texttt{reviewed\_at}.
+
+	\item ID administrator yang melakukan penolakan disimpan pada kolom \texttt{reviewed\_by}.
+
+	\item Sistem menampilkan pemberitahuan bahwa pengajuan berhasil ditolak.
+\end{enumerate}
+
+Penolakan tidak mengubah role akun pemohon. Akun tersebut tetap berstatus user.
+
+\subsection{Melihat Riwayat Penolakan}
+
+Untuk melihat pengajuan yang telah ditolak:
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Pilih tab \textbf{Ditolak}.
+
+	\item Sistem akan menampilkan daftar pengajuan dengan status \texttt{REJECTED}.
+
+	\item Periksa informasi depot dan alasan pengajuan.
+
+	\item Periksa catatan administrator apabila tersedia.
+\end{enumerate}
+
+\subsection{Pengajuan Ulang}
+
+Pengguna yang pengajuannya ditolak tetap dapat mengirimkan pengajuan kembali melalui halaman Daftar Jadi Agent.
+
+Pengajuan baru akan disimpan sebagai data pengajuan tersendiri dan kembali masuk ke dalam kategori \texttt{PENDING} untuk diperiksa oleh administrator.
+
+\textit{Dokumentasi visual: Gambar 8.14 menampilkan dialog penolakan pengajuan dan Gambar 8.15 menampilkan hasil penolakan beserta catatan administrator.}
+
+\section{Melihat Status Pengajuan}
+
+Fitur filter status memungkinkan administrator memantau seluruh permohonan yang pernah masuk ke sistem.
+
+Informasi status digunakan untuk membedakan permohonan yang belum ditinjau, telah disetujui, atau telah ditolak.
+
+\subsection{Langkah-Langkah Melihat Status Pengajuan}
+
+\begin{enumerate}
+	\item Buka halaman Pengajuan Agent.
+
+	\item Pilih tab status yang ingin diperiksa.
+
+	\item Perhatikan daftar permohonan pada kategori tersebut.
+
+	\item Periksa nama depot dan identitas pemohon.
+
+	\item Periksa waktu pembuatan pengajuan.
+
+	\item Periksa catatan administrator apabila tersedia.
+\end{enumerate}
+
+\subsection{Informasi Waktu Pemeriksaan}
+
+Setiap pengajuan memiliki dua informasi waktu utama.
+
+\begin{itemize}
+	\item \textbf{Tanggal Pengajuan}
+
+	      Menunjukkan waktu ketika pengguna pertama kali mengirim permohonan melalui formulir pendaftaran agent.
+
+	\item \textbf{Tanggal Pemeriksaan}
+
+	      Menunjukkan waktu ketika administrator memproses permohonan melalui tindakan persetujuan atau penolakan.
+\end{itemize}
+
+Informasi tanggal pemeriksaan ditampilkan pada daftar pengajuan yang telah selesai diproses.
+
+\subsection{Informasi Catatan Admin}
+
+Catatan administrator digunakan untuk menyimpan keterangan yang berkaitan dengan hasil peninjauan.
+
+Pada pengajuan yang ditolak, catatan dapat berisi penjelasan mengenai alasan penolakan.
+
+Pada pengajuan yang disetujui, catatan dapat disimpan apabila tersedia, meskipun formulir persetujuan saat ini tidak menyediakan kolom khusus untuk memasukkan catatan.
+
+\textit{Dokumentasi visual: Gambar 8.16 menampilkan daftar pengajuan berdasarkan status dan informasi hasil pemeriksaan.}
+
+\section{Logout}
+
+Logout merupakan proses untuk mengakhiri sesi penggunaan akun administrator.
+
+Fitur ini digunakan setelah administrator selesai melakukan pengelolaan akun maupun pemeriksaan pengajuan agent.
+
+\subsection{Langkah-Langkah Logout}
+
+\begin{enumerate}
+	\item Buka menu navigasi akun pada halaman admin.
+
+	\item Pilih menu \textbf{Logout}.
+
+	\item Sistem akan menjalankan proses pengakhiran session.
+
+	\item Seluruh variabel session pengguna akan dihapus.
+
+	\item Aplikasi mengakhiri session yang sedang berjalan.
+
+	\item Pengguna akan diarahkan kembali ke halaman login GalonKu.
+\end{enumerate}
+
+Proses logout dilakukan melalui file:
+
+\begin{verbatim}
+admin/logout.php
+\end{verbatim}
+
+Setelah logout berhasil, administrator harus melakukan autentikasi kembali apabila ingin mengakses halaman administrasi.
+
+\textit{Dokumentasi visual: Gambar 8.17 menampilkan menu logout administrator.}
+
+\section{Ringkasan Penggunaan Admin}
+
+Aktivitas administrator pada GalonKu berpusat pada pengelolaan akun dan pemeriksaan permohonan pendaftaran agent.
+
+Secara umum, alur penggunaan admin dapat digambarkan sebagai berikut.
+
+\begin{verbatim}
+          LOGIN ADMIN
+               |
+               v
+          DASHBOARD
+               |
+       +-------+-------+
+       |               |
+       v               v
+ KELOLA PENGGUNA   PENGAJUAN AGENT
+       |               |
+       v               v
+ Lihat Pengguna   Lihat Pengajuan
+       |               |
+       v               v
+ Tambah Akun      Periksa Data
+       |               |
+       v               v
+ Edit Data        Ambil Keputusan
+       |               |
+       +---------+-----+
+                 |
+        +--------+--------+
+        |                 |
+        v                 v
+     APPROVED          REJECTED
+        |                 |
+        v                 v
+   Role = Agent      Role Tetap User
+        |                 |
+        +--------+--------+
+                 |
+                 v
+              LOGOUT
+\end{verbatim}
+
+Dengan adanya fasilitas administrasi tersebut, admin dapat mengelola akun pengguna, mengatur hak akses, serta melakukan pemeriksaan terhadap permohonan pendaftaran agent.
+
+Seluruh fungsi administrasi menjadi bagian dari pengelolaan operasional aplikasi GalonKu agar data pengguna dan informasi pengajuan dapat dikelola melalui satu halaman administrasi.
