@@ -1,0 +1,18 @@
+gambar/screenshot/admin/
+├── 01-login.png
+├── 02-login-berhasil.png
+├── 03-dashboard.png
+├── 04-daftar-pengguna.png
+├── 05-tambah-pengguna.png
+├── 06-pengguna-berhasil.png
+├── 07-edit-pengguna.png
+├── 08-edit-berhasil.png
+├── 09-hapus-pengguna.png
+├── 10-halaman-pengajuan.png
+├── 11-filter-pengajuan.png
+├── 12-setujui-pengajuan.png
+├── 13-pengajuan-disetujui.png
+├── 14-tolak-pengajuan.png
+├── 15-pengajuan-ditolak.png
+├── 16-status-pengajuan.png
+└── 17-logout.png
