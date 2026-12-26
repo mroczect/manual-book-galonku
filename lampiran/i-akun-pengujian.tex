@@ -2,7 +2,7 @@
 
 \section{Pemetaan Role}
 
-Gunakan akun dummy pada lingkungan pengujian. Jangan mencantumkan akun pelanggan atau kredensial produksi.
+Gunakan akun dummy pada database dan layanan pengujian yang terpisah dari produksi.
 
 \begin{longtable}{p{2cm}p{2.8cm}p{8.5cm}}
 \toprule
@@ -13,15 +13,15 @@ Gunakan akun dummy pada lingkungan pengujian. Jangan mencantumkan akun pelanggan
 \textbf{ID Role} & \textbf{Peran} & \textbf{Fitur yang Diuji} \\
 \midrule
 \endhead
-1 & User & Katalog, keranjang, checkout, pembayaran Sandbox, pesanan, profil, reminder, tiket, dan pengajuan agent. \\
-2 & Agent & Produk, stok, pesanan, invoice, riwayat, profil, dan tiket. \\
-3 & Admin & Pengguna, role, dashboard, serta persetujuan dan penolakan pengajuan agent. \\
+1 & User & Registrasi, login, katalog, keranjang, checkout, pembayaran Sandbox, pesanan, profil, reminder, tiket, dan pengajuan agent. \\
+2 & Agent & Dashboard, produk, stok, pesanan, invoice, riwayat, profil, dan tiket. \\
+3 & Admin & Dashboard, pengelolaan pengguna, role, serta persetujuan dan penolakan pengajuan agent. \\
 \bottomrule
 \end{longtable}
 
 \section{Akun Dummy}
 
-\begin{longtable}{p{2.5cm}p{3.5cm}p{2cm}p{5cm}}
+\begin{longtable}{p{2.5cm}p{3.5cm}p{2cm}p{4.8cm}}
 \toprule
 \textbf{Kode} & \textbf{Username} & \textbf{Role} & \textbf{Status} \\
 \midrule
@@ -30,15 +30,42 @@ Gunakan akun dummy pada lingkungan pengujian. Jangan mencantumkan akun pelanggan
 \textbf{Kode} & \textbf{Username} & \textbf{Role} & \textbf{Status} \\
 \midrule
 \endhead
-USR-TEST-01 & Diisi setelah dibuat & 1 & Belum diverifikasi \\
-AGT-TEST-01 & Diisi setelah dibuat & 2 & Belum diverifikasi \\
-ADM-TEST-01 & Diisi setelah dibuat & 3 & Belum diverifikasi \\
+USR-TEST-01 & Diisi setelah dibuat & 1 & Belum diverifikasi. \\
+AGT-TEST-01 & Diisi setelah dibuat & 2 & Belum diverifikasi. \\
+ADM-TEST-01 & Diisi setelah dibuat & 3 & Belum diverifikasi. \\
 \bottomrule
 \end{longtable}
 
-\section{Skenario Pengujian}
+Lampiran ini tidak memuat password, token, atau secret key. Password registrasi user minimal 6 karakter. Username dan email yang sudah digunakan ditolak oleh proses registrasi.
 
-\begin{longtable}{p{2.5cm}p{3cm}p{8cm}}
+\section{Pembuatan Admin Awal}
+
+Aplikasi tidak menyediakan formulir registrasi admin. Pada lingkungan pengujian baru, admin perlu disiapkan oleh pengelola database:
+
+\begin{enumerate}
+    \item Impor dump database dan periksa isi tabel \texttt{role}.
+    \item Pastikan ID role 1, 2, dan 3 masing-masing digunakan untuk user, agent, dan admin.
+    \item Buat hash password menggunakan PHP CLI:
+\begin{verbatim}
+php -r 'fwrite(STDERR, "Password admin: ");
+$p = trim(fgets(STDIN));
+echo password_hash($p, PASSWORD_DEFAULT), PHP_EOL;'
+\end{verbatim}
+    \item Masukkan hash yang dihasilkan ke kolom \path{users.password} dan tetapkan \texttt{id\_role = 3}.
+\end{enumerate}
+
+Contoh struktur query untuk database pengujian:
+\begin{verbatim}
+INSERT INTO users (username, password, no_hp, id_role)
+VALUES ('admin_test', '<HASH_PASSWORD>', '<NOMOR_DUMMY>', 3);
+\end{verbatim}
+
+Ganti placeholder dengan hash dan data dummy yang valid. Jangan menggunakan password contoh atau kredensial produksi. Pastikan username belum digunakan sebelum menjalankan query.
+
+\section{Matriks Skenario Pengujian}
+
+\small
+\begin{longtable}{p{2.3cm}p{2.2cm}p{9cm}}
 \toprule
 \textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
 \midrule
@@ -47,22 +74,33 @@ ADM-TEST-01 & Diisi setelah dibuat & 3 & Belum diverifikasi \\
 \textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
 \midrule
 \endhead
-T-USER-01 & User & Login, katalog, dan detail produk. \\
-T-USER-02 & User & Keranjang dan perubahan jumlah produk. \\
-T-USER-03 & User & Checkout dengan stok cukup dan tidak cukup. \\
-T-USER-04 & User & Pembayaran melalui Midtrans Sandbox. \\
-T-USER-05 & User & Membuat tiket dan mengirim pesan. \\
-T-AGENT-01 & Agent & CRUD produk dan pengelolaan stok. \\
-T-AGENT-02 & Agent & Memproses pesanan hingga selesai. \\
-T-AGENT-03 & Agent & Membalas dan menutup tiket. \\
-T-ADMIN-01 & Admin & Mengelola akun pengujian. \\
-T-ADMIN-02 & Admin & Menyetujui dan menolak pengajuan agent. \\
-T-ACCESS-01 & Semua & Menguji pembatasan akses berdasarkan role. \\
+T-AUTH-01 & User & Registrasi user baru, validasi username/email duplikat, dan login. \\
+T-AUTH-02 & User & Memastikan password kurang dari 6 karakter ditolak. \\
+T-USER-01 & User & Melihat katalog dan detail produk. \\
+T-USER-02 & User & Menambah produk ke keranjang dan mengubah jumlah. \\
+T-USER-03 & User & Checkout dengan stok cukup dan stok tidak cukup. \\
+T-USER-04 & User & Menguji voucher valid, kedaluwarsa, kuota habis, dan minimal belanja tidak terpenuhi. \\
+T-USER-05 & User & Melakukan pembayaran pada Midtrans Sandbox. \\
+T-USER-06 & User & Mengunggah dan mengganti foto profil melalui Cloudinary. \\
+T-USER-07 & User & Membuat tiket dan mengirim pesan. \\
+T-AGENT-01 & Agent & Menambah, mengubah, dan menghapus produk dummy. \\
+T-AGENT-02 & Agent & Memproses pesanan dan mengubah status pemenuhan. \\
+T-AGENT-03 & Agent & Membalas, menutup, dan membuka kembali tiket. \\
+T-ADMIN-01 & Admin & Melihat dan mengelola akun pengujian. \\
+T-ADMIN-02 & Admin & Menyetujui pengajuan agent dummy. \\
+T-ADMIN-03 & Admin & Menolak pengajuan agent dummy. \\
+T-ACCESS-01 & Semua & User mencoba membuka \path{admin/dashboard.php}; agent mencoba membuka halaman admin dan halaman user yang bukan haknya. Akses harus ditolak. \\
+T-SYS-01 & Sistem & Mengirim notifikasi uji ke webhook melalui URL publik HTTPS; memeriksa signature dan pembaruan status. \\
 \bottomrule
 \end{longtable}
+\normalsize
 
-\section{Ketentuan}
+\section{Ketentuan Pengujian}
 
-Gunakan database dan layanan Sandbox terpisah. Jangan mencantumkan password, token, Server Key, Signature Secret Key, atau API Secret.
-
-Tandai skenario lulus hanya setelah pengujian dijalankan. Simpan bukti pengujian yang telah disanitasi.
+\begin{itemize}
+    \item Gunakan database terpisah dan Midtrans Sandbox.
+    \item Gunakan email, nomor telepon, dan identitas dummy.
+    \item Uji webhook melalui URL publik HTTPS, misalnya tunnel pengembangan yang dikonfigurasi dengan aman.
+    \item Jangan mencatat password, token autentikasi, Server Key, Signature Secret Key, atau API Secret.
+    \item Tandai skenario lulus hanya setelah pengujian benar-benar dijalankan. Simpan bukti yang telah disanitasi.
+\end{itemize}

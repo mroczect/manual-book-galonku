@@ -1,400 +1,129 @@
-
 \chapter{Struktur dan Pengelolaan Database}
 
 \section{Gambaran Umum}
 
-GalonKu menggunakan MySQL sebagai DBMS dengan nama database \texttt{db\_toko}. Database terdiri atas 11 tabel yang menyimpan data pengguna, produk, transaksi, voucher, pengajuan agent, tiket, dan reminder.
-
-Spesifikasi database berdasarkan dump SQL:
-
-\begin{table}[H]
-	\centering
-	\caption{Spesifikasi database GalonKu}
-	\label{tab:spesifikasi-db}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Komponen} & \textbf{Keterangan}            \\
-		\hline
-		Nama Database     & \texttt{db\_toko}              \\
-		\hline
-		DBMS              & MySQL 8.0.30                   \\
-		\hline
-		Storage Engine    & InnoDB                         \\
-		\hline
-		Character Set     & \texttt{utf8mb4}               \\
-		\hline
-		Collation         & \texttt{utf8mb4\_0900\_ai\_ci} \\
-		\hline
-		Database Driver   & MySQLi                         \\
-		\hline
-		Jumlah Tabel      & 11                             \\
-		\hline
-	\end{tabular}
-\end{table}
-
-InnoDB mendukung transaksi database, penguncian baris, dan constraint relasional. Character set \texttt{utf8mb4} digunakan untuk menyimpan karakter Unicode.
+GalonKu menggunakan MySQL 8.0.30 (metadata dump) dengan database \texttt{db\_toko}, driver MySQLi, storage engine InnoDB, character set \texttt{utf8mb4}, dan collation \texttt{utf8mb4\_0900\_ai\_ci}. Database terdiri atas 11 tabel. Aplikasi menggunakan timezone \texttt{Asia/Jakarta}, sedangkan dump SQL memakai \texttt{+00:00} pada sesi impor.
 
 \section{Daftar Tabel}
 
-Berikut pengelompokan tabel berdasarkan fungsi masing-masing.
-
-\begin{longtable}{|p{4cm}|p{10cm}|}
+\begin{longtable}{|p{3.5cm}|p{10.5cm}|}
 	\caption{Daftar tabel database GalonKu}
-	\label{tab:daftar-tabel-db}                          \\
+	\label{tab:daftar-tabel-db}                                                                \\
 	\hline
-	\textbf{Tabel}            & \textbf{Fungsi}          \\
+	\textbf{Tabel}            & \textbf{Fungsi}                                                \\
 	\hline
 	\endfirsthead
-
 	\hline
-	\textbf{Tabel}            & \textbf{Fungsi}          \\
+	\textbf{Tabel}            & \textbf{Fungsi}                                                \\
 	\hline
 	\endhead
-
-	\texttt{users}            &
-	Menyimpan identitas dan informasi akun pengguna.     \\
+	\texttt{users}            & Akun, kredensial, foto profil, role.                           \\
 	\hline
-
-	\texttt{role}             &
-	Menyimpan jenis hak akses pengguna.                  \\
+	\texttt{role}             & Role akses: \texttt{user}, \texttt{agent}, \texttt{admin}.     \\
 	\hline
-
-	\texttt{agent\_requests}  &
-	Menyimpan pengajuan pendaftaran agent.               \\
+	\texttt{agent\_requests}  & Pengajuan upgrade akun menjadi agent depot.                    \\
 	\hline
-
-	\texttt{product}          &
-	Menyimpan produk, harga, stok, dan informasi gambar. \\
+	\texttt{product}          & Produk, harga, stok, URL dan public ID gambar.                 \\
 	\hline
-
-	\texttt{orders}           &
-	Menyimpan informasi utama transaksi.                 \\
+	\texttt{orders}           & Informasi utama transaksi, voucher, total diskon.              \\
 	\hline
-
-	\texttt{order\_detail}    &
-	Menyimpan rincian produk dalam transaksi.            \\
+	\texttt{order\_detail}    & Rincian produk, status pemenuhan, diskon per item, Snap Token. \\
 	\hline
-
-	\texttt{vouchers}         &
-	Menyimpan kode voucher dan ketentuan diskon.         \\
+	\texttt{vouchers}         & Kode voucher, tipe diskon, ketentuan, kuota, status aktif.     \\
 	\hline
-
-	\texttt{history}          &
-	Menyimpan tanggal, waktu, pengguna, dan transaksi.   \\
+	\texttt{history}          & Tanggal, waktu, pengguna, dan transaksi.                       \\
 	\hline
-
-	\texttt{reminder}         &
-	Menyimpan jadwal pengingat pelanggan.                \\
+	\texttt{reminder}         & Jadwal pengingat pelanggan.                                    \\
 	\hline
-
-	\texttt{tickets}          &
-	Menyimpan informasi utama tiket pelanggan.           \\
+	\texttt{tickets}          & Tiket pelanggan, token unik, status layanan.                   \\
 	\hline
-
-	\texttt{ticket\_messages} &
-	Menyimpan percakapan antara user dan agent.          \\
+	\texttt{ticket\_messages} & Percakapan user dan agent pada tiket.                          \\
 	\hline
 \end{longtable}
 
-\section{Primary Key dan Foreign Key}
+\section{Primary Key}
 
-\subsection{Primary Key}
+Seluruh tabel memiliki primary key bertipe \texttt{int} dengan \texttt{AUTO\_INCREMENT}: \texttt{users.id\_user}, \texttt{role.id\_role}, \texttt{agent\_requests.id\_request}, \texttt{product.id\_product}, \texttt{orders.id\_order}, \texttt{order\_detail.id\_order\_detail}, \texttt{vouchers.id\_voucher}, \texttt{history.id\_history}, \texttt{reminder.id\_reminder}, \texttt{tickets.id\_ticket}, dan \texttt{ticket\_messages.id\_message}.
 
-Setiap tabel memiliki primary key yang digunakan untuk mengidentifikasi record secara unik.
+\section{Foreign Key dan Aturan Relasi}
 
-\begin{table}[H]
-	\centering
-	\caption{Primary key database GalonKu}
-	\label{tab:primary-key-db}
-	\begin{tabular}{|p{5cm}|p{8.5cm}|}
-		\hline
-		\textbf{Tabel}            & \textbf{Primary Key}       \\
-		\hline
-		\texttt{users}            & \texttt{id\_user}          \\
-		\hline
-		\texttt{role}             & \texttt{id\_role}          \\
-		\hline
-		\texttt{agent\_requests}  & \texttt{id\_request}       \\
-		\hline
-		\texttt{product}          & \texttt{id\_product}       \\
-		\hline
-		\texttt{orders}           & \texttt{id\_order}         \\
-		\hline
-		\texttt{order\_detail}    & \texttt{id\_order\_detail} \\
-		\hline
-		\texttt{vouchers}         & \texttt{id\_voucher}       \\
-		\hline
-		\texttt{history}          & \texttt{id\_history}       \\
-		\hline
-		\texttt{reminder}         & \texttt{id\_reminder}      \\
-		\hline
-		\texttt{tickets}          & \texttt{id\_ticket}        \\
-		\hline
-		\texttt{ticket\_messages} & \texttt{id\_message}       \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Seluruh primary key menggunakan atribut \texttt{AUTO\_INCREMENT} sehingga ID dibuat secara otomatis ketika record baru dimasukkan.
-
-\subsection{Foreign Key}
-
-Foreign key digunakan untuk menghubungkan data antar tabel dan menjaga hubungan referensial.
-
-\begin{longtable}{|p{4cm}|p{4.5cm}|p{5.5cm}|}
-	\caption{Relasi foreign key database GalonKu}
-	\label{tab:foreign-key-db}                                                                           \\
-	\hline
-	\textbf{Tabel Asal}                                            & \textbf{Kolom} & \textbf{Referensi} \\
-	\hline
-	\endfirsthead
-
-	\hline
-	\textbf{Tabel Asal}                                            & \textbf{Kolom} & \textbf{Referensi} \\
-	\hline
-	\endhead
-
-	\texttt{users}                                                 &
-	\texttt{id\_role}                                              &
-	\texttt{role.id\_role}                                                                               \\
-	\hline
-
-	\texttt{agent\_requests}                                       &
-	\texttt{id\_user}                                              &
-	\texttt{users.id\_user}                                                                              \\
-	\hline
-
-	\texttt{product}                                               &
-	\texttt{id\_agent}                                             &
-	\texttt{users.id\_user}                                                                              \\
-	\hline
-
-	\texttt{orders}                                                &
-	\texttt{id\_user}, \texttt{id\_voucher}                        &
-	\texttt{users.id\_user}, \texttt{vouchers.id\_voucher}                                               \\
-	\hline
-
-	\texttt{order\_detail}                                         &
-	\texttt{id\_order}, \texttt{id\_product}, \texttt{id\_voucher} &
-	\texttt{orders.id\_order}, \texttt{product.id\_product}, \texttt{vouchers.id\_voucher}               \\
-	\hline
-
-	\texttt{history}                                               &
-	\texttt{id\_user}, \texttt{id\_order}                          &
-	\texttt{users.id\_user}, \texttt{orders.id\_order}                                                   \\
-	\hline
-
-	\texttt{reminder}                                              &
-	\texttt{id\_user}                                              &
-	\texttt{users.id\_user}                                                                              \\
-	\hline
-
-	\texttt{tickets}                                               &
-	\texttt{id\_order}, \texttt{id\_user}                          &
-	\texttt{orders.id\_order}, \texttt{users.id\_user}                                                   \\
-	\hline
-
-	\texttt{ticket\_messages}                                      &
-	\texttt{id\_ticket}                                            &
-	\texttt{tickets.id\_ticket}                                                                          \\
-	\hline
-\end{longtable}
-
-Kolom \texttt{id\_agent} pada tabel \texttt{orders} dan \texttt{tickets} digunakan oleh aplikasi untuk menghubungkan data dengan agent, tetapi tidak didefinisikan sebagai foreign key dalam dump SQL.
-
-\subsection{Aturan Relasi}
-
-Database menggunakan beberapa aturan referensial:
+Relasi utama antar tabel:
 
 \begin{itemize}
-	\item \texttt{ON DELETE CASCADE}: menghapus data turunan ketika data induk dihapus.
-	\item \texttt{ON DELETE SET NULL}: mengubah foreign key menjadi NULL ketika data referensi dihapus.
-	\item \texttt{ON UPDATE CASCADE}: meneruskan perubahan primary key ke data yang berkaitan.
+	\item \texttt{users.id\_role} $\rightarrow$ \texttt{role.id\_role} (RESTRICT).
+	\item \texttt{agent\_requests.id\_user} $\rightarrow$ \texttt{users.id\_user} (CASCADE).
+	\item \texttt{product.id\_agent} $\rightarrow$ \texttt{users.id\_user} (CASCADE, UPDATE CASCADE).
+	\item \texttt{orders.id\_user} $\rightarrow$ \texttt{users.id\_user} (RESTRICT).
+	\item \texttt{orders.id\_voucher} $\rightarrow$ \texttt{vouchers.id\_voucher} (SET NULL, UPDATE CASCADE).
+	\item \texttt{order\_detail.id\_order} $\rightarrow$ \texttt{orders.id\_order} (CASCADE).
+	\item \texttt{order\_detail.id\_product} $\rightarrow$ \texttt{product.id\_product} (RESTRICT).
+	\item \texttt{order\_detail.id\_voucher} $\rightarrow$ \texttt{vouchers.id\_voucher} (SET NULL, UPDATE CASCADE).
+	\item \texttt{history.id\_user} $\rightarrow$ \texttt{users.id\_user}; \texttt{history.id\_order} $\rightarrow$ \texttt{orders.id\_order} (RESTRICT).
+	\item \texttt{reminder.id\_user} $\rightarrow$ \texttt{users.id\_user} (RESTRICT).
+	\item \texttt{tickets.id\_order} $\rightarrow$ \texttt{orders.id\_order} (CASCADE); \texttt{tickets.id\_user} $\rightarrow$ \texttt{users.id\_user} (CASCADE, UPDATE CASCADE).
+	\item \texttt{ticket\_messages.id\_ticket} $\rightarrow$ \texttt{tickets.id\_ticket} (CASCADE, UPDATE CASCADE).
 \end{itemize}
 
-Sebagai contoh, penghapusan order dapat menghapus detail transaksi dan tiket yang memiliki relasi cascade. Sementara itu, penghapusan voucher dapat mengubah referensi voucher pada transaksi menjadi NULL.
+Tiga kolom bersifat relasional tetapi tanpa foreign key: \texttt{orders.id\_agent}, \texttt{tickets.id\_agent}, dan \texttt{agent\_requests.reviewed\_by}. Ketiganya merujuk ke \texttt{users.id\_user} dan integritasnya dijaga oleh aplikasi.
 
-Constraint yang tidak menentukan aturan khusus menggunakan perilaku bawaan InnoDB.
+Dump mendefinisikan dua foreign key pada \texttt{order\_detail.id\_order}, yaitu \texttt{fk\_detail\_order} (CASCADE) dan \texttt{order\_detail\_ibfk\_1} (RESTRICT). Disarankan hanya mempertahankan \texttt{fk\_detail\_order} agar perilaku penghapusan konsisten.
 
-\section{Relasi Antarentitas}
-
-Hubungan utama dalam database GalonKu menggunakan pola relasional satu ke banyak (\textit{one-to-many}).
-
-Beberapa hubungan tersebut adalah:
+\section{Enum dan Nilai Status}
 
 \begin{itemize}
-	\item Satu role dapat dimiliki banyak pengguna.
-	\item Satu user dapat memiliki beberapa pengajuan agent.
-	\item Satu agent dapat memiliki banyak produk.
-	\item Satu user dapat membuat banyak transaksi.
-	\item Satu order dapat memiliki banyak detail produk.
-	\item Satu produk dapat muncul pada banyak detail transaksi.
-	\item Satu voucher dapat digunakan pada banyak transaksi.
-	\item Satu user dapat memiliki banyak reminder dan tiket.
-	\item Satu tiket dapat memiliki banyak pesan.
+	\item \texttt{agent\_requests.status}: \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}.
+	\item \texttt{order\_detail.status}: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, \texttt{GAGAL}.
+	\item \texttt{tickets.status}: \texttt{OPEN}, \texttt{IN\_PROGRESS}, \texttt{CLOSED}.
+	\item \texttt{ticket\_messages.sender\_role}: \texttt{USER}, \texttt{AGENT}.
+	\item \texttt{vouchers.tipe\_diskon}: \texttt{PERSEN}, \texttt{NOMINAL}.
 \end{itemize}
 
-Gambaran hubungan antarentitas ditunjukkan pada diagram berikut.
-
-\begin{figure}[H]
-	\centering
-	\resizebox{\textwidth}{!}{
-		\begin{tikzpicture}[
-			entity/.style={
-					draw, rounded corners=3pt,
-					fill=blue!6,
-					minimum width=2.8cm,
-					minimum height=0.85cm,
-					align=center
-				},
-			relation/.style={
-			-{Stealth[length=2mm]},
-			thick
-			}
-			]
-
-			\node[entity] (role) at (0,3) {\textbf{role}};
-			\node[entity] (users) at (4,3) {\textbf{users}};
-			\node[entity] (request) at (0,0.8) {\textbf{agent\_requests}};
-			\node[entity] (product) at (4,0.8) {\textbf{product}};
-			\node[entity] (orders) at (8,3) {\textbf{orders}};
-			\node[entity] (detail) at (8,0.8) {\textbf{order\_detail}};
-			\node[entity] (voucher) at (12,0.8) {\textbf{vouchers}};
-			\node[entity] (reminder) at (0,-1.5) {\textbf{reminder}};
-			\node[entity] (history) at (4,-1.5) {\textbf{history}};
-			\node[entity] (tickets) at (8,-1.5) {\textbf{tickets}};
-			\node[entity] (messages) at (12,-1.5) {\textbf{ticket\_messages}};
-
-			\draw[relation] (role) -- node[above,font=\small]{1:N} (users);
-			\draw[relation] (users) -- node[left,font=\small]{1:N} (request);
-			\draw[relation] (users) -- node[right,font=\small]{1:N} (product);
-			\draw[relation] (users) -- node[above,font=\small]{1:N} (orders);
-			\draw[relation] (orders) -- node[right,font=\small]{1:N} (detail);
-			\draw[relation] (product) -- node[above,font=\small]{1:N} (detail);
-			\draw[relation] (voucher) -- node[above,font=\small]{1:N} (detail);
-			\draw[relation] (users) -- node[left,font=\small]{1:N} (reminder);
-			\draw[relation] (users) -- node[right,font=\small]{1:N} (history);
-			\draw[relation] (orders) -- node[right,font=\small]{1:N} (history);
-			\draw[relation] (users) -- node[above,font=\small]{1:N} (tickets);
-			\draw[relation] (orders) -- node[below,font=\small]{1:N} (tickets);
-			\draw[relation] (tickets) -- node[above,font=\small]{1:N} (messages);
-			\draw[relation] (voucher) -- node[right,font=\small]{1:N} (orders);
-
-		\end{tikzpicture}
-	}
-	\caption{Gambaran relasi antarentitas GalonKu}
-	\label{fig:relasi-database-galonku}
-\end{figure}
-
-Diagram tersebut merupakan gambaran hubungan utama. Struktur kolom, constraint, dan relasi lengkap dijelaskan pada kamus data dan ERD di lampiran.
-
-\section{Pengelolaan Transaksi}
-
-GalonKu menggunakan tabel \texttt{orders} sebagai penyimpanan utama transaksi dan \texttt{order\_detail} sebagai penyimpanan rincian produk.
-
-Satu order dapat memiliki beberapa detail produk.
-
-\subsection{Perhitungan Transaksi}
-
-Subtotal setiap produk dihitung menggunakan rumus:
-
-\[
-	\text{Subtotal} =
-	\text{Harga Produk} \times \text{Kuantitas}
-\]
-
-Total pembayaran dihitung berdasarkan seluruh subtotal dikurangi diskon:
-
-\[
-	T = \sum_{i=1}^{n} S_i - D
-\]
-
-Keterangan:
-\begin{itemize}
-	\item \(T\): total pembayaran.
-	\item \(S_i\): subtotal setiap produk.
-	\item \(D\): total diskon.
-\end{itemize}
-
-Diskon voucher dialokasikan secara proporsional ke setiap detail produk dan disimpan pada kolom \texttt{diskon\_item}.
-
-\subsection{Penyimpanan Transaksi}
-
-Proses checkout melakukan beberapa operasi database:
-
-\begin{enumerate}
-	\item Membaca keranjang dari PHP Session.
-	\item Memeriksa kembali harga dan stok dari database.
-	\item Mengunci baris produk menggunakan \texttt{SELECT ... FOR UPDATE}.
-	\item Membuat record pada tabel \texttt{orders}.
-	\item Menyimpan rincian pada tabel \texttt{order\_detail}.
-	\item Mengurangi stok berdasarkan jumlah pembelian.
-	\item Melakukan commit transaksi.
-\end{enumerate}
-
-Apabila terjadi kegagalan validasi atau operasi database, proses transaksi dapat dibatalkan melalui rollback.
-
-Kolom \texttt{id\_agent} pada tabel \texttt{orders} diisi berdasarkan agent dari produk pertama yang diproses saat checkout. Hubungan setiap barang tetap dicatat melalui \texttt{id\_product} pada \texttt{order\_detail}.
-
-\subsection{Penyimpanan Status dan Pembayaran}
-
-Status pemenuhan pesanan disimpan pada kolom \texttt{status} di tabel \texttt{order\_detail} dengan nilai:
-
-\begin{itemize}
-	\item \texttt{MENUNGGU PEMBAYARAN}
-	\item \texttt{MENUNGGU KONFIRMASI AGENT}
-	\item \texttt{DIPROSES}
-	\item \texttt{PENGANTARAN}
-	\item \texttt{SELESAI}
-	\item \texttt{GAGAL}
-\end{itemize}
-
-Snap Token dari Midtrans disimpan pada kolom \texttt{snap\_token} di detail transaksi pertama. Database tidak memiliki tabel khusus bernama \texttt{payments}.
+Status \texttt{MENUNGGU PEMBAYARAN} dan \texttt{GAGAL} berasal dari webhook Midtrans; \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} diatur oleh agent.
 
 \section{Indeks dan Keunikan Data}
 
-Database menggunakan indeks untuk mendukung pencarian dan hubungan antartabel. Selain primary key dan indeks pendukung foreign key, terdapat unique index pada:
+Database memiliki dua unique index: \texttt{vouchers.kode\_voucher} dan \texttt{tickets.ticket\_token} (nama indeks \texttt{idx\_ticket\_token}). Indeks tambahan tersedia pada kolom relasi dan kolom pencarian seperti \texttt{id\_role}, \texttt{id\_user}, \texttt{id\_order}, \texttt{id\_product}, \texttt{id\_agent}, \texttt{id\_voucher}, \texttt{id\_ticket}, \texttt{status}, serta gabungan \texttt{(id\_user, status)} pada \texttt{agent\_requests}.
 
-\begin{itemize}
-	\item \texttt{vouchers.kode\_voucher}: memastikan kode voucher tidak duplikat.
-	\item \texttt{tickets.ticket\_token}: memastikan token tiket bersifat unik.
-\end{itemize}
+\section{Relasi Antarentitas}
 
-Indeks tambahan juga digunakan pada beberapa kolom seperti ID pengguna, status pengajuan, ID order, dan ID produk.
+Hubungan utama bersifat satu ke banyak: role ke users, users ke agent\_requests, users (agent) ke product, users ke orders, orders ke order\_detail, product ke order\_detail, vouchers ke orders dan order\_detail, users ke reminder, history, dan tickets, orders ke tickets dan history, serta tickets ke ticket\_messages. Diagram lengkap disajikan pada Lampiran C.
+
+\section{Pengelolaan Transaksi}
+
+Satu order memiliki banyak detail produk. Kolom \texttt{orders.id\_agent} diisi dari agent produk pertama saat checkout; hubungan setiap barang dicatat lewat \texttt{order\_detail.id\_product}.
+
+Subtotal dihitung sebagai \textit{Harga Produk} $\times$ \textit{Kuantitas}, dan total pembayaran adalah $\sum S_i - D$. Diskon voucher dialokasikan proporsional ke setiap detail:
+
+\[
+	\text{Diskon Item}_i = \frac{S_i}{\sum_{j=1}^{n} S_j} \times D
+\]
+
+Proses checkout: membaca keranjang dari Session, memeriksa harga dan stok, mengunci baris produk (\texttt{SELECT ... FOR UPDATE}), memvalidasi voucher, membuat \texttt{orders}, menyimpan \texttt{order\_detail} beserta \texttt{diskon\_item}, mengurangi stok, memperbarui \texttt{vouchers.terpakai}, lalu commit. Kegagalan memicu rollback.
+
+Snap Token Midtrans disimpan pada \texttt{order\_detail.snap\_token} (detail transaksi pertama). Database tidak memiliki tabel \texttt{payments}; seluruh status pembayaran mengalir melalui \texttt{order\_detail}.
 
 \section{Penyimpanan di Luar Database}
 
-Tidak seluruh informasi GalonKu disimpan dalam MySQL. Beberapa komponen menggunakan media penyimpanan lain.
+\begin{itemize}
+	\item Keranjang dan identitas login: PHP Session.
+	\item Gambar produk dan foto profil: Cloudinary (URL dan public ID disimpan di \texttt{product.img}, \texttt{product.img\_public\_id}, \texttt{users.foto}, \texttt{users.foto\_public\_id}).
+	\item Snap Token: MySQL pada \texttt{order\_detail.snap\_token}.
+	\item Penanda popup reminder: browser localStorage.
+\end{itemize}
 
-\begin{table}[H]
-	\centering
-	\caption{Lokasi penyimpanan data GalonKu}
-	\label{tab:penyimpanan-data}
-	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
-		\hline
-		\textbf{Informasi}     & \textbf{Penyimpanan} & \textbf{Keterangan}                               \\
-		\hline
-		Akun dan transaksi     & MySQL                & Disimpan dalam tabel terkait.                     \\
-		\hline
-		Keranjang              & PHP Session          & Menyimpan produk sebelum checkout.                \\
-		\hline
-		Identitas login        & PHP Session          & Menyimpan informasi pengguna selama sesi.         \\
-		\hline
-		Gambar produk          & Cloudinary           & Database menyimpan URL dan public ID.             \\
-		\hline
-		Foto profil            & Cloudinary           & Database menyimpan URL dan public ID.             \\
-		\hline
-		Token pembayaran       & MySQL                & Disimpan pada \texttt{order\_detail.snap\_token}. \\
-		\hline
-		Penanda popup reminder & Browser localStorage & Menyimpan informasi penundaan popup.              \\
-		\hline
-	\end{tabular}
-\end{table}
+Halaman riwayat transaksi user menggunakan \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}. Tabel \texttt{history} tersedia tetapi bukan sumber utama halaman tersebut.
 
-Halaman riwayat transaksi user menggunakan data dari tabel \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}. Tabel \texttt{history} tetap tersedia dalam struktur database, tetapi bukan sumber utama halaman riwayat transaksi tersebut.
+\section{Catatan Implementasi Dump}
+
+\begin{enumerate}
+	\item Dump memakai \texttt{SET SQL\_MODE = "NO\_AUTO\_VALUE\_ON\_ZERO"} dan membungkus impor dengan \texttt{START TRANSACTION}--\texttt{COMMIT}.
+	\item Timezone sesi dump \texttt{+00:00} berbeda dari timezone aplikasi \texttt{Asia/Jakarta}.
+	\item Terdapat duplikasi foreign key pada \texttt{order\_detail.id\_order}; disarankan konsolidasi.
+	\item Kolom \texttt{orders.id\_agent}, \texttt{tickets.id\_agent}, dan \texttt{agent\_requests.reviewed\_by} tidak memiliki foreign key.
+	\item Nilai \texttt{AUTO\_INCREMENT} pada dump merupakan snapshot dan akan berubah seiring pertumbuhan data.
+	\item Tabel \texttt{history} dan \texttt{reminder} tidak memiliki aturan cascade, sehingga penghapusan user yang memiliki data di tabel tersebut dapat terhalang.
+\end{enumerate}
 
 \section{Dokumentasi Struktur Tabel}
 
-Rincian seluruh kolom, tipe data, primary key, dan foreign key setiap tabel disajikan pada Lampiran B. Diagram hubungan entitas secara lengkap disajikan pada Lampiran C.
-
-Dengan pembagian tersebut, bab ini menjelaskan konsep dan pengelolaan database, sedangkan lampiran digunakan sebagai referensi teknis ketika melakukan instalasi, pemeriksaan, atau pemeliharaan database GalonKu.
+Rincian kolom, tipe data, primary key, dan foreign key setiap tabel disajikan pada Lampiran B; diagram hubungan entitas lengkap disajikan pada Lampiran C.

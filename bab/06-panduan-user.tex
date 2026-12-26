@@ -1,402 +1,146 @@
-
 \chapter{Panduan Penggunaan User}
+
+Semua halaman di folder \texttt{user/} memeriksa \texttt{\$\_SESSION['id\_role'] == 1}. Jika session kosong atau role lain, pengguna dilempar ke \texttt{login.php?pesan=akses\_ditolak}.
 
 \section{Registrasi dan Login}
 
-Pengguna yang belum memiliki akun harus melakukan registrasi sebelum menggunakan fitur GalonKu.
+\subsection{Registrasi}
 
-\subsection{Registrasi Akun}
+Form di \texttt{register.php} meminta username, password (minimal 6 karakter, divalidasi dengan \texttt{mb\_strlen}), nomor HP, email, alamat, dan nama depot opsional. Field \texttt{depot} tetap disimpan meski nilainya kosong; nilainya tidak mengubah role.
 
-Buka halaman registrasi melalui tombol \textbf{Daftar Sekarang}, kemudian isi formulir berikut:
+Setelah submit, \texttt{action/actionregister.php} memeriksa duplikat username dan email, melakukan \texttt{password\_hash()}, lalu menyimpan akun dengan \texttt{id\_role = 1}. Pengguna diarahkan kembali ke \texttt{register.php?pesan=berhasil} atau \texttt{?pesan=gagal}. Akun tidak langsung login; pengguna harus login manual.
 
-\begin{itemize}
-	\item Nama lengkap atau username.
-	\item Nomor handphone.
-	\item Alamat email.
-	\item Password minimal enam karakter.
-	\item Alamat lengkap.
-	\item Nama depot (opsional).
-\end{itemize}
-
-Tekan tombol \textbf{Daftar Sekarang} untuk menyimpan data. Apabila berhasil, akun akan dibuat dengan role \texttt{user} dan pengguna dapat melanjutkan ke halaman login.
-
-Nama depot yang diisi saat registrasi tidak otomatis mengubah akun menjadi agent. Apabila username atau email telah digunakan, aplikasi akan menolak pendaftaran.
+Pendaftaran depot langsung melalui \texttt{registerdepot.php} berbeda: role yang dibuat \texttt{id\_role = 2} tanpa perlu persetujuan admin.
 
 \subsection{Login}
 
-Untuk masuk ke aplikasi, buka halaman login, masukkan username dan password, kemudian tekan tombol \textbf{Masuk Sekarang}.
-
-Setelah autentikasi berhasil, pengguna diarahkan ke halaman sesuai role akun.
-
-\begin{table}[H]
-	\centering
-	\caption{Pengalihan halaman berdasarkan role}
-	\label{tab:redirect-login-user}
-	\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
-		\hline
-		\textbf{Role} & \textbf{Nilai} & \textbf{Halaman Tujuan} \\
-		\hline
-		User          & 1              & Dashboard User          \\
-		\hline
-		Agent         & 2              & Dashboard Agent         \\
-		\hline
-		Admin         & 3              & Dashboard Admin         \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Apabila kredensial tidak sesuai, aplikasi menampilkan pemberitahuan bahwa username atau password salah.
-
-\section{Dashboard User}
-
-Dashboard merupakan halaman utama pelanggan setelah berhasil login. Halaman ini menyediakan sapaan pengguna, produk unggulan, akses katalog, informasi pengajuan agent, dan navigasi menuju fitur lainnya.
-
-Untuk menggunakan dashboard, pilih menu yang tersedia sesuai kebutuhan, seperti katalog, keranjang, pesanan, riwayat, reminder, atau profil.
-
-Dashboard juga dapat menampilkan popup reminder apabila terdapat jadwal pengingat yang telah tiba.
-
-\section{Katalog dan Detail Produk}
-
-\subsection{Melihat Katalog}
-
-Pilih menu \textbf{Katalog} pada dashboard atau navigasi aplikasi. Katalog menampilkan produk dari depot yang terdaftar beserta informasi nama produk, gambar, harga, stok, dan depot penyedia.
-
-Katalog menampilkan maksimal delapan produk per halaman. Gunakan pagination untuk melihat halaman berikutnya apabila produk tersedia dalam jumlah lebih banyak.
-
-Produk yang tidak memiliki stok akan ditandai sebagai \textit{Stok Habis}.
-
-\subsection{Pencarian, Filter, dan Pengurutan}
-
-Gunakan kolom pencarian untuk mencari produk berdasarkan nama produk, username agent, atau nama depot.
-
-Katalog menyediakan pilihan kategori berikut:
+Form di \texttt{login.php} dikirim ke \texttt{action/actionlogin.php}. Bila \texttt{password\_verify()} cocok, aplikasi memanggil \texttt{session\_regenerate\_id(true)}, menyimpan \texttt{id\_user}, \texttt{username}, dan \texttt{id\_role}, lalu redirect ke:
 
 \begin{itemize}
-	\item Semua.
-	\item Air Galon.
-	\item Gas LPG.
-	\item Air Mineral.
-	\item Promo.
+	\item \texttt{user/dashboard.php?pesan=login\_berhasil} untuk role 1,
+	\item \texttt{agent/dashboard.php?pesan=login\_berhasil} untuk role 2,
+	\item \texttt{admin/dashboard.php?pesan=login\_berhasil} untuk role 3.
 \end{itemize}
 
-Kategori digunakan untuk menyaring produk berdasarkan pencocokan nama produk. Selain itu, produk dapat diurutkan berdasarkan pilihan berikut:
+Parameter \texttt{?pesan=login\_berhasil} memicu modal popup sambutan di dashboard. Kredensial salah dikembalikan ke \texttt{login.php?pesan=gagal}.
 
-\begin{itemize}
-	\item Terbaru.
-	\item Termurah.
-	\item Termahal.
-	\item A-Z.
-\end{itemize}
+\section{Dashboard}
 
-Gunakan tombol \textbf{Reset} atau pilih kategori \textbf{Semua} untuk menghapus pembatasan filter apabila tersedia.
+\texttt{user/dashboard.php} menampilkan sapaan, produk unggulan, tautan cepat ke katalog, keranjang, pesanan, riwayat, reminder, dan profil. Jika \texttt{user/\_reminder\_popup.php} di-include di halaman ini, JavaScript di komponen tersebut mengecek jadwal reminder tiap 5 detik dan menampilkan popup ketika waktunya tiba.
 
-\subsection{Detail Produk dan Profil Depot}
+\section{Katalog}
 
-Pilih salah satu produk pada katalog untuk membuka halaman detail. Informasi yang tersedia meliputi nama, gambar, harga, stok, deskripsi, dan depot pemilik produk.
+\texttt{user/katalog.php} menampilkan maksimal 8 produk per halaman. Filter kategori: \textbf{Semua}, \textbf{Air Galon}, \textbf{Gas LPG}, \textbf{Air Mineral}, \textbf{Promo}. Pencarian mencocokkan nama produk, username agent, atau nama depot. Urutan: Terbaru, Termurah, Termahal, A-Z. Produk dengan \texttt{stock = 0} ditandai "Stok Habis" dan tombol tambah dinonaktifkan.
 
-Pilih nama agent atau depot untuk membuka halaman profil depot. Halaman tersebut menampilkan informasi depot dan produk lain yang disediakan oleh agent terkait.
+Tombol "+" di kartu produk memanggil \texttt{action/action\_belilangsung.php} via AJAX (tidak reload halaman) dan langsung menambah 1 unit ke \texttt{\$\_SESSION['keranjang']}. Jika stok tidak cukup, respons JSON berisi \texttt{status: error}.
+
+Klik kartu produk membuka \texttt{user/detail\_produk.php?id=\{id\_product\}}. Klik nama depot membuka \texttt{user/portofolio\_depot.php} yang menampilkan produk lain dari agent tersebut.
 
 \section{Keranjang dan Voucher}
 
-\subsection{Menambahkan Produk}
+\subsection{Keranjang}
 
-Untuk menambahkan produk ke keranjang:
+Isi keranjang ada di \texttt{\$\_SESSION['keranjang']} berupa peta \texttt{id\_product} ke kuantitas. Menambah produk yang sama menggabungkan kuantitas.
+
+Form di \texttt{user/keranjang.php} dikirim ke \texttt{action/actionkeranjang.php} (redirect) atau \texttt{user/updatekeranjang.php} (AJAX). Validasi stok dilakukan di kedua endpoint; jika kuantitas melebihi \texttt{product.stock}, pengguna diarahkan ke \texttt{detail\_produk.php?pesan=stok\_kurang} atau \texttt{?pesan=stok\_habis}.
+
+\subsection{Voucher}
+
+Kolom voucher di keranjang memanggil validasi terhadap tabel \texttt{vouchers}: kode harus ada, \texttt{status\_aktif = 1}, \texttt{berlaku\_sampai >= hari ini}, dan total belanja memenuhi \texttt{minimal\_belanja}. Tipe:
+
+\begin{itemize}
+	\item \texttt{PERSEN}: \texttt{nilai\_diskon} persen dari total, dibatasi \texttt{maksimal\_diskon} bila tidak NULL.
+	\item \texttt{NOMINAL}: potongan tetap \texttt{nilai\_diskon}.
+\end{itemize}
+
+Kuota (\texttt{kuota} vs \texttt{terpakai}) juga diperiksa; jika NULL, tidak dibatasi. Voucher yang dipakai dicatat pada \texttt{orders.id\_voucher} dan nominalnya pada \texttt{orders.total\_diskon}. Diskon dialokasikan proporsional ke \texttt{order\_detail.diskon\_item} saat checkout.
+
+Jika voucher tidak valid, diskon tidak diterapkan dan pesan kegagalan ditampilkan.
+
+\section{Checkout}
+
+\texttt{user/checkout.php} menjalankan urutan berikut sebelum menampilkan tombol \textbf{Lanjut ke Pembayaran}:
 
 \begin{enumerate}
-	\item Buka katalog dan pilih produk.
-	\item Masuk ke halaman detail produk.
-	\item Tentukan jumlah pembelian.
-	\item Tekan tombol \textbf{Tambah ke Keranjang}.
-	\item Buka menu keranjang untuk memeriksa produk.
+	\item Baca \texttt{\$\_SESSION['keranjang']}. Jika kosong, redirect ke \texttt{keranjang.php}.
+	\item Ambil harga dan stok terbaru dari \texttt{product}; validasi ulang kuantitas.
+	\item Mulai transaksi database dan kunci baris produk dengan \texttt{SELECT ... FOR UPDATE}.
+	\item Validasi voucher (masa berlaku, kuota, minimal belanja).
+	\item Insert \texttt{orders} (\texttt{id\_agent} diisi dari agent produk pertama yang diproses; \texttt{id\_voucher} dan \texttt{total\_diskon} diisi bila ada voucher).
+	\item Insert \texttt{order\_detail} per item dengan \texttt{diskon\_item} dan \texttt{status = 'MENUNGGU PEMBAYARAN'}.
+	\item Kurangi \texttt{product.stock} sebesar \texttt{quantity\_item}.
+	\item Update \texttt{vouchers.terpakai} bila voucher dipakai.
+	\item \texttt{COMMIT}.
+	\item Minta Snap Token ke Midtrans; simpan pada \texttt{order\_detail.snap\_token} baris pertama.
 \end{enumerate}
 
-Jumlah pembelian tidak boleh melebihi stok yang tersedia. Apabila produk yang sama ditambahkan kembali, jumlahnya akan digabungkan dalam satu item keranjang.
+Jika validasi stok atau harga gagal sebelum \texttt{COMMIT}, aplikasi melakukan \texttt{ROLLBACK} dan pengguna diminta menyesuaikan keranjang. Jika \texttt{COMMIT} berhasil tetapi permintaan Snap Token gagal, pesanan dan pengurangan stok tidak otomatis dibatalkan.
 
-Keranjang disimpan sementara menggunakan PHP Session, bukan tabel database.
+Nomor pesanan ditampilkan dalam format \texttt{\#ORD-\{id\_order\}}.
 
-\subsection{Mengelola Keranjang}
+\section{Pembayaran Midtrans}
 
-Pada halaman keranjang, pelanggan dapat mengubah jumlah produk, menghapus barang, dan memeriksa subtotal serta total belanja.
-
-Gunakan tombol tambah atau kurang untuk mengubah jumlah. Jumlah juga dapat disesuaikan melalui input angka apabila tersedia. Produk dapat dihapus menggunakan tombol hapus pada item terkait.
-
-Apabila jumlah produk melebihi stok, pelanggan harus mengurangi jumlah atau menghapus produk sebelum checkout.
-
-\subsection{Menggunakan Voucher}
-
-GalonKu mendukung dua jenis voucher:
+Tombol \textbf{Pilih Metode Pembayaran} memanggil \texttt{snap.pay(token)} di browser. Setelah pengguna menyelesaikan atau menutup popup, status di \texttt{order\_detail} berubah melalui dua jalur:
 
 \begin{itemize}
-	\item \textbf{PERSEN}: memberikan potongan berdasarkan persentase belanja, dengan batas maksimal diskon apabila ditentukan.
-	\item \textbf{NOMINAL}: memberikan potongan dalam nilai tetap.
+	\item \textbf{Webhook} Midtrans ke \texttt{action/midtrans\_webhook.php} memverifikasi \texttt{signature\_key} SHA-512 dengan \texttt{Server Key}. Pemetaan: \texttt{capture accept} / \texttt{settlement} $\rightarrow$ \texttt{MENUNGGU KONFIRMASI AGENT}; \texttt{pending} / \texttt{capture challenge} $\rightarrow$ \texttt{MENUNGGU PEMBAYARAN}; \texttt{deny}/\texttt{expire}/\texttt{cancel} $\rightarrow$ \texttt{GAGAL}.
+	\item \textbf{Callback browser} ke \texttt{action/update\_status\_midtrans.php} dengan validasi kepemilikan order. Endpoint ini hanya menerima \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
 \end{itemize}
 
-Untuk menggunakan voucher, masukkan kode pada bagian voucher di halaman keranjang, kemudian tekan \textbf{Pakai Voucher}. Aplikasi akan memeriksa kode, status, masa berlaku, dan ketentuan minimal belanja.
+Bila popup ditutup sebelum pembayaran selesai, pengguna membuka \texttt{user/detail\_pesanan.php} dan menekan \textbf{Bayar Sekarang} bila Snap Token masih tersedia.
 
-Voucher juga dapat dipilih dari daftar voucher yang tersedia. Untuk menghapus voucher yang telah diterapkan, tekan tombol \textbf{Lepas}.
+Status enum pada \texttt{order\_detail.status}: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, \texttt{GAGAL}. Penjelasan transisi lengkap ada di Bab 9 dan Lampiran F.
 
-Apabila voucher tidak valid atau tidak memenuhi ketentuan, aplikasi menampilkan pemberitahuan kegagalan dan diskon tidak diterapkan.
+\section{Pesanan}
 
-\section{Checkout dan Pembayaran}
+\texttt{user/pesanan.php} menampilkan daftar transaksi; tombol \textbf{Detail Pesanan} membuka \texttt{user/detail\_pesanan.php}.
 
-\subsection{Checkout}
+\subsection{Pembatalan}
 
-Checkout merupakan proses pembuatan pesanan sebelum pembayaran.
+Tombol \textbf{Batalkan Pesanan} hanya aktif untuk detail dengan status \texttt{MENUNGGU PEMBAYARAN} atau \texttt{GAGAL}. Setelah konfirmasi, aplikasi mengembalikan stok produk sebesar \texttt{quantity\_item} ke \texttt{product.stock}, lalu menghapus baris terkait di \texttt{history}, \texttt{order\_detail}, dan \texttt{orders}. Tindakan ini permanen.
 
-Sebelum melanjutkan, periksa kembali produk, jumlah pembelian, stok, subtotal, dan voucher yang digunakan. Tekan tombol \textbf{Checkout Semua}, kemudian periksa ringkasan transaksi pada halaman checkout.
+\subsection{Invoice}
 
-Tekan tombol \textbf{Lanjut ke Pembayaran} untuk memproses transaksi. Sistem akan memeriksa harga dan stok, menghitung total pembayaran, menyimpan pesanan ke database, serta memperbarui stok produk.
+\texttt{user/invoice.php?id=\{id\_order\}} menampilkan invoice yang bisa dicetak lewat fitur cetak browser. Watermark bulat \textbf{LUNAS} muncul untuk status \texttt{MENUNGGU KONFIRMASI AGENT} ke atas.
 
-Data transaksi disimpan pada tabel \texttt{orders} dan rincian produk pada tabel \texttt{order\_detail}. Apabila stok tidak lagi mencukupi, proses checkout ditolak dan pelanggan harus menyesuaikan keranjang.
+\section{Riwayat dan Beli Lagi}
 
-Setelah berhasil, aplikasi menampilkan nomor pesanan dengan format:
+\texttt{user/riwayat.php} membaca \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}. Filter: pencarian berdasarkan nama produk atau ID order, dan filter bulan.
 
-\begin{verbatim}
-#ORD-{id_order}
-\end{verbatim}
+Tombol \textbf{Beli Lagi} menaut ke \texttt{action/actionkeranjang.php?tambah\_lagi=\{id\_product\}}. Endpoint memeriksa stok; jika 0 atau kuantitas keranjang + 1 melebihi stok, pengguna diarahkan ke \texttt{detail\_produk.php?pesan=stok\_habis} atau \texttt{?pesan=stok\_kurang}.
 
-\subsection{Pembayaran melalui Midtrans}
+Tombol \textbf{Hapus} di riwayat menghapus baris pada \texttt{orders} dan \texttt{order\_detail} (bukan menyembunyikan). Tidak ada soft-delete.
 
-Setelah pesanan dibuat, tekan tombol \textbf{Pilih Metode Pembayaran}. Aplikasi akan membuka antarmuka Midtrans Snap.
+\section{Profil}
 
-Langkah pembayaran:
+Form di \texttt{user/profile.php} dikirim ke \texttt{action/updateprofile.php}. Field yang dapat diubah: \texttt{username}, \texttt{no\_hp}, \texttt{address}, \texttt{password} (kosongkan bila tidak diubah), dan \texttt{foto}.
 
-\begin{enumerate}
-	\item Pilih metode pembayaran yang tersedia.
-	\item Ikuti instruksi pembayaran dari Midtrans.
-	\item Selesaikan pembayaran.
-	\item Tunggu hasil pemrosesan transaksi.
-	\item Buka detail pesanan untuk memeriksa status pembayaran.
-\end{enumerate}
+Email tidak dapat diubah dari form. Password baru harus minimal 6 karakter dan di-hash dengan \texttt{password\_hash()}. Foto profil menerima JPG/JPEG/PNG/WEBP maksimal 2 MB, diunggah ke Cloudinary dalam format WebP, lalu URL dan \texttt{public\_id} lama diganti. Foto lama dihapus via \texttt{cloudinary\_destroy()}.
 
-Hasil pembayaran diterima melalui proses aplikasi dan notifikasi webhook dari Midtrans.
+\section{Pengajuan Agent}
 
-\begin{table}[H]
-	\centering
-	\caption{Status pesanan terkait pembayaran}
-	\label{tab:status-pembayaran-user}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Status}                    & \textbf{Keterangan}         \\
-		\hline
-		\texttt{MENUNGGU PEMBAYARAN}       &
-		Pesanan telah dibuat dan menunggu penyelesaian pembayaran.       \\
-		\hline
-		\texttt{MENUNGGU KONFIRMASI AGENT} &
-		Pembayaran telah diterima dan pesanan menunggu penanganan agent. \\
-		\hline
-		\texttt{GAGAL}                     &
-		Transaksi berada dalam kondisi gagal.                            \\
-		\hline
-	\end{tabular}
-\end{table}
+\texttt{user/daftar\_agent.php} memvalidasi panjang field sebelum insert ke \texttt{agent\_requests}: nama depot 3--100 karakter, nomor HP 8--30 karakter, alamat minimal 10 karakter, alasan minimal 10 karakter. Pengajuan baru ditolak bila akun sudah punya \texttt{agent\_requests} berstatus \texttt{PENDING}.
 
-Apabila pembayaran belum selesai, buka detail pesanan dan tekan \textbf{Bayar Sekarang} apabila tombol tersebut tersedia. Transaksi yang masih memiliki token pembayaran dapat dilanjutkan melalui Midtrans Snap.
-
-Apabila popup pembayaran ditutup sebelum pembayaran selesai, pelanggan dapat kembali ke detail pesanan untuk memeriksa status transaksi.
-
-\section{Pesanan dan Invoice}
-
-\subsection{Melihat Daftar Pesanan}
-
-Pilih menu \textbf{Pesanan Saya} untuk melihat transaksi yang telah dibuat. Daftar tersebut menampilkan nomor pesanan, waktu transaksi, dan status pemenuhan.
-
-Status pesanan terdiri atas:
-
-\begin{table}[H]
-	\centering
-	\caption{Status pemenuhan pesanan}
-	\label{tab:status-pesanan-user}
-	\begin{tabular}{|p{5cm}|p{9cm}|}
-		\hline
-		\textbf{Status}                    & \textbf{Keterangan}                                    \\
-		\hline
-		\texttt{MENUNGGU PEMBAYARAN}       & Menunggu penyelesaian pembayaran.                      \\
-		\hline
-		\texttt{MENUNGGU KONFIRMASI AGENT} & Menunggu konfirmasi agent setelah pembayaran diterima. \\
-		\hline
-		\texttt{DIPROSES}                  & Pesanan sedang diproses agent.                         \\
-		\hline
-		\texttt{PENGANTARAN}               & Pesanan sedang dalam tahap pengantaran.                \\
-		\hline
-		\texttt{SELESAI}                   & Pesanan telah selesai dipenuhi.                        \\
-		\hline
-		\texttt{GAGAL}                     & Pesanan berada dalam kondisi gagal.                    \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Pilih tombol \textbf{Detail Pesanan} untuk melihat nomor pesanan, tanggal transaksi, informasi depot, daftar produk, jumlah pembelian, total pembayaran, dan status setiap produk.
-
-\subsection{Membatalkan Pesanan}
-
-Pembatalan melalui halaman user hanya tersedia untuk pesanan dengan status:
-
-\begin{itemize}
-	\item \texttt{MENUNGGU PEMBAYARAN}.
-	\item \texttt{GAGAL}.
-\end{itemize}
-
-Pilih tombol \textbf{Batalkan Pesanan}, periksa dialog konfirmasi, kemudian setujui pembatalan. Apabila berhasil, data pesanan dan detail transaksi dihapus, sedangkan stok produk dikembalikan sesuai jumlah pembelian sebelumnya.
-
-\subsection{Melihat dan Mencetak Invoice}
-
-Buka detail pesanan atau riwayat transaksi, kemudian pilih tautan invoice. Invoice menampilkan nomor pesanan, tanggal transaksi, informasi pelanggan dan depot, rincian produk, diskon, total pembayaran, serta status transaksi.
-
-Untuk mencetak, tekan tombol cetak pada halaman invoice. Pada dialog browser, pilih printer atau opsi penyimpanan sebagai PDF.
-
-\section{Riwayat dan Pembelian Kembali}
-
-\subsection{Melihat Riwayat Transaksi}
-
-Pilih menu \textbf{Riwayat} untuk melihat transaksi sebelumnya. Informasi yang tersedia meliputi nomor pesanan, tanggal, produk, agent, dan status transaksi.
-
-Pencarian dapat dilakukan berdasarkan nama produk atau ID pesanan. Gunakan filter bulan untuk membatasi transaksi berdasarkan periode tertentu, kemudian tekan \textbf{Cari dan Filter}. Tekan \textbf{Reset} untuk menghapus filter.
-
-\subsection{Pembelian Kembali}
-
-Pilih tombol \textbf{Beli Lagi} pada transaksi atau produk yang ingin dibeli kembali. Setelah konfirmasi, aplikasi memeriksa stok dan menambahkan satu unit produk ke keranjang apabila masih tersedia.
-
-Jumlah pembelian dapat disesuaikan kembali melalui halaman keranjang. Apabila stok habis atau tidak mencukupi, produk tidak akan ditambahkan.
-
-\subsection{Menghapus Riwayat}
-
-Gunakan tombol \textbf{Hapus} pada transaksi yang ingin dihapus, kemudian setujui konfirmasi yang ditampilkan.
-
-Penghapusan ini bukan sekadar menyembunyikan catatan riwayat. Aplikasi menghapus data order dan detail transaksi terkait. Tindakan tersebut bersifat permanen melalui antarmuka aplikasi.
-
-\section{Pengelolaan Profil}
-
-Pilih menu \textbf{Profil Saya} untuk melihat dan memperbarui informasi akun.
-
-Informasi yang dapat diubah meliputi:
-
-\begin{itemize}
-	\item Nama atau username.
-	\item Nomor WhatsApp.
-	\item Alamat.
-	\item Password.
-	\item Foto profil.
-\end{itemize}
-
-Alamat email ditampilkan sebagai informasi akun dan tidak dapat diubah melalui formulir profil user.
-
-Untuk menyimpan perubahan, perbarui informasi yang diperlukan, kemudian tekan \textbf{Simpan Perubahan}. Kosongkan kolom password apabila tidak ingin menggantinya. Password baru harus memiliki panjang minimal enam karakter.
-
-Foto profil menerima format JPG, JPEG, PNG, atau WEBP dengan ukuran maksimal 2 MB. Gambar diunggah ke Cloudinary dan digunakan pada informasi akun setelah berhasil diperbarui.
-
-\section{Pengajuan Pendaftaran Agent}
-
-Pelanggan dapat mengajukan pendaftaran sebagai agent melalui menu \textbf{Daftar Jadi Agent}.
-
-Isi formulir pengajuan dengan informasi berikut:
-
-\begin{table}[H]
-	\centering
-	\caption{Informasi pengajuan agent}
-	\label{tab:form-agent-user}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Informasi}     & \textbf{Ketentuan}     \\
-		\hline
-		Nama Depot             & 3 sampai 100 karakter. \\
-		\hline
-		Nomor HP Depot         & 8 sampai 30 karakter.  \\
-		\hline
-		Alamat Depot           & Minimal 10 karakter.   \\
-		\hline
-		Alasan atau Keterangan & Minimal 10 karakter.   \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Setelah seluruh kolom diisi, tekan \textbf{Kirim Pengajuan Agent}. Pengajuan akan disimpan dan diperiksa oleh admin.
-
-Status pengajuan terdiri atas:
-
-\begin{itemize}
-	\item \texttt{PENDING}: menunggu pemeriksaan admin.
-	\item \texttt{APPROVED}: pengajuan disetujui.
-	\item \texttt{REJECTED}: pengajuan ditolak.
-\end{itemize}
-
-Status dapat diperiksa kembali melalui halaman pengajuan agent. Selama masih terdapat pengajuan berstatus \texttt{PENDING}, pengguna tidak dapat mengirim pengajuan baru.
-
-Apabila ditolak, pengguna dapat memperbaiki informasi dan mengajukan kembali sesuai fasilitas yang tersedia. Apabila disetujui, role akun diperbarui menjadi agent dan pengguna dapat mengakses dashboard agent setelah perubahan role dikenali oleh aplikasi.
+Status enum: \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}. Setelah \texttt{APPROVED}, \texttt{users.id\_role} berubah menjadi 2 dan data depot, \texttt{no\_hp}, \texttt{address} pada \texttt{users} ikut diperbarui dalam satu transaksi database. Setelah \texttt{REJECTED}, pengguna dapat mengajukan ulang; catatan admin tersimpan pada \texttt{catatan\_admin} dan waktu keputusan pada \texttt{reviewed\_at}.
 
 \section{Reminder}
 
-Reminder digunakan untuk mengatur jadwal pengingat pembelian.
+\texttt{user/reminder.php} menyimpan jadwal di tabel \texttt{reminder} (\texttt{date}, \texttt{time}, \texttt{id\_user}). Validasi: waktu tidak boleh di masa lalu, dan tidak boleh ada dua baris dengan \texttt{date} + \texttt{time} identik pada \texttt{id\_user} yang sama.
 
-\subsection{Membuat Reminder}
+Rekomendasi jadwal dihitung dari selisih antar \texttt{orders.order\_date} milik pengguna, dibatasi 2--60 hari, dijadwalkan pukul 09.00 WIB. Rekomendasi hanya muncul bila ada minimal dua transaksi.
 
-Buka menu \textbf{Reminder}, tekan \textbf{Buat Pengingat}, kemudian tentukan tanggal dan waktu. Tekan \textbf{Simpan} untuk menambahkan jadwal.
+Popup reminder (\texttt{user/\_reminder\_popup.php}) diperiksa JavaScript setiap 5 detik selama halaman yang memuatnya terbuka. Tombol \textbf{Pesan Sekarang} membuka katalog; \textbf{Nanti Saja} menyimpan penundaan di \texttt{localStorage} berdasarkan \texttt{id\_reminder}. Tidak ada push notification; jika browser ditutup, popup tidak muncul.
 
-Jadwal tidak boleh menggunakan waktu yang telah lewat. Sistem juga mencegah dua reminder dengan tanggal dan waktu sama pada akun yang sama.
+\section{Tiket}
 
-\subsection{Rekomendasi Jadwal}
+Tombol \textbf{Chat Agent} di \texttt{user/pesanan.php} membuka \texttt{user/ticket\_chat.php}. Subjek maksimal 100 karakter, pesan maksimal 1000 karakter. Jika sudah ada tiket berstatus \texttt{OPEN} atau \texttt{IN\_PROGRESS} untuk \texttt{id\_order} yang sama, pengguna diarahkan ke percakapan yang ada (tombol \textbf{Lanjut Chat}) alih-alih membuat tiket baru.
 
-GalonKu menyediakan rekomendasi waktu pembelian berdasarkan tanggal transaksi sebelumnya. Sistem menghitung interval antartransaksi dan memperkirakan jadwal pembelian berikutnya.
+Status enum: \texttt{OPEN}, \texttt{IN\_PROGRESS}, \texttt{CLOSED}. Pesan baru disimpan di \texttt{ticket\_messages} dengan \texttt{sender\_role = 'USER'}.
 
-Rekomendasi memerlukan minimal dua transaksi yang dapat digunakan untuk menghitung interval. Jarak rekomendasi dibatasi antara dua hingga enam puluh hari, dengan waktu pengingat pukul 09.00 WIB.
+Penutupan otomatis: ketika halaman tiket diakses, sistem mengecek \texttt{COALESCE(updated\_at, created\_at)} dan mengubah \texttt{status = 'CLOSED'} untuk tiket tanpa aktivitas lebih dari 72 jam. Proses ini tidak dijalankan oleh cron; hanya dipicu oleh akses halaman.
 
-Apabila rekomendasi tersedia, periksa tanggal yang ditampilkan dan tekan \textbf{Terapkan} untuk menyimpannya sebagai reminder.
-
-\subsection{Mengelola Pengingat}
-
-Daftar reminder menampilkan tanggal, waktu, dan tindakan penghapusan. Untuk menghapus jadwal, tekan tombol hapus dan setujui konfirmasi.
-
-Ketika waktu pengingat tiba, aplikasi dapat menampilkan popup pada dashboard atau halaman yang memuat komponen reminder. Popup menyediakan tindakan \textbf{Pesan Sekarang} untuk membuka katalog dan \textbf{Nanti Saja} untuk menutup pemberitahuan.
-
-Reminder bergantung pada halaman aplikasi dan JavaScript browser. Fitur ini bukan notifikasi push yang berjalan secara mandiri ketika browser ditutup.
-
-\section{Sistem Tiket}
-
-Sistem tiket digunakan untuk komunikasi antara pelanggan dan agent terkait pesanan.
-
-\subsection{Membuat Tiket}
-
-Buka menu \textbf{Pesanan Saya}, pilih transaksi yang ingin dibahas, kemudian tekan \textbf{Chat Agent}.
-
-Isi subjek dan pesan pengaduan, lalu tekan tombol kirim. Subjek memiliki batas maksimal 100 karakter dan isi pesan maksimal 1.000 karakter.
-
-Setelah berhasil, aplikasi membuat tiket dan membuka halaman percakapan.
-
-\subsection{Mengirim Pesan}
-
-Halaman percakapan menampilkan nomor tiket, subjek, nomor pesanan, informasi agent, status, dan riwayat pesan.
-
-Masukkan pesan pada kolom balasan, kemudian tekan \textbf{Kirim Pesan}. Pesan akan disimpan dan ditampilkan berdasarkan urutan waktu.
-
-Apabila pesanan telah memiliki tiket aktif, gunakan tombol \textbf{Lanjut Chat} untuk membuka percakapan sebelumnya tanpa membuat tiket baru.
-
-\subsection{Status dan Penutupan Tiket}
-
-Tiket memiliki tiga status:
-
-\begin{table}[H]
-	\centering
-	\caption{Status tiket pelanggan}
-	\label{tab:status-tiket-user}
-	\begin{tabular}{|p{4cm}|p{10cm}|}
-		\hline
-		\textbf{Status}       & \textbf{Keterangan}                                  \\
-		\hline
-		\texttt{OPEN}         & Tiket baru dibuat.                                   \\
-		\hline
-		\texttt{IN\_PROGRESS} & Tiket sedang ditangani atau dalam proses komunikasi. \\
-		\hline
-		\texttt{CLOSED}       & Tiket telah ditutup dan tidak menerima pesan baru.   \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Untuk menutup tiket, tekan tombol \textbf{Tutup Tiket} pada halaman percakapan dan setujui konfirmasi.
-
-Tiket yang tidak memiliki aktivitas selama 72 jam juga dapat ditutup otomatis ketika halaman terkait menjalankan pemeriksaan tiket. Apabila tiket telah berstatus \texttt{CLOSED}, pelanggan perlu membuat tiket baru untuk melanjutkan komunikasi.
+Pengguna dapat menutup tiket manual via tombol \textbf{Tutup Tiket}. Tiket \texttt{CLOSED} tidak menerima pesan baru; pengguna perlu membuat tiket baru atau meminta agent membuka kembali.
 
 \section{Logout}
 
-Untuk mengakhiri penggunaan aplikasi, buka menu akun dan pilih \textbf{Logout} atau \textbf{Keluar}. Sistem akan mengakhiri session dan mengarahkan pengguna kembali ke halaman login.
-
-Setelah logout, pengguna harus melakukan login kembali untuk mengakses fitur yang memerlukan autentikasi.
+\texttt{user/logout.php} memanggil \texttt{session\_unset()}, \texttt{session\_destroy()}, lalu redirect ke \texttt{login.php}.

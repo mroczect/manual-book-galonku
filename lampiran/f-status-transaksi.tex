@@ -2,9 +2,9 @@
 
 \section{Status Detail Pesanan}
 
-Kolom \texttt{order\_detail.status} memiliki enam nilai:
+Kolom \texttt{order\_detail.status} memiliki enam nilai berikut.
 
-\begin{longtable}{p{5cm}p{8.3cm}}
+\begin{longtable}{p{5.2cm}p{8.1cm}}
 \toprule
 \textbf{Status} & \textbf{Makna} \\
 \midrule
@@ -13,58 +13,65 @@ Kolom \texttt{order\_detail.status} memiliki enam nilai:
 \textbf{Status} & \textbf{Makna} \\
 \midrule
 \endhead
-\texttt{MENUNGGU PEMBAYARAN} & Pembayaran belum terkonfirmasi. \\
-\texttt{MENUNGGU KONFIRMASI AGENT} & Pembayaran memenuhi kondisi yang diterima aplikasi; menunggu agent. \\
+\texttt{MENUNGGU PEMBAYARAN} & Pembayaran belum terkonfirmasi atau masih menunggu penyelesaian. \\
+\texttt{MENUNGGU KONFIRMASI AGENT} & Pembayaran diterima dan menunggu tindak lanjut agent. \\
 \texttt{DIPROSES} & Pesanan sedang disiapkan agent. \\
-\texttt{PENGANTARAN} & Pesanan sedang diantarkan. \\
-\texttt{SELESAI} & Pesanan telah diselesaikan. \\
-\texttt{GAGAL} & Pembayaran berakhir dengan deny, expire, atau cancel. \\
+\texttt{PENGANTARAN} & Pesanan berada pada tahap pengantaran. \\
+\texttt{SELESAI} & Pemenuhan pesanan telah ditandai selesai. \\
+\texttt{GAGAL} & Pembayaran berakhir dengan kondisi deny, expire, atau cancel. \\
 \bottomrule
 \end{longtable}
-
-\section{Alur Status}
-
-\begin{center}
-\begin{tikzpicture}[
-    node distance=0.75cm,
-    statebox/.style={draw, rounded corners, align=center, text width=4.3cm, minimum height=0.65cm, font=\small},
-    flow/.style={-{Stealth[length=2mm]}, thick}
-]
-\node[statebox] (pending) {MENUNGGU PEMBAYARAN};
-\node[statebox, below left=1cm and 1.1cm of pending] (agent) {MENUNGGU KONFIRMASI AGENT};
-\node[statebox, below right=1cm and 1.1cm of pending] (failed) {GAGAL};
-\node[statebox, below=of agent] (process) {DIPROSES};
-\node[statebox, below=of process] (delivery) {PENGANTARAN};
-\node[statebox, below=of delivery] (done) {SELESAI};
-\draw[flow] (pending) -- node[left, font=\scriptsize] {dibayar} (agent);
-\draw[flow] (pending) -- node[right, font=\scriptsize] {gagal / kedaluwarsa} (failed);
-\draw[flow] (agent) -- (process);
-\draw[flow] (process) -- (delivery);
-\draw[flow] (delivery) -- (done);
-\end{tikzpicture}
-\end{center}
 
 \section{Pemetaan Notifikasi Midtrans}
 
 \begin{longtable}{p{6cm}p{7.3cm}}
 \toprule
-\textbf{Notifikasi} & \textbf{Status GalonKu} \\
+\textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Notifikasi} & \textbf{Status GalonKu} \\
+\textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
 \midrule
 \endhead
-\texttt{capture} dan \texttt{fraud\_status=accept} & MENUNGGU KONFIRMASI AGENT \\
-\texttt{settlement} & MENUNGGU KONFIRMASI AGENT \\
-\texttt{capture} dan \texttt{fraud\_status=challenge} & MENUNGGU PEMBAYARAN \\
-\texttt{pending} & MENUNGGU PEMBAYARAN \\
-\texttt{deny}, \texttt{expire}, atau \texttt{cancel} & GAGAL \\
+\texttt{capture} dengan \texttt{fraud\_status=accept} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+\texttt{settlement} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+\texttt{capture} dengan \texttt{fraud\_status=challenge} & \texttt{MENUNGGU PEMBAYARAN} \\
+\texttt{pending} & \texttt{MENUNGGU PEMBAYARAN} \\
+\texttt{deny}, \texttt{expire}, atau \texttt{cancel} & \texttt{GAGAL} \\
 \bottomrule
 \end{longtable}
 
-Webhook diproses melalui \texttt{action/midtrans\_webhook.php}. Status hanya boleh diperbarui setelah notifikasi diverifikasi.
+Notifikasi diproses melalui \texttt{action/midtrans\_webhook.php}. Status hanya boleh diperbarui setelah signature dan data transaksi diverifikasi.
 
-\section{Pembatalan}
+\section{Alur Pemenuhan Pesanan}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    state/.style={draw, rounded corners=3pt, fill=blue!6, align=center, text width=5.0cm, minimum height=0.72cm, font=\small},
+    flow/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[state] (wait) {MENUNGGU KONFIRMASI AGENT};
+\node[state, below=0.8cm of wait] (process) {DIPROSES};
+\node[state, below=0.8cm of process] (delivery) {PENGANTARAN};
+\node[state, below=0.8cm of delivery] (done) {SELESAI};
+\draw[flow] (wait) -- node[right,font=\scriptsize]{agent} (process);
+\draw[flow] (process) -- node[right,font=\scriptsize]{agent} (delivery);
+\draw[flow] (delivery) -- node[right,font=\scriptsize]{agent} (done);
+\end{tikzpicture}
+\caption{Tahapan umum pemenuhan pesanan}
+\label{fig:pemenuhan-pesanan}
+\end{figure}
+
+\section{Batasan Perubahan Status}
+
+\begin{itemize}
+    \item \texttt{GAGAL} berasal dari pemetaan hasil pembayaran Midtrans. User tidak dapat melanjutkan pembayaran pada detail yang sudah berstatus gagal; buat pesanan baru setelah memastikan transaksi sebelumnya.
+    \item Agent dapat memilih status pemenuhan melalui form pengelolaan pesanan. Implementasi tidak sepenuhnya memaksa urutan linear; agent dapat melompati tahap atau mengubah kembali status pemenuhan.
+    \item Status \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} merupakan status pemenuhan oleh agent, bukan hasil langsung dari notifikasi pembayaran.
+    \item Endpoint callback browser \texttt{action/update\_status\_midtrans.php} membatasi pembaruan pada \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
+\end{itemize}
+
+\section{Pembatalan Pesanan}
 
 User dapat membatalkan detail pesanan dengan status \texttt{GAGAL} atau \texttt{MENUNGGU PEMBAYARAN}. Implementasi menghapus data pesanan terkait dan menangani pengembalian stok. \texttt{DIBATALKAN} bukan nilai enum tersendiri pada database.

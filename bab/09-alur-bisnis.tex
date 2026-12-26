@@ -1,484 +1,111 @@
-
 \chapter{Alur Proses Bisnis Aplikasi}
 
-Bab ini menjelaskan hubungan proses bisnis GalonKu mulai dari pengelolaan pengguna, produk, pemesanan, pembayaran, hingga pelayanan pelanggan.
+Bab ini menjelaskan hubungan proses bisnis GalonKu mulai dari registrasi, pengelolaan produk, pemesanan, pembayaran, hingga pelayanan pelanggan.
 
 \section{Registrasi dan Autentikasi}
 
-GalonKu menyediakan dua jalur pendaftaran akun, yaitu registrasi pelanggan dan pendaftaran depot secara langsung.
+GalonKu menyediakan tiga jalur pendaftaran akun:
 
-\subsection{Registrasi Akun}
+\begin{itemize}
+	\item \texttt{register.php} memproses pendaftaran pelanggan melalui \texttt{action/actionregister.php} dan menyimpan akun dengan \texttt{id\_role = 1}.
+	\item \texttt{registerdepot.php} memproses pendaftaran depot langsung melalui \texttt{action/actionregisterdepot.php} dan menyimpan akun dengan \texttt{id\_role = 2}.
+	\item \texttt{user/daftar\_agent.php} memproses pengajuan upgrade akun pelanggan menjadi agent yang memerlukan persetujuan admin.
+\end{itemize}
 
-Registrasi pelanggan dilakukan melalui \texttt{register.php} dan diproses oleh \texttt{action/actionregister.php}. Sistem memvalidasi data, memeriksa duplikasi username dan email, melakukan hashing password menggunakan \texttt{password\_hash()}, kemudian menyimpan akun ke tabel \texttt{users} dengan role \texttt{user} atau \texttt{id\_role = 1}.
+Seluruh proses registrasi memvalidasi kelengkapan data, memeriksa duplikasi username dan email, serta melakukan hashing password menggunakan \texttt{password\_hash()}.
 
-Pendaftaran depot melalui \texttt{registerdepot.php} diproses oleh \texttt{action/actionregisterdepot.php}. Prosesnya serupa, tetapi akun langsung diberikan role \texttt{agent} atau \texttt{id\_role = 2}.
-
-Pendaftaran depot secara langsung berbeda dari pengajuan perubahan role pelanggan yang memerlukan persetujuan admin.
-
-\subsection{Login}
-
-Autentikasi dilakukan melalui \texttt{action/actionlogin.php}. Sistem mencari akun berdasarkan username, memverifikasi password menggunakan \texttt{password\_verify()}, kemudian membuat session dan meregenerasi session ID.
-
-Pengguna diarahkan berdasarkan role akun:
-
-\begin{table}[H]
-	\centering
-	\caption{Pengalihan halaman berdasarkan role}
-	\label{tab:role-alur-login}
-	\begin{tabular}{|c|c|p{7cm}|}
-		\hline
-		\textbf{ID Role} & \textbf{Role}  & \textbf{Halaman Tujuan}      \\
-		\hline
-		1                & \texttt{user}  & \texttt{user/dashboard.php}  \\
-		\hline
-		2                & \texttt{agent} & \texttt{agent/dashboard.php} \\
-		\hline
-		3                & \texttt{admin} & \texttt{admin/dashboard.php} \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Session menyimpan identitas pengguna, seperti \texttt{id\_user}, \texttt{username}, dan \texttt{id\_role}. Informasi tersebut digunakan untuk mengidentifikasi pengguna dan membatasi akses halaman.
+Autentikasi dilakukan melalui \texttt{action/actionlogin.php}. Sistem mencari akun berdasarkan username, memverifikasi password menggunakan \texttt{password\_verify()}, meregenerasi session ID, lalu menyimpan \texttt{id\_user}, \texttt{username}, dan \texttt{id\_role} pada session. Pengguna diarahkan ke dashboard sesuai role: \texttt{user/dashboard.php} untuk role 1, \texttt{agent/dashboard.php} untuk role 2, dan \texttt{admin/dashboard.php} untuk role 3.
 
 \section{Pengajuan dan Persetujuan Agent}
 
-Pelanggan yang ingin menjadi agent dapat mengirim pengajuan melalui \texttt{user/daftar\_agent.php}. Data nama depot, nomor HP, alamat, dan keterangan disimpan dalam tabel \texttt{agent\_requests} dengan status awal \texttt{PENDING}.
+Pelanggan mengirim pengajuan melalui \texttt{user/daftar\_agent.php} yang menyimpan data ke tabel \texttt{agent\_requests} dengan status \texttt{PENDING}. Sistem memvalidasi kelengkapan formulir dan memastikan tidak ada pengajuan lain yang masih menunggu pada akun yang sama.
 
-Sistem memvalidasi kelengkapan formulir, panjang data, serta memastikan pengguna tidak memiliki pengajuan lain yang masih pending.
+Admin meninjau pengajuan melalui \texttt{admin/pengajuan\_agent.php} yang menyediakan tab filter \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}, dan \texttt{ALL}. Keputusan admin:
 
-Admin memeriksa pengajuan melalui \texttt{admin/pengajuan\_agent.php} dan memberikan keputusan berikut:
+\begin{itemize}
+	\item \texttt{APPROVED}: role pengguna berubah menjadi agent dan data depot, nomor HP, serta alamat diperbarui. Proses ini dijalankan dalam satu transaksi database.
+	\item \texttt{REJECTED}: role tetap pelanggan, catatan admin disimpan bila tersedia.
+\end{itemize}
 
-\begin{table}[H]
-	\centering
-	\caption{Hasil pemeriksaan pengajuan agent}
-	\label{tab:hasil-pengajuan-agent}
-	\begin{tabular}{|p{3.5cm}|p{10cm}|}
-		\hline
-		\textbf{Status}   & \textbf{Hasil}                                                                                 \\
-		\hline
-		\texttt{APPROVED} &
-		Pengajuan disetujui, role pengguna menjadi \texttt{agent}, dan informasi depot, nomor HP, serta alamat diperbarui. \\
-		\hline
-		\texttt{REJECTED} &
-		Pengajuan ditolak, catatan admin disimpan apabila tersedia, dan role pengguna tetap \texttt{user}.                 \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Kedua keputusan mencatat waktu pemeriksaan pada \texttt{reviewed\_at} dan identitas admin pada \texttt{reviewed\_by}. Proses pembaruan pengajuan dan akun saat persetujuan dijalankan dalam satu transaksi database.
-
-\begin{figure}[H]
-	\centering
-	\begin{tikzpicture}[
-		node distance=8mm,
-		process/.style={
-				draw, rounded corners=3pt, fill=gray!8,
-				text width=6cm, minimum height=0.8cm,
-				align=center
-			},
-		result/.style={
-				draw, rounded corners=3pt, fill=blue!8,
-				text width=3.5cm, minimum height=1cm,
-				align=center
-			},
-		arrow/.style={-{Stealth[length=2mm]}, thick}
-		]
-		\node[process] (form) {User mengirim formulir pengajuan};
-		\node[process, below=of form] (validate) {Validasi data pengajuan};
-		\node[process, below=of validate] (save) {Simpan ke \texttt{agent\_requests}};
-		\node[process, below=of save] (review) {Admin memeriksa pengajuan};
-
-		\node[result, below left=12mm and 12mm of review] (approved)
-		{\textbf{APPROVED}\\Role menjadi agent};
-
-		\node[result, below right=12mm and 12mm of review] (rejected)
-		{\textbf{REJECTED}\\Role tetap user};
-
-		\draw[arrow] (form) -- (validate);
-		\draw[arrow] (validate) -- (save);
-		\draw[arrow] (save) -- (review);
-		\draw[arrow] (review) -- node[above left, font=\small]{Disetujui} (approved);
-		\draw[arrow] (review) -- node[above right, font=\small]{Ditolak} (rejected);
-	\end{tikzpicture}
-	\caption{Alur pengajuan pendaftaran agent}
-	\label{fig:alur-pengajuan-agent}
-\end{figure}
+Kedua keputusan mengisi \texttt{reviewed\_at} dan \texttt{reviewed\_by}. Setelah disetujui, pengguna diarahkan ke \texttt{agent/dashboard.php} dengan parameter \texttt{pesan=upgrade\_agent\_berhasil}.
 
 \section{Pengelolaan Produk}
 
-Agent mengelola produk melalui halaman \texttt{agent/produk.php}. Data produk disimpan dalam tabel \texttt{product} dan dihubungkan dengan pemilik depot melalui \texttt{id\_agent}.
+Agent mengelola produk melalui \texttt{agent/produk.php}. Data produk disimpan di tabel \texttt{product} dengan \texttt{id\_agent} sebagai pemilik. Proses tambah dan ubah produk mengunggah gambar ke Cloudinary dan menyimpan URL serta \textit{public ID} pada \texttt{product.img} dan \texttt{product.img\_public\_id}. Ketika gambar diganti atau produk dihapus, aplikasi menghapus aset lama dari Cloudinary menggunakan \texttt{cloudinary\_destroy()}.
 
-Proses pengelolaan mencakup:
-
-\begin{itemize}
-	\item \textbf{Tambah}: menyimpan nama, harga, stok, dan gambar produk.
-	\item \textbf{Ubah}: memperbarui informasi produk yang telah terdaftar.
-	\item \textbf{Hapus}: menghapus produk dari database.
-\end{itemize}
-
-Gambar produk diunggah ke Cloudinary. URL dan \textit{public ID} disimpan dalam database. Ketika gambar diganti atau produk dihapus, aplikasi juga menjalankan penghapusan aset lama apabila identitas aset tersedia.
-
-Produk yang tersimpan digunakan untuk menampilkan katalog kepada pelanggan.
+Produk yang tersimpan digunakan sebagai sumber data katalog pelanggan.
 
 \section{Pemesanan dan Checkout}
 
-\subsection{Keranjang Belanja}
+Pelanggan memilih produk dari katalog. Data keranjang disimpan pada PHP Session di variabel \texttt{\$\_SESSION['keranjang']}, bukan tabel database. Apabila produk yang sama ditambahkan kembali, kuantitasnya digabung. GalonKu juga menyediakan pembelian langsung melalui \texttt{action/action\_belilangsung.php} untuk menambahkan produk dan kuantitas ke keranjang tanpa melalui halaman detail.
 
-Pelanggan memilih produk dari katalog dan memasukkannya ke keranjang. Data keranjang disimpan sementara menggunakan PHP Session melalui variabel \texttt{\$\_SESSION['keranjang']}, bukan tabel database khusus.
+Voucher disimpan di tabel \texttt{vouchers} dengan tipe \texttt{PERSEN} atau \texttt{NOMINAL}. Saat pelanggan memasukkan kode, sistem memvalidasi keberadaan kode, status aktif, masa berlaku, minimal belanja, dan sisa kuota. Diskon persentase dibatasi nilai \texttt{maksimal\_diskon} apabila ditentukan.
 
-Keranjang menyimpan identitas produk dan kuantitas pembelian. Apabila produk yang sama ditambahkan kembali, jumlahnya digabungkan dengan item yang sudah tersedia.
+Checkout dilakukan melalui \texttt{user/checkout.php}. Sistem membaca keranjang, mengambil harga dan stok terbaru dari database, menghitung subtotal dan diskon, lalu menjalankan transaksi database dengan \texttt{SELECT ... FOR UPDATE} pada baris produk. Setelah itu sistem membuat record \texttt{orders}, menyimpan rincian pada \texttt{order\_detail}, mengurangi stok, memperbarui \texttt{vouchers.terpakai}, dan melakukan commit. Kegagalan validasi stok atau operasi database memicu rollback.
 
-Subtotal dihitung berdasarkan harga dan jumlah produk:
-
-\[
-	\text{Subtotal}_i = \text{Harga}_i \times \text{Kuantitas}_i
-\]
-
-Total belanja sebelum diskon merupakan penjumlahan seluruh subtotal produk.
-
-\[
-	\text{Total Belanja} = \sum_{i=1}^{n}\text{Subtotal}_i
-\]
-
-\subsection{Penggunaan Voucher}
-
-Voucher disimpan dalam tabel \texttt{vouchers}. Saat pelanggan memasukkan kode voucher, sistem memeriksa kode, status aktif, masa berlaku, dan minimal belanja.
-
-GalonKu mendukung dua jenis diskon:
-
-\begin{itemize}
-	\item \texttt{PERSEN}: potongan berdasarkan persentase belanja dengan batas maksimal apabila ditentukan.
-	\item \texttt{NOMINAL}: potongan dalam nilai tetap.
-\end{itemize}
-
-Diskon persentase dihitung menggunakan rumus:
-
-\[
-	D = T \times \frac{P}{100}
-\]
-
-Keterangan: \(D\) adalah diskon, \(T\) total belanja, dan \(P\) persentase diskon. Apabila terdapat batas maksimal, potongan tidak boleh melebihi nilai tersebut.
-
-Jika transaksi terdiri atas beberapa produk, diskon dialokasikan secara proporsional berdasarkan subtotal masing-masing item:
-
-\[
-	D_i = \frac{S_i}{T} \times D
-\]
-
-Nilai alokasi disimpan pada kolom \texttt{diskon\_item} dalam tabel \texttt{order\_detail}. Total diskon dan ID voucher juga dicatat dalam transaksi.
-
-\subsection{Proses Checkout}
-
-Checkout dilakukan melalui \texttt{user/checkout.php}. Sistem mengambil kembali informasi produk dari database untuk memvalidasi harga dan stok, sehingga perhitungan tidak hanya bergantung pada data keranjang.
-
-Tahapan checkout:
-
-\begin{enumerate}
-	\item Sistem membaca keranjang dari PHP Session.
-	\item Sistem mengambil harga dan stok terbaru dari database.
-	\item Sistem memvalidasi kuantitas dan ketersediaan produk.
-	\item Sistem menghitung subtotal, diskon, dan total pembayaran.
-	\item Sistem memulai transaksi database dan mengunci baris produk menggunakan \texttt{SELECT ... FOR UPDATE}.
-	\item Sistem membuat data utama pada \texttt{orders}.
-	\item Sistem menyimpan rincian produk pada \texttt{order\_detail}.
-	\item Sistem mengurangi stok sesuai kuantitas pesanan.
-	\item Sistem melakukan commit transaksi.
-	\item Aplikasi melanjutkan pembuatan transaksi pembayaran Midtrans.
-\end{enumerate}
-
-Jika validasi stok gagal, transaksi database dibatalkan melalui rollback.
-
-Tabel \texttt{orders} menyimpan informasi utama transaksi, sedangkan \texttt{order\_detail} menyimpan produk, kuantitas, subtotal, diskon item, token pembayaran, dan status pemenuhan.
-
-Kolom \texttt{id\_agent} pada \texttt{orders} diisi berdasarkan agent dari produk pertama yang diproses saat checkout. Identitas setiap produk tetap dicatat pada masing-masing detail transaksi.
+Diskon voucher dialokasikan proporsional ke setiap detail dan disimpan pada \texttt{order\_detail.diskon\_item}. Kolom \texttt{orders.id\_agent} diisi berdasarkan agent produk pertama yang diproses; identitas tiap produk tetap tercatat pada \texttt{order\_detail.id\_product}.
 
 \section{Pembayaran Midtrans}
 
-GalonKu menggunakan Midtrans Snap dan Midtrans PHP SDK untuk memproses pembayaran.
+Setelah checkout berhasil, aplikasi meminta Snap Token melalui \texttt{\textbackslash Midtrans\textbackslash Snap::getSnapToken()} dan menyimpannya pada \texttt{order\_detail.snap\_token} di baris detail pertama. Browser menggunakan token tersebut untuk membuka antarmuka Midtrans Snap melalui \texttt{snap.pay()}.
 
-Setelah checkout berhasil, aplikasi mengirim data transaksi ke Midtrans melalui fungsi:
+Hasil pembayaran diterima melalui dua mekanisme:
 
-\begin{verbatim}
-\Midtrans\Snap::getSnapToken($params);
-\end{verbatim}
+\begin{itemize}
+	\item Callback browser melalui \texttt{action/update\_status\_midtrans.php}.
+	\item Webhook server-ke-server melalui \texttt{action/midtrans\_webhook.php}.
+\end{itemize}
 
-Midtrans mengembalikan Snap Token yang digunakan browser untuk membuka antarmuka pembayaran melalui:
+Webhook memverifikasi \textit{signature} SHA-512 menggunakan Server Key Midtrans sebelum memperbarui status. Pemetaan status Midtrans ke status GalonKu:
 
-\begin{verbatim}
-snap.pay(token, callbacks);
-\end{verbatim}
+\begin{itemize}
+	\item \texttt{capture} dengan \texttt{fraud\_status=accept} atau \texttt{settlement} menjadi \texttt{MENUNGGU KONFIRMASI AGENT}.
+	\item \texttt{pending} atau \texttt{capture} dengan \texttt{fraud\_status=challenge} menjadi \texttt{MENUNGGU PEMBAYARAN}.
+	\item \texttt{deny}, \texttt{expire}, atau \texttt{cancel} menjadi \texttt{GAGAL}.
+\end{itemize}
 
-Pada implementasi aplikasi, Snap Token disimpan pada kolom \texttt{snap\_token} di baris detail pesanan pertama.
-
-\subsection{Penerimaan Hasil Pembayaran}
-
-Hasil pembayaran diterima melalui callback pada browser dan notifikasi server-ke-server menggunakan webhook.
-
-Callback browser ditangani melalui \texttt{action/update\_status\_midtrans.php}, sedangkan webhook diproses melalui \texttt{action/midtrans\_webhook.php}.
-
-Webhook membaca notifikasi, memeriksa signature berdasarkan konfigurasi kredensial Midtrans pada source code, mengidentifikasi order, lalu memperbarui status detail transaksi.
-
-\begin{table}[H]
-	\centering
-	\caption{Pemetaan status pembayaran}
-	\label{tab:mapping-midtrans}
-	\begin{tabular}{|p{6cm}|p{7.5cm}|}
-		\hline
-		\textbf{Hasil Midtrans}                              & \textbf{Status GalonKu}            \\
-		\hline
-		Capture dengan fraud status \texttt{accept}          & \texttt{MENUNGGU KONFIRMASI AGENT} \\
-		\hline
-		Capture dengan fraud status \texttt{challenge}       & \texttt{MENUNGGU PEMBAYARAN}       \\
-		\hline
-		\texttt{settlement}                                  & \texttt{MENUNGGU KONFIRMASI AGENT} \\
-		\hline
-		\texttt{pending}                                     & \texttt{MENUNGGU PEMBAYARAN}       \\
-		\hline
-		\texttt{deny}, \texttt{expire}, atau \texttt{cancel} & \texttt{GAGAL}                     \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Status pembayaran menjadi dasar untuk melanjutkan transaksi ke proses pemenuhan oleh agent. Callback browser dan webhook merupakan dua mekanisme berbeda, sehingga hasil transaksi juga perlu diperiksa berdasarkan notifikasi yang diterima server.
-
-\begin{figure}[H]
-	\centering
-	\begin{tikzpicture}[
-		node distance=7mm,
-		process/.style={
-				draw, rounded corners=3pt, fill=gray!8,
-				text width=6.5cm, minimum height=0.8cm,
-				align=center
-			},
-		external/.style={
-				draw, rounded corners=3pt, fill=green!8,
-				text width=6.5cm, minimum height=0.8cm,
-				align=center
-			},
-		arrow/.style={-{Stealth[length=2mm]}, thick}
-		]
-		\node[process] (order) {Checkout berhasil dan order tersimpan};
-		\node[process, below=of order] (token) {Aplikasi meminta Snap Token};
-		\node[external, below=of token] (midtrans) {Midtrans memproses permintaan pembayaran};
-		\node[process, below=of midtrans] (browser) {Pelanggan melakukan pembayaran melalui Snap};
-		\node[external, below=of browser] (notify) {Midtrans mengirim hasil dan notifikasi webhook};
-		\node[process, below=of notify] (update) {Aplikasi memverifikasi dan memperbarui status order};
-
-		\draw[arrow] (order) -- (token);
-		\draw[arrow] (token) -- (midtrans);
-		\draw[arrow] (midtrans) -- (browser);
-		\draw[arrow] (browser) -- (notify);
-		\draw[arrow] (notify) -- (update);
-	\end{tikzpicture}
-	\caption{Alur pembayaran melalui Midtrans}
-	\label{fig:alur-pembayaran-midtrans}
-\end{figure}
+Webhook membutuhkan URL publik yang dapat dijangkau server Midtrans. Status pembayaran menjadi dasar untuk melanjutkan proses pemenuhan oleh agent.
 
 \section{Pemenuhan Pesanan}
 
-Setelah pembayaran berhasil, detail pesanan masuk ke proses penanganan agent melalui halaman \texttt{agent/pesanan.php}.
+Detail pesanan yang sudah dibayar masuk ke halaman \texttt{agent/pesanan.php}. Agent memperbarui status melalui dropdown pada kartu pesanan; pembaruan diterapkan pada seluruh detail produk dalam ID order yang sama. Alur status pemenuhan:
 
-Tahapan pemenuhan adalah sebagai berikut:
+\texttt{MENUNGGU KONFIRMASI AGENT} $\rightarrow$ \texttt{DIPROSES} $\rightarrow$ \texttt{PENGANTARAN} $\rightarrow$ \texttt{SELESAI}.
 
-\begin{table}[H]
-	\centering
-	\caption{Tahapan pemenuhan pesanan}
-	\label{tab:tahapan-pemenuhan}
-	\begin{tabular}{|p{5cm}|p{8.5cm}|}
-		\hline
-		\textbf{Status}                    & \textbf{Aktivitas}               \\
-		\hline
-		\texttt{MENUNGGU KONFIRMASI AGENT} & Menunggu tindakan agent.         \\
-		\hline
-		\texttt{DIPROSES}                  & Produk sedang disiapkan.         \\
-		\hline
-		\texttt{PENGANTARAN}               & Produk sedang diantarkan.        \\
-		\hline
-		\texttt{SELESAI}                   & Pemenuhan pesanan telah selesai. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Agent memperbarui status melalui halaman pesanan. Pembaruan diterapkan pada seluruh detail produk yang memiliki ID order sama. Pesanan yang telah selesai dapat ditampilkan pada halaman riwayat agent.
+Halaman \texttt{agent/pesanan.php} hanya menampilkan pesanan yang belum \texttt{SELESAI}; pesanan selesai tampil di \texttt{agent/riwayat.php}. Agent juga dapat membuka WhatsApp pelanggan atau mencetak invoice dari halaman ini.
 
 \section{Pembatalan dan Penghapusan Transaksi}
 
-GalonKu memiliki mekanisme penghapusan transaksi yang berbeda berdasarkan jenis pengguna dan tindakan yang dilakukan.
+Pelanggan dapat membatalkan pesanan melalui halaman \texttt{user/pesanan.php} apabila status detailnya \texttt{MENUNGGU PEMBAYARAN} atau \texttt{GAGAL}. Sistem mengembalikan stok produk, lalu menghapus data terkait pada \texttt{history}, \texttt{order\_detail}, dan \texttt{orders}. Pengembalian stok dihitung sebagai \textit{Stok Saat Ini} $+$ \textit{Kuantitas Pesanan}.
 
-\subsection{Pembatalan oleh User}
-
-Pelanggan dapat membatalkan pesanan melalui halaman Pesanan Saya apabila status detailnya:
-
-\begin{itemize}
-	\item \texttt{MENUNGGU PEMBAYARAN}.
-	\item \texttt{GAGAL}.
-\end{itemize}
-
-Setelah pelanggan mengonfirmasi pembatalan, sistem mengambil rincian produk, mengembalikan stok, kemudian menghapus data terkait pada \texttt{history}, \texttt{order\_detail}, dan \texttt{orders}.
-
-Pengembalian stok menggunakan perhitungan:
-
-\[
-	\text{Stok Baru} = \text{Stok Saat Ini} + \text{Kuantitas Pesanan}
-\]
-
-\subsection{Penghapusan oleh Agent}
-
-Agent dapat menghapus pesanan melalui halaman Pesanan Masuk. Sistem menghapus data terkait pada \texttt{history}, \texttt{order\_detail}, dan \texttt{orders} setelah konfirmasi.
-
-Berbeda dengan pembatalan oleh user, proses penghapusan melalui halaman agent tidak menjalankan pengembalian stok secara otomatis.
-
-\subsection{Penghapusan Riwayat oleh User}
-
-Pelanggan juga dapat menghapus transaksi melalui halaman riwayat. Tindakan tersebut menghapus record order dan detail transaksi terkait dari database, bukan hanya menyembunyikannya dari tampilan.
+Agent dapat menolak pesanan melalui halaman \texttt{agent/pesanan.php}. Proses ini menghapus data terkait tanpa mengembalikan stok secara otomatis. Pelanggan juga dapat menghapus transaksi melalui halaman riwayat; tindakan tersebut menghapus record dari database, bukan hanya menyembunyikannya.
 
 \section{Riwayat Transaksi dan Invoice}
 
-Halaman riwayat user dan agent mengambil informasi transaksi berdasarkan hubungan tabel \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}.
+Halaman riwayat user dan agent membaca data dari \texttt{orders}, \texttt{order\_detail}, dan \texttt{product}. User dapat mencari transaksi berdasarkan nama produk atau ID order serta memfilter berdasarkan bulan. Agent melihat transaksi dengan detail berstatus \texttt{SELESAI} yang berkaitan dengan depotnya.
 
-User dapat mencari transaksi berdasarkan nama produk atau ID order serta memfilter berdasarkan bulan. Agent dapat melihat transaksi yang memiliki detail berstatus \texttt{SELESAI} dan berkaitan dengan depotnya.
-
-Invoice dibentuk berdasarkan data transaksi dan menampilkan identitas order, pelanggan, agent, rincian produk, diskon, total pembayaran, serta status pesanan.
-
-Halaman invoice tersedia melalui:
-
-\begin{itemize}
-	\item \texttt{user/invoice.php}
-	\item \texttt{agent/invoice.php}
-\end{itemize}
-
-Dokumen dapat dicetak atau disimpan sebagai PDF melalui fasilitas pencetakan browser.
+Invoice dibentuk dari data transaksi dan menampilkan identitas order, pelanggan, agent, rincian produk, diskon, total pembayaran, serta status. Halaman tersedia di \texttt{user/invoice.php} dan \texttt{agent/invoice.php}, dan dapat dicetak melalui fitur cetak browser.
 
 \section{Layanan Pelanggan}
 
-GalonKu menggunakan sistem tiket untuk menghubungkan pelanggan dengan agent terkait pesanan.
+GalonKu menyediakan sistem tiket untuk menghubungkan pelanggan dengan agent terkait pesanan. Pelanggan membuat tiket melalui \texttt{user/ticket\_chat.php}. Sistem memeriksa kepemilikan order, mengambil agent terkait, dan memastikan tidak ada tiket aktif ganda untuk transaksi tersebut. Tiket dibuat dengan status \texttt{OPEN} dan pesan pertama disimpan di \texttt{ticket\_messages}.
 
-\subsection{Pembuatan dan Pengiriman Pesan}
+Setiap pesan mencatat \texttt{sender\_role} (\texttt{USER} atau \texttt{AGENT}) dan \texttt{sender\_id}. Aplikasi juga mencoba mengirim notifikasi email melalui \texttt{mail()} apabila alamat email agent valid; pengiriman bergantung pada konfigurasi email server.
 
-Pelanggan membuat tiket melalui halaman pesanan. Sistem memeriksa kepemilikan order, mengambil informasi agent terkait, dan memeriksa apakah sudah ada tiket aktif untuk transaksi tersebut.
+Agent melihat daftar tiket di \texttt{agent/ticket.php} dan membalas melalui \texttt{agent/balasticket.php}. Balasan disimpan di \texttt{ticket\_messages}, status berubah menjadi \texttt{IN\_PROGRESS}, dan \texttt{updated\_at} diperbarui. Tiket dapat ditutup menjadi \texttt{CLOSED} atau dibuka kembali menjadi \texttt{IN\_PROGRESS}. Sistem menjalankan penutupan otomatis untuk tiket tanpa aktivitas lebih dari 72 jam; pemeriksaan ini berjalan saat halaman tiket atau percakapan diakses, bukan melalui cron job.
 
-Apabila belum tersedia, sistem membuat data pada tabel \texttt{tickets} dengan status awal \texttt{OPEN}, kemudian menyimpan pesan pertama pada \texttt{ticket\_messages}.
-
-Informasi tiket meliputi identitas pelanggan, agent, order terkait, subjek, token, dan status. Pengirim pesan dicatat menggunakan identitas role \texttt{USER} atau \texttt{AGENT}.
-
-Aplikasi juga mencoba mengirim email pemberitahuan menggunakan fungsi \texttt{mail()} apabila alamat email agent tersedia dan valid. Pengiriman bergantung pada konfigurasi email server.
-
-\subsection{Penanganan Tiket}
-
-Agent melihat tiket melalui halaman Ticket dan membalasnya melalui \texttt{agent/balasticket.php}. Pesan disimpan pada \texttt{ticket\_messages}, status diperbarui menjadi \texttt{IN\_PROGRESS}, dan waktu aktivitas tiket diperbarui.
-
-Status tiket terdiri atas:
-
-\begin{table}[H]
-	\centering
-	\caption{Status layanan tiket}
-	\label{tab:status-tiket-bisnis}
-	\begin{tabular}{|p{4cm}|p{9.5cm}|}
-		\hline
-		\textbf{Status}       & \textbf{Keterangan}                                \\
-		\hline
-		\texttt{OPEN}         & Tiket baru dibuat.                                 \\
-		\hline
-		\texttt{IN\_PROGRESS} & Komunikasi atau penanganan sedang berlangsung.     \\
-		\hline
-		\texttt{CLOSED}       & Tiket telah ditutup dan tidak menerima pesan baru. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Tiket dapat ditutup atau dibuka kembali oleh agent. Sistem juga memiliki pemeriksaan penutupan otomatis untuk tiket yang tidak memiliki aktivitas lebih dari 72 jam.
-
-Pemeriksaan otomatis tersebut dijalankan ketika halaman daftar tiket atau percakapan diakses, bukan melalui cron job atau scheduler yang berjalan mandiri.
+Status tiket terdiri atas \texttt{OPEN}, \texttt{IN\_PROGRESS}, dan \texttt{CLOSED}. Tiket berstatus \texttt{CLOSED} hanya dapat dilihat sampai dibuka kembali.
 
 \section{Reminder}
 
-Reminder digunakan pelanggan untuk mengatur jadwal pembelian. Data disimpan pada tabel \texttt{reminder} dan dihubungkan dengan ID pengguna.
+Reminder disimpan di tabel \texttt{reminder} dan dihubungkan dengan \texttt{id\_user}. Pelanggan menentukan tanggal dan waktu melalui \texttt{user/reminder.php}. Sistem memvalidasi format jadwal, memastikan waktu belum terlewati, dan mencegah jadwal ganda pada akun yang sama.
 
-\subsection{Pembuatan Jadwal}
+Aplikasi menyediakan rekomendasi interval pembelian berdasarkan riwayat transaksi pada tabel \texttt{orders}. Perhitungan meliputi pengambilan tanggal transaksi, pengurutan, penghitungan selisih hari, rata-rata interval, pembatasan dua hingga enam puluh hari, dan penentuan perkiraan pembelian berikutnya pada pukul 09.00 WIB. Rekomendasi memerlukan minimal dua tanggal transaksi; apabila belum mencukupi, rekomendasi tidak ditampilkan.
 
-Pelanggan dapat menentukan tanggal dan waktu secara manual. Sistem memvalidasi format jadwal, memastikan waktu belum terlewati, dan mencegah jadwal yang sama pada akun yang sama.
-
-Selain itu, aplikasi menyediakan rekomendasi interval pembelian berdasarkan tanggal transaksi pada tabel \texttt{orders}.
-
-Perhitungan rekomendasi meliputi:
-
-\begin{enumerate}
-	\item Mengambil tanggal transaksi pelanggan.
-	\item Mengurutkan tanggal transaksi.
-	\item Menghitung selisih hari antartransaksi.
-	\item Menghitung rata-rata interval pembelian.
-	\item Membatasi interval rekomendasi antara dua hingga enam puluh hari.
-	\item Menentukan perkiraan pembelian berikutnya pada pukul 09.00 WIB.
-\end{enumerate}
-
-Rekomendasi memerlukan minimal dua tanggal transaksi yang dapat digunakan untuk menghitung interval. Apabila data belum mencukupi, sistem tidak menampilkan rekomendasi.
-
-\subsection{Pemberitahuan Reminder}
-
-Komponen \texttt{user/\_reminder\_popup.php} memeriksa jadwal melalui JavaScript setiap lima detik ketika halaman yang memuat komponen tersebut dibuka.
-
-Jika waktu pengingat telah tiba, aplikasi menampilkan popup dengan tindakan:
-
-\begin{itemize}
-	\item \textbf{Pesan Sekarang}: membuka katalog produk.
-	\item \textbf{Nanti Saja}: menunda atau menutup pemberitahuan.
-\end{itemize}
-
-Informasi penundaan disimpan melalui \texttt{localStorage} browser berdasarkan ID reminder.
-
-Reminder bukan layanan push notification. Pemberitahuan bergantung pada halaman aplikasi yang terbuka dan JavaScript browser.
+Komponen \texttt{user/\_reminder\_popup.php} memeriksa jadwal melalui JavaScript setiap lima detik selama halaman yang memuatnya terbuka. Apabila waktu pengingat tiba, popup menampilkan tindakan \textbf{Pesan Sekarang} (membuka katalog) dan \textbf{Nanti Saja} (menunda). Penundaan disimpan di \texttt{localStorage} browser berdasarkan ID reminder. Reminder bukan layanan push notification; pemberitahuan bergantung pada halaman aplikasi yang terbuka dan JavaScript browser.
 
 \section{Hubungan Keseluruhan Proses Bisnis}
 
-Proses bisnis GalonKu saling terhubung mulai dari autentikasi, pengelolaan produk, pemesanan, pembayaran, hingga pelayanan pelanggan.
+Proses bisnis GalonKu saling terhubung mulai dari registrasi, pengelolaan produk oleh agent, pemesanan, pembayaran Midtrans, pemenuhan oleh agent, hingga pelayanan pelanggan melalui tiket dan reminder. Administrator mengelola pengguna dan meninjau pengajuan agent, sedangkan pelanggan berinteraksi dengan katalog, keranjang, voucher, dan tiket.
 
-Hubungan proses utama ditunjukkan pada diagram berikut.
-
-\begin{figure}[H]
-	\centering
-	\begin{tikzpicture}[
-		node distance=7mm,
-		main/.style={
-				draw, rounded corners=3pt, fill=blue!7,
-				text width=6.5cm, minimum height=0.8cm,
-				align=center
-			},
-		side/.style={
-				draw, rounded corners=3pt, fill=gray!10,
-				text width=3.3cm, minimum height=0.9cm,
-				align=center
-			},
-		arrow/.style={-{Stealth[length=2mm]}, thick}
-		]
-		\node[main] (auth) {Registrasi dan Autentikasi};
-		\node[main, below=of auth] (catalog) {Katalog dan Pemilihan Produk};
-		\node[main, below=of catalog] (cart) {Keranjang dan Voucher};
-		\node[main, below=of cart] (checkout) {Checkout dan Penyimpanan Transaksi};
-		\node[main, below=of checkout] (payment) {Pembayaran Midtrans};
-		\node[main, below=of payment] (fulfill) {Pemenuhan Pesanan oleh Agent};
-		\node[main, below=of fulfill] (finish) {Pesanan Selesai dan Riwayat};
-
-		\node[side, left=12mm of catalog] (agent)
-		{Agent\\Kelola Produk};
-
-		\node[side, right=12mm of auth] (admin)
-		{Admin\\Kelola Pengguna dan Pengajuan};
-
-		\node[side, right=12mm of finish] (service)
-		{Tiket dan\\Reminder};
-
-		\draw[arrow] (auth) -- (catalog);
-		\draw[arrow] (catalog) -- (cart);
-		\draw[arrow] (cart) -- (checkout);
-		\draw[arrow] (checkout) -- (payment);
-		\draw[arrow] (payment) -- (fulfill);
-		\draw[arrow] (fulfill) -- (finish);
-		\draw[arrow] (agent) -- (catalog);
-		\draw[arrow] (admin) -- (auth);
-		\draw[arrow] (finish) -- (service);
-	\end{tikzpicture}
-	\caption{Hubungan proses bisnis aplikasi GalonKu}
-	\label{fig:hubungan-proses-bisnis}
-\end{figure}
-
-Dengan alur tersebut, GalonKu mengintegrasikan aktivitas pelanggan, agent, dan administrator dalam satu aplikasi berbasis web. Setiap proses menggunakan database sebagai penyimpanan utama serta layanan eksternal untuk mendukung pembayaran dan pengelolaan media.
+Setiap proses menggunakan database sebagai penyimpanan utama, Cloudinary untuk media, Midtrans untuk pembayaran, dan PHP Session untuk identitas login serta keranjang. Diagram hubungan proses disajikan pada Lampiran D.

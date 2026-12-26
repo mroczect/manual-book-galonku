@@ -1,30 +1,39 @@
 \chapter{Proses Tiket Bantuan}
 
-\section{Pembuatan Tiket}
+\section{Pembuatan dan Akses Tiket}
 
-Tiket dibuat oleh user dari konteks pesanan. Aplikasi memeriksa tiket aktif untuk pesanan dan user yang sama. Jika belum ada, aplikasi membuat tiket berstatus \texttt{OPEN} dan menyimpan pesan awal.
+User membuat tiket dari konteks pesanan. Aplikasi memeriksa apakah sudah ada tiket aktif untuk user dan pesanan yang sama. Jika belum ada, aplikasi membuat tiket berstatus \texttt{OPEN} dan menyimpan pesan awal.
 
-\begin{center}
+\begin{figure}[H]
+\centering
 \begin{tikzpicture}[
-    node distance=0.7cm,
-    processbox/.style={draw, rounded corners, align=center, text width=8cm, minimum height=0.65cm, font=\small},
+    proc/.style={draw, rounded corners=3pt, fill=blue!5, align=center, text width=7.5cm, minimum height=0.72cm, font=\small},
     flow/.style={-{Stealth[length=2mm]}, thick}
 ]
-\node[processbox] (start) {User memilih pesanan dan mengisi subjek serta pesan};
-\node[processbox, below=of start] (check) {Aplikasi memeriksa tiket aktif untuk user dan pesanan};
-\node[processbox, below=of check] (create) {Gunakan tiket aktif atau buat tiket baru berstatus OPEN};
-\node[processbox, below=of create] (message) {Simpan pesan pada \texttt{ticket\_messages}};
-\node[processbox, below=of message] (agent) {Agent membuka tiket dan membalas pesan};
+\node[proc] (start) {User memilih pesanan dan mengisi subjek serta pesan};
+\node[proc, below=0.7cm of start] (check) {Periksa tiket aktif berdasarkan user dan pesanan};
+\node[proc, below=0.7cm of check] (create) {Gunakan tiket aktif atau buat tiket baru berstatus OPEN};
+\node[proc, below=0.7cm of create] (message) {Simpan pesan pada \path{ticket_messages}};
+\node[proc, below=0.7cm of message] (agent) {Agent membuka tiket dan mengirim balasan};
 \draw[flow] (start) -- (check);
 \draw[flow] (check) -- (create);
 \draw[flow] (create) -- (message);
 \draw[flow] (message) -- (agent);
 \end{tikzpicture}
-\end{center}
+\caption{Alur pembuatan tiket bantuan}
+\label{fig:pembuatan-tiket}
+\end{figure}
+
+File utama yang terkait dengan tiket:
+\begin{itemize}
+    \item \path{user/ticket_chat.php}: ruang percakapan user.
+    \item \path{agent/ticket.php}: daftar tiket untuk agent.
+    \item \path{agent/balasticket.php}: proses balasan dan tindakan agent terhadap tiket.
+\end{itemize}
 
 \section{Pesan dan Status}
 
-Setiap pesan disimpan pada \texttt{ticket\_messages}. Kolom \texttt{sender\_role} membedakan USER dan AGENT, sedangkan \texttt{sender\_id} menyimpan ID pengirim.
+Pesan disimpan pada tabel \path{ticket_messages}. Kolom \path{sender_role} membedakan pengirim \texttt{USER} dan \texttt{AGENT}, sedangkan \path{sender_id} menyimpan ID pengirim. Token tiket pada \path{tickets.ticket_token} memiliki indeks unik.
 
 \begin{longtable}{p{3.5cm}p{9.8cm}}
 \toprule
@@ -35,12 +44,16 @@ Setiap pesan disimpan pada \texttt{ticket\_messages}. Kolom \texttt{sender\_role
 \textbf{Status} & \textbf{Keterangan} \\
 \midrule
 \endhead
-\texttt{OPEN} & Tiket baru dibuat. \\
-\texttt{IN\_PROGRESS} & Penanganan atau percakapan berlangsung. \\
-\texttt{CLOSED} & Tiket ditutup dan tidak menerima pesan baru. \\
+\texttt{OPEN} & Tiket baru dibuat dan menunggu tindak lanjut. \\
+\texttt{IN\_PROGRESS} & Penanganan atau percakapan sedang berlangsung. \\
+\texttt{CLOSED} & Tiket ditutup dan tidak menerima pesan baru sampai dibuka kembali. \\
 \bottomrule
 \end{longtable}
 
-Saat halaman tiket diakses, aplikasi memeriksa aktivitas melalui \texttt{COALESCE(updated\_at, created\_at)}. Tiket tanpa aktivitas lebih dari 72 jam dapat ditutup otomatis. Proses ini dipicu oleh akses halaman, bukan scheduler atau cron.
+User dan agent dapat menutup tiket. Agent juga dapat membuka kembali tiket melalui tindakan \texttt{buka\_kembali}. Ketika halaman tiket diakses, aplikasi memeriksa aktivitas berdasarkan \path{COALESCE(updated_at, created_at)} dan dapat menutup tiket yang tidak aktif lebih dari 72 jam. Pemeriksaan ini dipicu oleh akses halaman, bukan cron atau scheduler terpisah.
 
-User dan agent juga dapat menutup tiket. Kolom \texttt{id\_agent} dan \texttt{sender\_id} bukan foreign key pada dump.
+\section{Notifikasi dan Relasi}
+
+Pada alur tiket, aplikasi dapat memanggil mekanisme email PHP. Pengiriman aktual bergantung pada konfigurasi mail server; keberhasilan penyimpanan pesan tidak dengan sendirinya membuktikan email diterima penerima.
+
+Kolom \path{tickets.id_agent} dan \texttt{ticket\_messages.sender\_id} tidak memiliki foreign key pada dump. Validasi identitas agent dan pengirim dilakukan oleh aplikasi.

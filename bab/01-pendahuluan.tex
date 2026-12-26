@@ -1,59 +1,65 @@
-
 \chapter{Pendahuluan}
 
 \section{Deskripsi Aplikasi}
 
-GalonKu merupakan aplikasi berbasis web untuk pemesanan dan pengelolaan produk depot, seperti air galon dan gas LPG. Aplikasi ini menghubungkan pelanggan dengan pemilik depot melalui fitur katalog produk, keranjang belanja, pemesanan, pembayaran, dan layanan pelanggan.
+GalonKu adalah aplikasi web pemesanan air galon, gas LPG, dan produk depot lain. Pelanggan memilih produk dari katalog, menambahkan ke keranjang (disimpan di PHP Session, bukan tabel database), menerapkan voucher, lalu checkout. Pembayaran diproses Midtrans Snap; statusnya dikirim balik ke \texttt{action/midtrans\_webhook.php} yang memverifikasi signature SHA-512 sebelum mengubah \texttt{order\_detail.status}. Pesanan yang sudah dibayar ditangani agent sampai \texttt{SELESAI}. Pelanggan dan agent berkomunikasi lewat tiket chat per pesanan, dan pelanggan bisa mengatur reminder pembelian.
 
-GalonKu memiliki tiga jenis pengguna:
-\begin{enumerate}
-	\item \textbf{User}, melakukan pencarian produk, pemesanan, pembayaran, dan melihat riwayat transaksi.
-	\item \textbf{Agent}, mengelola produk, harga, stok, pesanan, dan layanan pelanggan.
-	\item \textbf{Admin}, mengelola data pengguna, hak akses, dan pengajuan pendaftaran agent.
-\end{enumerate}
+Tiga peran pengguna:
 
-Aplikasi menggunakan PHP sebagai bahasa pemrograman, MySQL sebagai DBMS, Midtrans untuk pemrosesan pembayaran, dan Cloudinary untuk pengelolaan gambar.
+\begin{itemize}
+	\item \textbf{User} (\texttt{id\_role = 1}): katalog, keranjang, voucher, checkout, pembayaran Midtrans, pesanan, invoice, tiket, reminder, pengajuan agent.
+	\item \textbf{Agent} (\texttt{id\_role = 2}): CRUD produk dengan gambar di Cloudinary, ubah status pemenuhan pesanan, tiket, invoice, profil depot.
+	\item \textbf{Admin} (\texttt{id\_role = 3}): kelola akun, tinjau dan setujui/tolak pengajuan agent, lihat statistik dashboard.
+\end{itemize}
+
+Stack: PHP 8.0+ prosedural, MySQLi, MySQL 8.0.30, Tailwind CSS via CDN, Midtrans PHP SDK 2.6.2, Cloudinary melalui helper cURL di \texttt{media\_helper.php}.
 
 \section{Tujuan Manual Book}
 
-Manual book ini disusun sebagai panduan instalasi, konfigurasi, dan penggunaan aplikasi GalonKu. Pembahasan meliputi:
+Pembaca yang mengikuti manual ini dapat:
+
 \begin{enumerate}
-	\item Spesifikasi teknis dan kebutuhan sistem.
-	\item Struktur direktori dan fungsi file aplikasi.
-	\item Instalasi, konfigurasi, dan deployment.
-	\item Panduan penggunaan fitur berdasarkan hak akses pengguna.
-	\item Struktur database dan pemeliharaan aplikasi.
+	\item Memasang dan menjalankan GalonKu dari source --- \texttt{composer install}, impor dump 11 tabel \texttt{db\_toko}, isi tiga file konfigurasi (\texttt{koneksi.php}, \texttt{midtrans\_config.php}, \texttt{cloudinary\_config.php}), dan sambungkan webhook Midtrans ke URL publik.
+	\item Menggunakan fitur per role tanpa tersandung perilaku yang mudah terlewat: enum status \texttt{order\_detail}, penutupan tiket otomatis setelah 72 jam tanpa aktivitas, batas 2MB untuk foto profil, dan kuota voucher.
+	\item Memelihara aplikasi: backup database dan media Cloudinary, rotasi kredensial, serta penanganan masalah yang sering muncul.
 \end{enumerate}
 
-\section{Istilah dan Singkatan}
+Di luar cakupan manual: perencanaan fitur baru, spesifikasi desain UI, dan analisis bisnis. Rujukan file ditulis sebagai \texttt{nama\_file.php} agar mudah dicari di source code.
 
-\begin{longtable}{|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{11.3cm}|}
+\section{Istilah}
+
+Istilah umum seperti DBMS, session, dan payment gateway tidak didefinisikan di sini karena diasumsikan sudah dipahami pembaca.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{10.3cm}|}
 	\hline
-	\textbf{Istilah} & \textbf{Pengertian}                                                 \\
+	\textbf{Istilah}              & \textbf{Pengertian}                                                                                                                                           \\
 	\hline
 	\endfirsthead
-
 	\hline
-	\textbf{Istilah} & \textbf{Pengertian}                                                 \\
+	\textbf{Istilah}              & \textbf{Pengertian}                                                                                                                                           \\
 	\hline
 	\endhead
 
-	User             & Pelanggan yang menggunakan aplikasi.                                \\
+	User (\texttt{id\_role = 1})  & Pelanggan yang memesan produk.                                                                                                                                \\
 	\hline
-	Agent            & Pemilik atau pengelola depot.                                       \\
+	Agent (\texttt{id\_role = 2}) & Pemilik depot yang menjual produk.                                                                                                                            \\
 	\hline
-	Admin            & Pengelola administrasi aplikasi.                                    \\
+	Admin (\texttt{id\_role = 3}) & Pengelola akun dan pengajuan agent.                                                                                                                           \\
 	\hline
-	DBMS             & Perangkat lunak untuk mengelola database.                           \\
+	Pengajuan agent               & Permintaan upgrade role user ke agent, disimpan di \texttt{agent\_requests} dengan status \texttt{PENDING}/\texttt{APPROVED}/\texttt{REJECTED}.               \\
 	\hline
-	Checkout         & Proses penyelesaian pemesanan.                                      \\
+	Depot                         & Nama usaha agent pada kolom \texttt{users.depot}; muncul di katalog dan invoice.                                                                              \\
 	\hline
-	Invoice          & Dokumen rincian transaksi.                                          \\
+	Voucher                       & Kode diskon \texttt{PERSEN} atau \texttt{NOMINAL}; ketentuan di tabel \texttt{vouchers}.                                                                      \\
 	\hline
-	Payment Gateway  & Layanan pemrosesan pembayaran elektronik.                           \\
+	Snap Token                    & Token Midtrans untuk membuka Snap; disimpan pada \texttt{order\_detail.snap\_token} baris pertama.                                                            \\
 	\hline
-	Webhook          & Mekanisme komunikasi server-ke-server untuk menerima pemberitahuan. \\
+	Webhook                       & Endpoint \texttt{action/midtrans\_webhook.php} yang menerima notifikasi pembayaran server-ke-server dari Midtrans.                                            \\
 	\hline
-	Session          & Penyimpanan informasi sementara selama pengguna mengakses aplikasi. \\
+	\texttt{order\_detail.status} & Enam nilai enum: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, \texttt{GAGAL}. \\
+	\hline
+	Tiket                         & Percakapan pelanggan--agent per pesanan (\texttt{tickets}, \texttt{ticket\_messages}, status \texttt{OPEN}/\texttt{IN\_PROGRESS}/\texttt{CLOSED}).            \\
+	\hline
+	Reminder                      & Jadwal pengingat pembelian yang diatur user; bukan push notification.                                                                                         \\
 	\hline
 \end{longtable}

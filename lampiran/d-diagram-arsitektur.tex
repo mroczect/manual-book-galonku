@@ -2,25 +2,38 @@
 
 \section{Arsitektur Umum}
 
-GalonKu menggunakan PHP prosedural sebagai backend, browser sebagai antarmuka, MySQL untuk penyimpanan data, serta Midtrans dan Cloudinary sebagai layanan eksternal.
+GalonKu menggunakan browser sebagai antarmuka, PHP prosedural sebagai backend, MySQL sebagai penyimpanan data, dan Midtrans serta Cloudinary sebagai layanan eksternal. PHP Session menyimpan status login dan keranjang. Browser juga memuat sejumlah aset antarmuka dari CDN.
 
-\begin{center}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
 \begin{tikzpicture}[
-    node distance=1.1cm and 1.1cm,
-    box/.style={draw, rounded corners, align=center, minimum width=3.2cm, minimum height=0.9cm, font=\small},
-    flow/.style={-{Stealth[length=2mm]}, thick}
+    box/.style={draw, rounded corners=3pt, minimum width=3.2cm, minimum height=1cm, align=center, font=\small, fill=blue!6},
+    ext/.style={box, fill=green!8},
+    flow/.style={-{Stealth[length=2mm]}, thick},
+    hook/.style={-{Stealth[length=2mm]}, thick, dashed},
+    note/.style={font=\scriptsize, align=center, fill=white, inner sep=2pt}
 ]
-\node[box] (browser) {Browser\\User, Agent, Admin};
-\node[box, below=of browser] (app) {Aplikasi GalonKu\\PHP: root, user/, agent/, admin/, action/};
-\node[box, below left=1.2cm and 0.2cm of app] (db) {MySQL\\db\_toko};
-\node[box, below=1.2cm of app] (mid) {Midtrans Snap};
-\node[box, below right=1.2cm and 0.2cm of app] (cloud) {Cloudinary};
-\draw[flow] (browser) -- (app);
-\draw[flow] (app) -- (db);
-\draw[flow] (app) -- (mid);
-\draw[flow] (app) -- (cloud);
+\node[box] (browser) at (0,5) {Browser\\User, Agent, Admin};
+\node[ext] (cdn) at (-4,2.4) {CDN\\Tailwind, Font Awesome,\\Google Fonts, Snap.js};
+\node[box, minimum width=4.5cm, minimum height=1.35cm] (app) at (0,2.4) {Aplikasi GalonKu\\PHP: root, user/, agent/, admin/, action/\\Composer: Midtrans PHP SDK};
+\node[ext] (cloud) at (4,2.4) {Cloudinary\\Gambar produk\\dan foto profil};
+\node[box] (session) at (-4,-0.5) {PHP Session\\Login dan keranjang};
+\node[box] (db) at (0,-0.5) {MySQL\\db\_toko};
+\node[ext] (mid) at (4,-0.5) {Midtrans Snap\\Pembayaran};
+
+\draw[flow] (browser.south) -- node[note,right] {HTTP / HTTPS} (app.north);
+\draw[flow] (browser.west) -- node[note,above,sloped] {Memuat aset} (cdn.north east);
+\draw[flow] (app.west) -- node[note,above,sloped] {Sesi} (session.north east);
+\draw[flow] (app.south) -- node[note,right] {Query} (db.north);
+\draw[flow] (app.east) -- node[note,above,sloped] {API / media} (cloud.north west);
+\draw[flow] (app.south east) -- node[note,right,sloped] {API pembayaran} (mid.north west);
+\draw[hook] (mid.west) to[bend right=28] node[note,below,sloped] {Webhook melalui HTTPS\\\texttt{action/midtrans\_webhook.php}} (app.east);
 \end{tikzpicture}
-\end{center}
+}
+\caption{Arsitektur aplikasi GalonKu}
+\label{fig:arsitektur-galonku}
+\end{figure}
 
 \section{Komponen}
 
@@ -33,22 +46,18 @@ GalonKu menggunakan PHP prosedural sebagai backend, browser sebagai antarmuka, M
 \textbf{Komponen} & \textbf{Fungsi} \\
 \midrule
 \endhead
-Browser & Menampilkan halaman dan menjalankan HTML, CSS, serta JavaScript. \\
-PHP & Menangani halaman, sesi, hak akses, dan proses aplikasi. \\
-\texttt{action/} & Memproses form, AJAX, transaksi, dan webhook pembayaran. \\
+Browser & Menampilkan HTML, CSS, dan JavaScript serta mengirim permintaan ke aplikasi. \\
+CDN & Menyediakan Tailwind CSS, Font Awesome, Google Fonts, dan skrip Snap.js. \\
+PHP & Menangani halaman, sesi, hak akses, validasi, serta proses aplikasi. \\
+PHP Session & Menyimpan data sesi login dan keranjang belanja. \\
+\texttt{action/} & Memproses form, AJAX, transaksi, dan endpoint webhook Midtrans. \\
 MySQL & Menyimpan akun, produk, pesanan, voucher, reminder, dan tiket. \\
-Midtrans Snap & Menyediakan proses pembayaran dan notifikasi transaksi. \\
-Cloudinary & Menyimpan dan menyajikan gambar produk serta foto profil. \\
-Composer & Mengelola dependensi PHP, termasuk Midtrans PHP SDK. \\
+Midtrans Snap & Menangani pembayaran dan mengirim notifikasi transaksi ke endpoint aplikasi. \\
+Cloudinary & Menyimpan serta menyajikan gambar produk dan foto profil. \\
+Composer & Mengelola dependency PHP, termasuk Midtrans PHP SDK. \\
 \bottomrule
 \end{longtable}
 
-\section{Modul Berdasarkan Peran}
+\section{Batas Integrasi dan Keamanan}
 
-\begin{itemize}
-    \item \textbf{User:} katalog, keranjang, checkout, pembayaran, pesanan, profil, reminder, dan tiket.
-    \item \textbf{Agent:} produk, stok, pesanan, invoice, profil, dan tiket.
-    \item \textbf{Admin:} dashboard, akun pengguna, dan pengajuan agent.
-\end{itemize}
-
-Koneksi database diatur melalui \texttt{koneksi.php}. Konfigurasi Midtrans dan Cloudinary berada pada file eksternal yang tidak disertakan dalam arsip source.
+Koneksi database diatur melalui \texttt{koneksi.php}. Konfigurasi Midtrans dan Cloudinary berada pada file eksternal yang tidak disertakan dalam arsip source. Endpoint webhook harus dapat dijangkau dari internet menggunakan URL publik dengan HTTPS dan sertifikat TLS yang valid. Browser juga memerlukan koneksi internet untuk mengambil aset dari CDN dan layanan eksternal.

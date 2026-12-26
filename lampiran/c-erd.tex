@@ -1,61 +1,89 @@
 \chapter{Diagram Relasi Entitas (ERD)}
 
-\section{Relasi Entitas}
+\section{Relasi Akun dan Transaksi}
 
-Diagram berikut merangkum relasi foreign key pada database \texttt{db\_toko}. Garis menunjukkan hubungan yang didefinisikan pada dump.
+Diagram berikut menunjukkan foreign key pada kelompok akun, produk, dan transaksi. Angka 1 berada di sisi tabel induk, sedangkan N berada di sisi tabel anak.
 
-\begin{center}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
 \begin{tikzpicture}[
-    scale=0.82, transform shape,
-    ent/.style={draw, rounded corners, align=center, minimum width=2.6cm, minimum height=0.65cm, font=\small},
-    rel/.style={-{Stealth[length=2mm]}, thick}
+    ent/.style={draw, rounded corners=3pt, fill=blue!6, minimum width=2.7cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+    rel/.style={-{Stealth[length=2mm]}, thick},
+    card/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
 ]
 \node[ent] (role) at (0,0) {role};
-\node[ent] (users) at (3.5,0) {users};
-\node[ent] (agent) at (7,2) {agent\_requests};
-\node[ent] (product) at (7,0) {product};
-\node[ent] (orders) at (10.5,0) {orders};
-\node[ent] (voucher) at (7,-2) {vouchers};
-\node[ent] (detail) at (14,0) {order\_detail};
-\node[ent] (history) at (10.5,-2) {history};
-\node[ent] (reminder) at (3.5,-2) {reminder};
-\node[ent] (tickets) at (3.5,-4) {tickets};
-\node[ent] (messages) at (7,-4) {ticket\_messages};
-\draw[rel] (role) -- (users);
-\draw[rel] (users) -- (agent);
-\draw[rel] (users) -- (product);
-\draw[rel] (users) -- (orders);
-\draw[rel] (users) -- (reminder);
-\draw[rel] (users) -- (tickets);
-\draw[rel] (orders) -- (detail);
-\draw[rel] (product) -- (detail);
-\draw[rel] (voucher) -- (orders);
-\draw[rel] (voucher) -- (detail);
-\draw[rel] (users) -- (history);
-\draw[rel] (orders) -- (history);
-\draw[rel] (orders) -- (tickets);
-\draw[rel] (tickets) -- (messages);
+\node[ent] (users) at (4,0) {users};
+\node[ent] (orders) at (8,0) {orders};
+\node[ent] (vouchers) at (12,0) {vouchers};
+\node[ent] (requests) at (0,-2.7) {agent\_requests};
+\node[ent] (product) at (4,-2.7) {product};
+\node[ent] (detail) at (8,-2.7) {order\_detail};
+
+\draw[rel] (role.east) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (users.west);
+\draw[rel] (users.south west) -- (3,-1.25) -- (1.35,-1.25) -- node[card,right,pos=.15] {1} node[card,left,pos=.88] {N} (requests.north);
+\draw[rel] (users.south) -- node[card,right,pos=.12] {1} node[card,right,pos=.88] {N} (product.north);
+\draw[rel] (users.east) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (orders.west);
+\draw[rel] (vouchers.west) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (orders.east);
+\draw[rel] (orders.south) -- node[card,right,pos=.12] {1} node[card,right,pos=.88] {N} (detail.north);
+\draw[rel] (product.east) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (detail.west);
+\draw[rel] (vouchers.south) -- (12,-2.7) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (detail.east);
 \end{tikzpicture}
-\end{center}
+}
+\caption{Relasi akun dan transaksi GalonKu}
+\label{fig:erd-akun-transaksi}
+\end{figure}
+
+\section{Relasi Data Pendukung}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+    ent/.style={draw, rounded corners=3pt, fill=blue!6, minimum width=2.7cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+    rel/.style={-{Stealth[length=2mm]}, thick},
+    card/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
+\node[ent] (users) at (0,0) {users};
+\node[ent] (orders) at (8,0) {orders};
+\node[ent] (reminder) at (0,-2.6) {reminder};
+\node[ent] (history) at (4,-2.6) {history};
+\node[ent] (tickets) at (8,-2.6) {tickets};
+\node[ent] (messages) at (8,-5.2) {ticket\_messages};
+
+\draw[rel] (users.south) -- node[card,right,pos=.12] {1} node[card,right,pos=.88] {N} (reminder.north);
+\draw[rel] (users.south east) -- node[card,above,sloped,pos=.12] {1} node[card,above,sloped,pos=.88] {N} (history.north west);
+\draw[rel] (orders.south west) -- node[card,above,sloped,pos=.12] {1} node[card,above,sloped,pos=.88] {N} (history.north east);
+\draw[rel] (users.east) -- node[card,above,pos=.12] {1} node[card,above,pos=.88] {N} (tickets.west);
+\draw[rel] (orders.south) -- node[card,right,pos=.12] {1} node[card,right,pos=.88] {N} (tickets.north);
+\draw[rel] (tickets.south) -- node[card,right,pos=.12] {1} node[card,right,pos=.88] {N} (messages.north);
+\end{tikzpicture}
+}
+\caption{Relasi data pendukung GalonKu}
+\label{fig:erd-data-pendukung}
+\end{figure}
 
 \section{Keterangan Relasi}
 
 \begin{itemize}
-    \item Satu role dapat dimiliki banyak akun; satu user dapat memiliki banyak produk, pesanan, reminder, pengajuan agent, dan tiket.
-    \item Satu pesanan memiliki beberapa detail; setiap detail mengacu pada produk.
-    \item Voucher dapat direferensikan oleh pesanan dan detail pesanan.
-    \item Tiket mengacu pada user dan dapat terkait dengan pesanan. Setiap tiket dapat memiliki banyak pesan.
-    \item Tabel \texttt{history} memiliki referensi ke user dan pesanan.
+    \item Satu role dapat digunakan banyak akun.
+    \item Satu user dapat memiliki banyak pengajuan agent, produk, pesanan, reminder, dan tiket.
+    \item Satu pesanan dapat memiliki banyak detail. Setiap detail mengacu pada satu produk.
+    \item Satu voucher dapat direferensikan oleh banyak pesanan maupun detail pesanan.
+    \item Satu tiket dapat memiliki banyak pesan dan dapat terkait dengan satu pesanan.
+    \item Tabel \texttt{history} menyimpan referensi ke user dan pesanan.
 \end{itemize}
 
 \section{Relasi Logis Tanpa Foreign Key}
 
-Kolom logis tanpa foreign key pada dump adalah:
+Kolom berikut secara logis menyimpan ID akun, tetapi tidak memiliki foreign key pada dump:
 \begin{itemize}
-    \item \texttt{orders.id\_agent} dan \texttt{tickets.id\_agent}.
-    \item \texttt{ticket\_messages.sender\_id}.
-    \item \texttt{agent\_requests.reviewed\_by}.
+    \item \path{orders.id_agent} dan \path{tickets.id_agent}.
+    \item \path{ticket_messages.sender_id}.
+    \item \path{agent_requests.reviewed_by}.
 \end{itemize}
-Validasi relasi tersebut dilakukan oleh aplikasi.
+Kolom tersebut tidak digambarkan sebagai garis relasi pada ERD.
 
-Dump juga memuat dua constraint pada \texttt{order\_detail.id\_order}; kondisi ini perlu ditinjau sebelum migrasi skema.
+\noindent\textbf{Legenda:} panah menunjukkan arah dari tabel induk ke tabel anak. Label 1:N menunjukkan satu baris induk dapat direferensikan oleh banyak baris anak. Diagram hanya menampilkan foreign key yang ditemukan pada dump; aturan aksi ON DELETE dan ON UPDATE dirinci pada Lampiran B.
+
+Dump memuat dua constraint pada \texttt{order\_detail.id\_order}, dengan aturan penghapusan yang berbeda. Kondisi tersebut perlu ditinjau sebelum migrasi atau perubahan skema.

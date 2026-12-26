@@ -2,42 +2,56 @@
 
 \section{Alur Checkout}
 
-Checkout menggunakan keranjang sesi PHP. Harga dan stok diperiksa kembali dari database sebelum pesanan dibuat.
+Checkout memeriksa sesi user dan keranjang, mengambil ulang harga serta stok dari database, memvalidasi voucher, lalu menyimpan transaksi sebelum meminta token Midtrans.
 
-\begin{center}
+\begin{figure}[H]
+\centering
+\resizebox{0.9\textwidth}{!}{
 \begin{tikzpicture}[
-    node distance=0.65cm,
-    processbox/.style={draw, rounded corners, align=center, text width=9cm, minimum height=0.65cm, font=\small},
-    flow/.style={-{Stealth[length=2mm]}, thick}
+    process/.style={draw, rounded corners=3pt, align=center, text width=8.4cm, minimum height=0.72cm, font=\small, fill=blue!5},
+    decision/.style={draw, rounded corners=3pt, align=center, text width=5.2cm, minimum height=0.72cm, font=\small, fill=yellow!10},
+    outcome/.style={draw, rounded corners=3pt, align=center, text width=4.3cm, minimum height=0.85cm, font=\small, fill=red!6},
+    flow/.style={-{Stealth[length=2mm]}, thick},
+    fail/.style={-{Stealth[length=2mm]}, thick, dashed},
+    lab/.style={font=\scriptsize, fill=white, inner sep=2pt}
 ]
-\node[processbox] (start) {User login dan memiliki isi keranjang};
-\node[processbox, below=of start] (read) {Ambil produk, harga, stok, dan validasi voucher};
-\node[processbox, below=of read] (lock) {Mulai transaksi; kunci baris produk dengan \texttt{SELECT ... FOR UPDATE}};
-\node[processbox, below=of lock] (check) {Validasi ulang harga dan stok};
-\node[processbox, below=of check] (save) {Simpan \texttt{orders} dan \texttt{order\_detail}; kurangi stok};
-\node[processbox, below=of save] (commit) {\texttt{COMMIT} transaksi database};
-\node[processbox, below=of commit] (token) {Minta Snap Token kepada Midtrans};
-\node[processbox, below=of token] (finish) {Simpan token pada detail pertama dan tampilkan pembayaran};
+\node[process] (start) at (0,0) {Verifikasi sesi user/role dan pastikan keranjang tidak kosong};
+\node[process, below=0.75cm of start] (read) {Ambil ulang produk, harga, dan stok dari database};
+\node[process, below=0.75cm of read] (voucher) {Validasi voucher: status aktif, masa berlaku, minimal belanja, kuota, dan batas diskon};
+\node[process, below=0.75cm of voucher] (lock) {Mulai transaksi dan kunci baris produk dengan \texttt{SELECT ... FOR UPDATE}};
+\node[decision, below=0.85cm of lock] (check) {Harga dan stok masih valid?};
+\node[process, below=0.85cm of check] (save) {Simpan \texttt{orders} dan \texttt{order\_detail}; alokasikan diskon, kurangi stok, dan perbarui \texttt{vouchers.terpakai} bila digunakan};
+\node[process, below=0.75cm of save] (commit) {\texttt{COMMIT} transaksi database};
+\node[process, below=0.75cm of commit] (token) {Minta Snap Token kepada Midtrans};
+\node[process, below=0.75cm of token] (finish) {Simpan token pada detail pertama dan tampilkan pembayaran};
+\node[outcome] (rollback) at (7.2,-4.2) {\texttt{ROLLBACK}\\Pesanan dan perubahan stok dibatalkan};
+\node[outcome] (tokenfail) at (7.2,-8.5) {Token gagal dibuat\\Pesanan dan stok sudah di-commit; tidak ada rollback otomatis};
+
 \draw[flow] (start) -- (read);
-\draw[flow] (read) -- (lock);
+\draw[flow] (read) -- (voucher);
+\draw[flow] (voucher) -- (lock);
 \draw[flow] (lock) -- (check);
-\draw[flow] (check) -- node[right, font=\scriptsize] {valid} (save);
+\draw[flow] (check) -- node[lab,right] {Valid} (save);
 \draw[flow] (save) -- (commit);
 \draw[flow] (commit) -- (token);
-\draw[flow] (token) -- node[right, font=\scriptsize] {berhasil} (finish);
+\draw[flow] (token) -- node[lab,right] {Berhasil} (finish);
+\draw[fail] (check.east) -- node[lab,above] {Stok kurang / harga berubah} (rollback.west);
+\draw[fail] (token.east) -- node[lab,above] {Gagal} (tokenfail.west);
 \end{tikzpicture}
-\end{center}
-
-Jika validasi stok atau harga gagal sebelum commit, aplikasi membatalkan transaksi dengan \texttt{ROLLBACK}.
+}
+\caption{Alur checkout GalonKu dan penanganan kegagalan}
+\label{fig:checkout-galonku}
+\end{figure}
 
 \section{Catatan Transaksi}
 
 \begin{itemize}
-    \item Harga dihitung dari database, bukan hanya dari nilai yang dikirim browser.
-    \item Stok dikunci dan diperiksa ulang sebelum pesanan disimpan.
-    \item Pesanan dan pengurangan stok di-commit sebelum token Midtrans diminta.
-    \item Jika permintaan token gagal setelah commit, pesanan dan pengurangan stok tidak otomatis dibatalkan. Periksa transaksi sebelum user mengulangi checkout.
-    \item Diskon dialokasikan ke \texttt{order\_detail.diskon\_item}; total akhir dan diskon disimpan pada \texttt{orders.total\_price} dan \texttt{orders.total\_diskon}.
+    \item Checkout memverifikasi sesi user dan memastikan keranjang berisi produk.
+    \item Harga diambil dari database. Voucher diperiksa berdasarkan status, masa berlaku, minimal belanja, kuota, dan batas potongan.
+    \item Stok dikunci dan diperiksa kembali di dalam transaksi database.
+    \item Data pesanan dan detail disimpan, stok dikurangi, diskon dialokasikan ke \path{order_detail.diskon_item}, dan penghitung \texttt{vouchers.terpakai} diperbarui jika voucher digunakan.
+    \item Nilai \path{orders.id_agent} diisi berdasarkan agent produk pertama yang diproses. Produk tiap item tetap ditelusuri melalui \path{order_detail.id_product}.
+    \item Database di-commit sebelum token Midtrans diminta. Kegagalan permintaan token setelah commit tidak otomatis mengembalikan stok atau menghapus pesanan.
 \end{itemize}
 
-Pada source yang diperiksa, \texttt{orders.id\_agent} diisi dari agent produk pertama yang diproses. Agent untuk setiap item tetap dapat ditelusuri melalui produk pada \texttt{order\_detail}.
+Apabila token gagal dibuat, periksa transaksi yang sudah tersimpan dan statusnya sebelum user mengulangi checkout agar tidak terbentuk pesanan ganda.

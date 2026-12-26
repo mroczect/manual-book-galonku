@@ -2,21 +2,67 @@
 
 \section{Struktur Proyek}
 
-Struktur berikut merangkum direktori dan file utama pada arsip source code GalonKu.
+Berikut struktur direktori dan file utama pada source archive GalonKu yang diperiksa.
 
 \begin{verbatim}
 galonku/
-|-- action/       # Proses autentikasi, keranjang, profil, Midtrans
-|-- admin/        # Dashboard, pengguna, pengajuan agent
-|-- agent/        # Produk, pesanan, invoice, tiket, profil
-|-- user/         # Katalog, checkout, pesanan, reminder, tiket
-|-- layout/       # Assets, navbar, footer
-|-- poto/         # Gambar lokal
-|-- vendor/       # Autoloader dan dependensi Composer
-|-- anti-slop/    # Catatan audit internal
-|-- .agents/      # Instruksi pengembangan
-|-- .claude/      # Instruksi pengembangan
-|-- .github/      # Konfigurasi GitHub
+|-- action/
+|   |-- action_belilangsung.php
+|   |-- actionkeranjang.php
+|   |-- actionlogin.php
+|   |-- actionregister.php
+|   |-- actionregisterdepot.php
+|   |-- midtrans_webhook.php
+|   |-- update_status_midtrans.php
+|   |-- updatekeranjang.php
+|   `-- updateprofile.php
+|-- admin/
+|   |-- dashboard.php
+|   |-- datauser.php
+|   |-- logout.php
+|   `-- pengajuan_agent.php
+|-- agent/
+|   |-- balasticket.php
+|   |-- dashboard.php
+|   |-- invoice.php
+|   |-- logout.php
+|   |-- pesanan.php
+|   |-- produk.php
+|   |-- profile.php
+|   |-- riwayat.php
+|   `-- ticket.php
+|-- user/
+|   |-- _reminder_popup.php
+|   |-- checkout.php
+|   |-- daftar_agent.php
+|   |-- dashboard.php
+|   |-- detail_pesanan.php
+|   |-- detail_produk.php
+|   |-- invoice.php
+|   |-- katalog.php
+|   |-- keranjang.php
+|   |-- logout.php
+|   |-- pesanan.php
+|   |-- portofolio_depot.php
+|   |-- profile.php
+|   |-- reminder.php
+|   |-- riwayat.php
+|   |-- ticket_chat.php
+|   `-- updatekeranjang.php
+|-- layout/
+|   |-- assets.php
+|   |-- footer.php
+|   |-- navbar.php
+|-- poto/
+|   `-- galon.png
+|-- vendor/
+|   |-- autoload.php
+|   `-- midtrans/midtrans-php/
+|-- anti-slop/
+|   |-- audit-001-2026-11-17.md
+|   `-- audit-002-2026-11-17.md
+|-- AGENTS.md
+|-- CLAUDE.md
 |-- composer.json
 |-- composer.lock
 |-- koneksi.php
@@ -24,12 +70,14 @@ galonku/
 |-- register.php
 |-- registerdepot.php
 |-- media_helper.php
-`-- migrate_cloudinary.php
+|-- migrate_cloudinary.php
+|-- galonku.tar.gz
+`-- zed-red.json
 \end{verbatim}
 
 \section{Fungsi Komponen}
 
-\begin{longtable}{p{3.2cm}p{10.5cm}}
+\begin{longtable}{p{3.4cm}p{10.1cm}}
 \toprule
 \textbf{Komponen} & \textbf{Fungsi} \\
 \midrule
@@ -39,19 +87,21 @@ galonku/
 \midrule
 \endhead
 \texttt{action/} & Memproses autentikasi, registrasi, keranjang, profil, dan notifikasi pembayaran. \\
-\texttt{admin/} & Mengelola akun dan pengajuan agent. \\
-\texttt{agent/} & Mengelola produk, stok, pesanan, invoice, dan tiket. \\
-\texttt{user/} & Menyediakan katalog, checkout, pesanan, profil, reminder, dan tiket. \\
-\texttt{layout/} & Menyimpan komponen tampilan bersama. \\
-\texttt{poto/} & Menyimpan aset gambar lokal. \\
-\texttt{vendor/} & Menyimpan autoloader dan pustaka Composer, termasuk Midtrans. \\
-\texttt{media\_helper.php} & Membantu pengelolaan URL dan fallback gambar. \\
-\texttt{migrate\_cloudinary.php} & Menjalankan migrasi aset media ke Cloudinary. \\
+\texttt{admin/} & Menyediakan dashboard, pengelolaan pengguna, dan pemeriksaan pengajuan agent. \\
+\texttt{agent/} & Menangani produk, stok, pesanan, invoice, riwayat, profil, dan tiket. \\
+\texttt{user/} & Menyediakan katalog, checkout, pesanan, profil, reminder, pengajuan agent, dan tiket. \\
+\texttt{layout/} & Menyimpan komponen tampilan bersama, aset CSS/JavaScript, navigasi, dan footer. \\
+\texttt{poto/} & Menyimpan aset lokal seperti \texttt{galon.png} dan sisa media dari proses migrasi. Gambar produk serta foto profil pada implementasi yang diperiksa dikelola melalui Cloudinary. \\
+\texttt{vendor/} & Menyimpan autoloader Composer dan pustaka pihak ketiga, termasuk Midtrans PHP SDK. \\
+\texttt{anti-slop/} & Menyimpan catatan audit internal pengembangan. \\
+\texttt{media\_helper.php} & Menyediakan wrapper Cloudinary berbasis cURL untuk mengunggah media dalam format WebP dan menghapus aset. \\
+\path{migrate_cloudinary.php} & Menjalankan migrasi aset media lokal ke Cloudinary. \\
+\texttt{AGENTS.md}, \texttt{CLAUDE.md} & Berisi instruksi pendukung proses pengembangan. \\
 \bottomrule
 \end{longtable}
 
 \section{Konfigurasi dan Batas Arsip}
 
-Aplikasi memanggil \texttt{midtrans\_config.php} dan \texttt{cloudinary\_config.php}, tetapi kedua file tidak tersedia pada arsip yang diperiksa. Sediakan konfigurasi sesuai lingkungan dan lindungi seluruh kredensial.
+Source code memanggil \texttt{midtrans\_config.php} dan \texttt{cloudinary\_config.php}, tetapi kedua file tidak disertakan dalam arsip yang diperiksa. Konfigurasi harus disediakan sesuai lingkungan aplikasi dan disimpan dengan hak akses terbatas.
 
-Arsip source juga tidak menyertakan dump database. Struktur database pada Lampiran B dan C berasal dari dump \texttt{db\_toko} yang dianalisis terpisah. Isi internal \texttt{vendor/} tidak dirinci karena merupakan dependensi pihak ketiga.
+Arsip source tidak menyertakan dump database. Struktur database pada Lampiran B dan C merujuk pada dump \texttt{db\_toko} yang dianalisis secara terpisah. File \texttt{galonku.tar.gz} dan \texttt{zed-red.json} merupakan artefak pengembangan, bukan komponen runtime aplikasi. Direktori seperti \texttt{.agents/}, \texttt{.claude/}, dan \texttt{.github/} tidak dicantumkan karena tidak ditemukan sebagai direktori pada source tree yang diperiksa.

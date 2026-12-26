@@ -1,4 +1,3 @@
-
 \chapter{Instalasi dan Konfigurasi}
 
 \section{Kebutuhan Instalasi}
@@ -11,28 +10,28 @@ Sebelum menjalankan GalonKu, siapkan komponen berikut:
 	\label{tab:kebutuhan-instalasi}
 	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Komponen} & \textbf{Kebutuhan}                                           \\
+		\textbf{Komponen} & \textbf{Kebutuhan}                                             \\
 		\hline
-		Sistem Operasi    & Linux atau Windows.                                          \\
+		Sistem Operasi    & Linux atau Windows.                                            \\
 		\hline
-		Web Server        & Apache atau Nginx untuk deployment.                          \\
+		Web Server        & Apache atau Nginx untuk deployment.                            \\
 		\hline
-		PHP               & Versi 8.4.x sebagai acuan metadata proyek.                   \\
+		PHP               & PHP 8.0 atau lebih baru (8.4.x sebagai acuan metadata proyek). \\
 		\hline
-		Ekstensi PHP      & MySQLi, cURL, JSON, OpenSSL, dan ekstensi pendukung lainnya. \\
+		Ekstensi PHP      & MySQLi, cURL, JSON, OpenSSL, mbstring, dan fileinfo.           \\
 		\hline
-		DBMS              & MySQL 8.0.x.                                                 \\
+		DBMS              & MySQL 8.0.x.                                                   \\
 		\hline
-		Composer          & Untuk mengelola dependency PHP apabila diperlukan.           \\
+		Composer          & Untuk mengelola dependency PHP.                                \\
 		\hline
-		Browser           & Browser modern dengan JavaScript aktif.                      \\
+		Browser           & Browser modern dengan JavaScript aktif.                        \\
 		\hline
-		Internet          & Untuk mengakses Midtrans, Cloudinary, dan CDN.               \\
+		Internet          & Untuk mengakses Midtrans, Cloudinary, Google Fonts, dan CDN.   \\
 		\hline
 	\end{tabular}
 \end{table}
 
-Versi PHP dan MySQL merupakan acuan berdasarkan metadata proyek. DNS hanya diperlukan apabila aplikasi menggunakan domain publik, sedangkan FTP atau SFTP bersifat opsional untuk pemindahan file ke server.
+Versi PHP dan MySQL merupakan acuan berdasarkan metadata proyek, bukan hasil pemeriksaan server aktif. Ekstensi \texttt{mbstring} diperlukan untuk validasi panjang teks dan password, sedangkan \texttt{fileinfo} digunakan untuk memeriksa tipe file unggahan. DNS hanya diperlukan apabila aplikasi menggunakan domain publik, sedangkan FTP atau SFTP bersifat opsional untuk pemindahan file ke server.
 
 \section{Persiapan Source Code}
 
@@ -40,19 +39,23 @@ Ekstrak arsip source code GalonKu ke direktori kerja. Pastikan direktori utama a
 
 \begin{itemize}
 	\item \texttt{action/}, \texttt{admin/}, \texttt{agent/}, dan \texttt{user/}: halaman dan proses aplikasi.
-	\item \texttt{layout/} dan \texttt{poto/}: komponen tampilan dan aset gambar.
-	\item \texttt{vendor/}: dependency PHP.
+	\item \texttt{layout/}: komponen tampilan (\texttt{assets.php}, \texttt{footer.php}, \texttt{navbar.php}).
+	\item \texttt{poto/}: aset gambar statis dan gambar lama sebelum migrasi Cloudinary.
+	\item \texttt{vendor/}: dependency PHP, termasuk Midtrans PHP SDK.
 	\item \texttt{koneksi.php}: konfigurasi koneksi database.
+	\item \texttt{media\_helper.php}: helper unggah dan hapus media ke Cloudinary.
 	\item \texttt{composer.json} dan \texttt{composer.lock}: konfigurasi dependency.
 \end{itemize}
 
-Siapkan juga tiga file yang tidak disertakan dalam arsip source code:
+Siapkan juga komponen berikut yang tidak disertakan dalam arsip source code:
 
 \begin{enumerate}
 	\item Dump SQL database untuk membuat dan mengisi database \texttt{db\_toko}.
-	\item \texttt{midtrans\_config.php} untuk konfigurasi pembayaran.
-	\item \texttt{cloudinary\_config.php} untuk konfigurasi penyimpanan gambar.
+	\item File \texttt{midtrans\_config.php} untuk konfigurasi Midtrans.
+	\item File \texttt{cloudinary\_config.php} untuk konfigurasi Cloudinary.
 \end{enumerate}
+
+Pastikan direktori \texttt{poto/} memiliki izin tulis apabila aplikasi masih menggunakan penyimpanan gambar lokal sebagai cadangan. Kredensial layanan eksternal tidak boleh disimpan di repository publik.
 
 \section{Instalasi Database}
 
@@ -87,6 +90,8 @@ SHOW TABLES;
 
 Pastikan seluruh 11 tabel berhasil dibuat, yaitu \texttt{users}, \texttt{role}, \texttt{agent\_requests}, \texttt{product}, \texttt{orders}, \texttt{order\_detail}, \texttt{vouchers}, \texttt{tickets}, \texttt{ticket\_messages}, \texttt{reminder}, dan \texttt{history}.
 
+Pastikan tabel \texttt{users} memiliki minimal satu akun dengan \texttt{id\_role = 3} (Administrator) agar panel admin dapat diakses pertama kali. Akun dapat dibuat melalui dump SQL atau ditambahkan langsung melalui query \texttt{INSERT} dengan password yang sudah di-hash menggunakan \texttt{password\_hash()}.
+
 \section{Konfigurasi Database}
 
 Pengaturan koneksi terdapat pada file \texttt{koneksi.php}.
@@ -108,7 +113,7 @@ $koneksi = mysqli_connect(
 ?>
 \end{verbatim}
 
-Gunakan username dan password database yang sesuai dengan lingkungan instalasi. Untuk deployment, gunakan akun database khusus dengan hak akses terbatas, bukan akun \texttt{root} tanpa password.
+Gunakan username dan password database yang sesuai dengan lingkungan instalasi. Untuk deployment, gunakan akun database khusus dengan hak akses terbatas, bukan akun \texttt{root} tanpa password. Aplikasi tidak memakai file \texttt{.env}; kredensial database disimpan langsung pada \texttt{koneksi.php}.
 
 \section{Instalasi Dependency}
 
@@ -124,9 +129,10 @@ Pastikan file berikut tersedia setelah instalasi:
 
 \begin{verbatim}
 vendor/autoload.php
+vendor/midtrans/midtrans-php/Midtrans/Snap.php
 \end{verbatim}
 
-Apabila direktori \texttt{vendor/} sudah tersedia dan dependency berfungsi, tahap instalasi ulang tidak diperlukan.
+Apabila direktori \texttt{vendor/} sudah tersedia dan dependency berfungsi, tahap instalasi ulang tidak diperlukan. Pastikan versi PHP yang digunakan memenuhi syarat minimum PHP 8.0 sebelum menjalankan Composer.
 
 \section{Konfigurasi Layanan Eksternal}
 
@@ -134,17 +140,20 @@ GalonKu menggunakan Midtrans untuk pembayaran dan Cloudinary untuk penyimpanan g
 
 \subsection{Midtrans}
 
-Buat atau siapkan akun Midtrans, kemudian ambil kredensial Sandbox berupa Server Key dan Client Key.
+Buat atau siapkan akun Midtrans, kemudian ambil kredensial Sandbox berupa Server Key dan Client Key dari dashboard Midtrans.
 
-Buat file \texttt{midtrans\_config.php} pada direktori utama aplikasi. Isi konfigurasi harus menyediakan pengaturan Midtrans PHP SDK dan Client Key sesuai kredensial yang digunakan.
+Buat file \texttt{midtrans\_config.php} pada direktori utama aplikasi. File tersebut harus:
 
-Pengaturan lingkungan Sandbox menggunakan:
+\begin{itemize}
+	\item Memuat \texttt{vendor/autoload.php}.
+	\item Mengatur \texttt{\textbackslash Midtrans\textbackslash Config::\$serverKey} dengan Server Key.
+	\item Mengatur \texttt{\textbackslash Midtrans\textbackslash Config::\$clientKey} dengan Client Key.
+	\item Mengatur \texttt{\textbackslash Midtrans\textbackslash Config::\$isProduction = false} untuk lingkungan Sandbox.
+\end{itemize}
 
-\begin{verbatim}
-\Midtrans\Config::$isProduction = false;
-\end{verbatim}
+Server Key juga digunakan oleh endpoint webhook untuk verifikasi \textit{signature} SHA-512, sehingga nilainya harus sama dengan yang terdaftar di dashboard Midtrans.
 
-Endpoint pembayaran yang digunakan pada lingkungan Sandbox:
+Endpoint Snap JavaScript yang digunakan pada lingkungan Sandbox:
 
 \begin{verbatim}
 https://app.sandbox.midtrans.com/snap/snap.js
@@ -168,9 +177,24 @@ Siapkan akun Cloudinary dan kredensial berikut:
 	\item API Secret.
 \end{itemize}
 
-Buat file \texttt{cloudinary\_config.php} pada direktori utama aplikasi. File tersebut harus menyediakan konfigurasi dan fungsi yang dibutuhkan source code, yaitu \texttt{cloudinary\_upload\_webp()} dan \texttt{cloudinary\_destroy()}.
+Buat file \texttt{cloudinary\_config.php} pada direktori utama aplikasi. File tersebut harus menyediakan konfigurasi dan dua fungsi yang dipanggil oleh \texttt{media\_helper.php} dan \texttt{action/updateprofile.php}, yaitu:
+
+\begin{itemize}
+	\item \texttt{cloudinary\_upload\_webp(\$tmp\_file, \$folder, \$public\_id\_base)}: mengunggah gambar ke Cloudinary dalam format WebP dan mengembalikan array berisi \texttt{ok}, \texttt{url}, serta \texttt{public\_id}.
+	\item \texttt{cloudinary\_destroy(\$public\_id)}: menghapus gambar dari Cloudinary berdasarkan \textit{public ID}.
+\end{itemize}
 
 Cloudinary digunakan untuk mengelola gambar produk dan foto profil pengguna. Jangan menyimpan kredensial layanan eksternal dalam repository publik.
+
+\subsection{Migrasi Media Lama (Opsional)}
+
+Apabila database masih menyimpan referensi gambar lokal di direktori \texttt{poto/}, jalankan skrip migrasi untuk memindahkan media ke Cloudinary:
+
+\begin{verbatim}
+php migrate_cloudinary.php
+\end{verbatim}
+
+Pastikan kredensial Cloudinary sudah benar sebelum menjalankan skrip. Skrip ini memindahkan gambar lama ke Cloudinary dan memperbarui kolom URL serta \textit{public ID} pada tabel terkait.
 
 \section{Menjalankan Aplikasi}
 
@@ -198,7 +222,7 @@ Tekan \texttt{Ctrl+C} pada terminal untuk menghentikan server.
 
 Untuk deployment publik, tempatkan aplikasi pada server Apache atau Nginx dengan PHP yang sesuai. Konfigurasikan document root, PHP, database, dan HTTPS sebelum aplikasi diakses melalui domain.
 
-PHP Built-in Development Server hanya digunakan untuk pengembangan dan pengujian lokal, bukan sebagai web server production.
+PHP Built-in Development Server hanya digunakan untuk pengembangan dan pengujian lokal, bukan sebagai web server production. PHP Built-in Server juga tidak dapat menerima webhook Midtrans dari internet karena hanya mendengarkan alamat lokal.
 
 \section{Verifikasi Instalasi}
 
@@ -210,27 +234,31 @@ Setelah aplikasi dijalankan, lakukan pemeriksaan berikut:
 	\label{tab:verifikasi-instalasi}
 	\begin{tabular}{|p{4cm}|p{9.5cm}|}
 		\hline
-		\textbf{Pengujian}     & \textbf{Hasil yang Diharapkan}                     \\
+		\textbf{Pengujian}     & \textbf{Hasil yang Diharapkan}                                                      \\
 		\hline
-		Akses aplikasi         & Halaman login dapat ditampilkan.                   \\
+		Akses aplikasi         & Halaman login dapat ditampilkan.                                                    \\
 		\hline
-		Koneksi database       & Data aplikasi dapat dibaca dan disimpan.           \\
+		Koneksi database       & Data aplikasi dapat dibaca dan disimpan.                                            \\
 		\hline
-		Autentikasi            & Pengguna dapat login sesuai role.                  \\
+		Autentikasi            & Pengguna dapat login sesuai role (1, 2, atau 3).                                    \\
 		\hline
-		Katalog produk         & Data produk dapat ditampilkan.                     \\
+		Katalog produk         & Data produk dapat ditampilkan.                                                      \\
 		\hline
-		Cloudinary             & Gambar dapat diunggah dan ditampilkan.             \\
+		Cloudinary             & Foto profil dapat diunggah dan URL gambar muncul.                                   \\
 		\hline
-		Keranjang dan checkout & Pesanan dapat dibuat dan disimpan.                 \\
+		Keranjang dan checkout & Pesanan dapat dibuat dan tersimpan di \texttt{orders} serta \texttt{order\_detail}. \\
 		\hline
-		Midtrans               & Halaman pembayaran Sandbox dapat dibuka.           \\
+		Midtrans               & Snap Token terbentuk dan halaman pembayaran Sandbox dapat dibuka.                   \\
 		\hline
-		Webhook                & Notifikasi pembayaran dapat diterima dan diproses. \\
+		Webhook                & Notifikasi pembayaran diterima dan status pesanan berubah.                          \\
 		\hline
-		Sistem tiket           & Tiket dapat dibuat dan ditampilkan oleh agent.     \\
+		Sistem tiket           & Tiket dapat dibuat pengguna dan dibalas oleh agent.                                 \\
+		\hline
+		Pengajuan agent        & Pengajuan tampil di \texttt{pengajuan\_agent.php} dan dapat disetujui admin.        \\
 		\hline
 	\end{tabular}
 \end{table}
 
 Gunakan akun dan transaksi pengujian untuk memeriksa fungsi aplikasi. Pengujian pembayaran dilakukan melalui lingkungan Midtrans Sandbox sebelum konfigurasi Production digunakan.
+
+Untuk pengujian webhook secara lokal, gunakan alat \textit{tunneling} seperti ngrok atau Cloudflare Tunnel agar endpoint \texttt{action/midtrans\_webhook.php} dapat dijangkau oleh server Midtrans, lalu daftarkan URL publik tersebut pada dashboard Midtrans.
