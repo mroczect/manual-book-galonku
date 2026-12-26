@@ -1,0 +1,1005 @@
+\chapter{Penyelesaian Masalah}
+
+\section{Pendahuluan}
+
+Dalam penggunaan aplikasi GalonKu, gangguan dapat terjadi akibat
+kesalahan konfigurasi, koneksi database, proses transaksi, layanan
+eksternal, maupun kondisi perangkat yang digunakan. Gangguan tersebut
+dapat memengaruhi proses penggunaan aplikasi oleh pengguna, agent,
+dan admin.
+
+Bab ini membahas beberapa masalah yang mungkin ditemukan selama
+penggunaan dan pengelolaan GalonKu, beserta langkah pemeriksaan dan
+penanganannya.
+
+Panduan ini disusun agar pengguna dan pengelola dapat melakukan
+pemeriksaan awal secara terstruktur. Apabila masalah belum dapat
+diselesaikan, informasi gangguan perlu dicatat dan disampaikan kepada
+pengelola atau pengembang aplikasi.
+
+\section{Prinsip Penanganan Masalah}
+
+Sebelum melakukan perbaikan, identifikasi terlebih dahulu gejala
+masalah yang terjadi. Hindari mengubah database, menghapus data,
+atau mengganti konfigurasi tanpa mengetahui penyebab gangguan.
+
+Prosedur umum penanganan masalah adalah:
+
+\begin{enumerate}
+	\item Identifikasi halaman atau fitur yang mengalami gangguan.
+	\item Catat pesan kesalahan yang muncul.
+	\item Periksa apakah gangguan hanya terjadi pada satu akun atau
+	      dialami oleh beberapa pengguna.
+	\item Periksa koneksi jaringan, server web, dan database apabila
+	      gangguan berkaitan dengan akses aplikasi.
+	\item Periksa log aplikasi dan server untuk menemukan informasi
+	      teknis yang relevan.
+	\item Lakukan perbaikan sesuai penyebab yang ditemukan.
+	\item Uji kembali fitur yang mengalami gangguan.
+	\item Dokumentasikan hasil pemeriksaan dan tindakan perbaikan.
+\end{enumerate}
+
+Apabila gangguan berkaitan dengan pembayaran, stok, atau data pesanan,
+pastikan kondisi transaksi diperiksa terlebih dahulu sebelum
+melakukan perubahan data secara manual.
+
+\section{Masalah Akses Aplikasi}
+
+\subsection{Aplikasi Tidak Dapat Dibuka}
+
+\textbf{Gejala:}
+
+Pengguna tidak dapat membuka halaman GalonKu melalui browser.
+Browser dapat menampilkan halaman tidak dapat dijangkau, koneksi
+ditolak, atau pesan kesalahan dari server.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Server web belum berjalan.
+	\item Alamat aplikasi atau port yang digunakan tidak sesuai.
+	\item Koneksi jaringan mengalami gangguan.
+	\item Server mengalami masalah konfigurasi.
+	\item Proses PHP atau web server mengalami kesalahan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan perangkat terhubung ke jaringan yang diperlukan.
+	\item Periksa kembali alamat aplikasi yang digunakan.
+	\item Pastikan server web sedang berjalan.
+	\item Periksa port yang digunakan oleh aplikasi.
+	\item Periksa log PHP atau web server apabila aplikasi tetap
+	      tidak dapat diakses.
+\end{enumerate}
+
+Pada lingkungan pengembangan yang menggunakan PHP built-in server,
+server dapat dijalankan dari direktori proyek dengan perintah:
+
+\begin{verbatim}
+php -S localhost:8000
+\end{verbatim}
+
+Setelah server berjalan, aplikasi dapat diakses melalui:
+
+\begin{verbatim}
+http://localhost:8000
+\end{verbatim}
+
+Perintah tersebut hanya berlaku untuk lingkungan pengembangan.
+Lingkungan produksi perlu menggunakan konfigurasi web server
+yang sesuai.
+
+\subsection{Halaman Menampilkan Kesalahan Server}
+
+\textbf{Gejala:}
+
+Halaman aplikasi menampilkan kesalahan server atau tidak dapat
+menyelesaikan permintaan.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Terjadi kesalahan pada kode PHP.
+	\item Konfigurasi aplikasi tidak sesuai.
+	\item Dependensi PHP belum terpasang atau tidak kompatibel.
+	\item Server mengalami kesalahan ketika memproses permintaan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Catat alamat halaman yang mengalami kesalahan.
+	\item Periksa log kesalahan PHP dan web server.
+	\item Periksa perubahan kode atau konfigurasi terakhir.
+	\item Pastikan versi PHP dan ekstensi yang diperlukan tersedia.
+	\item Pastikan dependensi Composer telah terpasang.
+	\item Perbaiki sumber kesalahan dan uji kembali halaman tersebut.
+\end{enumerate}
+
+Pada lingkungan produksi, informasi kesalahan internal sebaiknya
+dicatat melalui log server dan tidak ditampilkan kepada pengguna.
+
+\subsection{Pengguna Tidak Dapat Login}
+
+\textbf{Gejala:}
+
+Pengguna memasukkan informasi login, tetapi tidak berhasil masuk
+ke dalam aplikasi.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Username atau password yang dimasukkan tidak sesuai.
+	\item Data akun tidak tersedia atau tidak dapat dibaca dari database.
+	\item Koneksi database mengalami gangguan.
+	\item Proses autentikasi mengalami kesalahan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan username dan password dimasukkan dengan benar.
+	\item Periksa kembali apakah akun yang digunakan telah terdaftar.
+	\item Pastikan database dapat diakses oleh aplikasi.
+	\item Periksa proses autentikasi pada file
+	      \texttt{action/actionlogin.php}.
+	\item Periksa log PHP apabila proses login masih gagal.
+\end{enumerate}
+
+Password yang tersimpan dalam database tidak boleh diubah secara
+langsung menggunakan teks biasa. Perubahan password harus mengikuti
+mekanisme penyimpanan password yang digunakan aplikasi.
+
+\subsection{Pengguna Tidak Dapat Mengakses Halaman Tertentu}
+
+\textbf{Gejala:}
+
+Pengguna berhasil login, tetapi tidak dapat membuka halaman yang
+tersedia untuk peran lain atau halaman yang seharusnya dapat
+digunakan.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Akun memiliki peran yang tidak sesuai.
+	\item Data peran pada database tidak sesuai dengan kebutuhan akun.
+	\item Pemeriksaan sesi atau hak akses mengalami kesalahan.
+	\item Pengguna membuka alamat halaman yang tidak sesuai dengan
+	      perannya.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan akun yang digunakan memiliki peran yang benar.
+	\item Keluar dari aplikasi, kemudian login kembali.
+	\item Periksa data peran pada tabel \texttt{users} dan
+	      \texttt{role}.
+	\item Pastikan pemeriksaan hak akses pada halaman terkait berjalan
+	      dengan benar.
+	\item Periksa log aplikasi apabila masalah tetap terjadi.
+\end{enumerate}
+
+Perubahan peran hanya boleh dilakukan oleh pihak yang memiliki
+wewenang. Jangan mengubah nilai peran secara langsung tanpa
+memastikan dampaknya terhadap hak akses akun.
+
+\section{Masalah Pengelolaan Produk}
+
+\subsection{Produk Tidak Muncul pada Katalog}
+
+\textbf{Gejala:}
+
+Produk yang sebelumnya tersedia tidak terlihat pada halaman katalog
+atau daftar produk.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Data produk tidak tersedia pada tabel \texttt{product}.
+	\item Proses pengambilan data produk mengalami kesalahan.
+	\item Produk telah dihapus.
+	\item Informasi produk tidak sesuai dengan kondisi yang digunakan
+	      oleh halaman katalog.
+	\item Koneksi database mengalami gangguan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Muat ulang halaman katalog.
+	\item Pastikan koneksi internet dan aplikasi berjalan normal.
+	\item Periksa keberadaan data produk pada tabel
+	      \texttt{product}.
+	\item Periksa kode pengambilan data pada halaman katalog.
+	\item Pastikan data produk masih terhubung dengan akun agent
+	      yang sesuai.
+\end{enumerate}
+
+\subsection{Gambar Produk Tidak Tampil}
+
+\textbf{Gejala:}
+
+Informasi produk tampil, tetapi gambar produk tidak terlihat atau
+menampilkan gambar yang gagal dimuat.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item URL gambar pada database tidak valid.
+	\item Aset gambar pada Cloudinary tidak tersedia.
+	\item Koneksi internet mengalami gangguan.
+	\item Proses unggah gambar tidak selesai.
+	\item Konfigurasi Cloudinary tidak sesuai.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Muat ulang halaman produk.
+	\item Periksa URL gambar yang tersimpan pada kolom
+	      \texttt{product.img}.
+	\item Pastikan gambar masih tersedia pada Cloudinary.
+	\item Periksa konfigurasi Cloudinary pada server.
+	\item Apabila gambar memang sudah tidak tersedia, lakukan
+	      pengunggahan ulang melalui fitur pengelolaan produk.
+\end{enumerate}
+
+Jangan menghapus gambar secara langsung dari Cloudinary sebelum
+memastikan bahwa gambar tersebut tidak lagi digunakan oleh data
+produk.
+
+\subsection{Produk Tidak Dapat Ditambahkan atau Diubah}
+
+\textbf{Gejala:}
+
+Agent mengalami kegagalan ketika menambahkan produk baru atau
+mengubah informasi produk.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Data yang dimasukkan belum memenuhi ketentuan aplikasi.
+	\item Nilai harga atau stok tidak sesuai.
+	\item Proses penyimpanan database mengalami kesalahan.
+	\item Proses unggah gambar mengalami gangguan.
+	\item Agent tidak memiliki akses yang sesuai.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa kembali nama produk, harga, dan stok.
+	\item Pastikan seluruh informasi wajib telah diisi.
+	\item Periksa koneksi database.
+	\item Periksa proses pengunggahan gambar apabila masalah
+	      berkaitan dengan gambar produk.
+	\item Periksa log PHP untuk menemukan kesalahan saat penyimpanan.
+\end{enumerate}
+
+\section{Masalah Keranjang dan Transaksi}
+
+\subsection{Produk Tidak Masuk ke Keranjang}
+
+\textbf{Gejala:}
+
+Pengguna memilih produk, tetapi produk tidak muncul pada halaman
+keranjang.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Sesi pengguna tidak berjalan dengan baik.
+	\item Proses penambahan produk ke keranjang mengalami kesalahan.
+	\item Data produk tidak valid.
+	\item Permintaan AJAX tidak berhasil diproses.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan pengguna telah login.
+	\item Muat ulang halaman dan coba tambahkan produk kembali.
+	\item Periksa apakah produk masih tersedia.
+	\item Periksa koneksi jaringan ketika permintaan dikirim.
+	\item Periksa respons proses penambahan produk melalui
+	      \texttt{action/action\_belilangsung.php}.
+	\item Periksa proses pengelolaan keranjang pada file yang terkait.
+\end{enumerate}
+
+Keranjang GalonKu disimpan menggunakan sesi PHP melalui variabel
+\texttt{\$\_SESSION['keranjang']}. Oleh karena itu, masalah sesi
+dapat memengaruhi data keranjang yang sedang digunakan.
+
+\subsection{Jumlah Produk di Keranjang Tidak Sesuai}
+
+\textbf{Gejala:}
+
+Jumlah produk pada keranjang tidak sesuai dengan jumlah yang
+dimasukkan oleh pengguna.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Proses perubahan jumlah barang tidak berhasil.
+	\item Sesi keranjang mengalami perubahan yang tidak diharapkan.
+	\item Data produk tidak lagi tersedia.
+	\item Terjadi kesalahan pada proses perhitungan keranjang.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa kembali jumlah produk pada keranjang.
+	\item Ubah jumlah produk melalui fitur yang tersedia.
+	\item Muat ulang halaman untuk memeriksa hasil perubahan.
+	\item Periksa proses pembaruan keranjang apabila jumlah tetap
+	      tidak sesuai.
+\end{enumerate}
+
+\subsection{Checkout Tidak Dapat Dilanjutkan}
+
+\textbf{Gejala:}
+
+Pengguna tidak dapat menyelesaikan proses checkout atau diarahkan
+kembali ke halaman keranjang.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Stok produk tidak mencukupi.
+	\item Produk yang dipilih tidak lagi tersedia.
+	\item Perhitungan harga atau voucher mengalami kesalahan.
+	\item Koneksi database mengalami gangguan.
+	\item Proses penyimpanan transaksi gagal.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan produk masih tersedia.
+	\item Periksa jumlah produk yang akan dibeli.
+	\item Pastikan stok mencukupi untuk seluruh jumlah pesanan.
+	\item Periksa kembali penggunaan voucher.
+	\item Coba lakukan checkout kembali setelah memastikan data
+	      keranjang sudah sesuai.
+	\item Periksa log aplikasi apabila proses masih gagal.
+\end{enumerate}
+
+Pada proses checkout, aplikasi melakukan pemeriksaan stok sebelum
+menyelesaikan penyimpanan transaksi. Apabila stok tidak mencukupi,
+proses checkout dapat dihentikan agar jumlah stok tidak menjadi
+negatif akibat transaksi tersebut.
+
+\subsection{Stok Produk Tidak Berkurang atau Tidak Sesuai}
+
+\textbf{Gejala:}
+
+Jumlah stok produk setelah transaksi tidak sesuai dengan jumlah
+yang seharusnya.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Proses checkout tidak berhasil diselesaikan.
+	\item Terjadi kesalahan pada proses pembaruan stok.
+	\item Terdapat transaksi yang belum selesai diproses.
+	\item Perubahan data dilakukan secara manual.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa data transaksi pada tabel \texttt{orders}.
+	\item Periksa detail produk pada tabel \texttt{order\_detail}.
+	\item Periksa stok produk pada tabel \texttt{product}.
+	\item Cocokkan perubahan stok dengan transaksi terkait.
+	\item Periksa proses checkout apabila ditemukan ketidaksesuaian.
+\end{enumerate}
+
+Jangan langsung mengubah stok melalui database sebelum mengetahui
+transaksi yang menyebabkan perbedaan. Perubahan manual yang tidak
+terkontrol dapat menyebabkan stok menjadi tidak konsisten.
+
+\section{Masalah Pembayaran}
+
+\subsection{Halaman Pembayaran Tidak Muncul}
+
+\textbf{Gejala:}
+
+Pengguna sudah menyelesaikan checkout, tetapi jendela pembayaran
+Midtrans Snap tidak muncul.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Pembuatan token pembayaran mengalami kegagalan.
+	\item Konfigurasi Midtrans tidak sesuai.
+	\item Browser gagal memuat skrip pembayaran.
+	\item Koneksi ke layanan Midtrans mengalami gangguan.
+	\item Data transaksi tidak berhasil disiapkan oleh server.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa koneksi internet.
+	\item Muat ulang halaman dengan memperhatikan status transaksi
+	      yang sudah terbentuk.
+	\item Periksa konfigurasi Midtrans.
+	\item Pastikan penggunaan Client Key dan Server Key sesuai dengan
+	      lingkungan Sandbox atau Production.
+	\item Periksa apakah token pembayaran berhasil dibuat dan
+	      disimpan pada tabel \texttt{order\_detail}.
+	\item Periksa log aplikasi untuk menemukan kegagalan permintaan
+	      ke Midtrans.
+\end{enumerate}
+
+Pengguna tidak disarankan membuat pesanan baru secara berulang
+sebelum memastikan apakah transaksi sebelumnya sudah terbentuk.
+Hal tersebut dapat menyebabkan pesanan ganda.
+
+\subsection{Status Pembayaran Tidak Berubah}
+
+\textbf{Gejala:}
+
+Pengguna sudah melakukan proses pembayaran, tetapi status pesanan
+belum berubah sesuai dengan hasil transaksi.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Notifikasi pembayaran belum diterima oleh aplikasi.
+	\item Endpoint \textit{webhook} tidak dapat diakses oleh Midtrans.
+	\item Verifikasi tanda tangan notifikasi gagal.
+	\item Proses pembaruan status transaksi mengalami kesalahan.
+	\item Status transaksi dari Midtrans belum menunjukkan hasil akhir.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa status transaksi melalui informasi transaksi
+	      yang tersedia di Midtrans.
+	\item Pastikan konfigurasi URL \textit{webhook} sesuai dengan
+	      alamat aplikasi.
+	\item Pastikan endpoint berikut dapat diakses oleh layanan
+	      Midtrans:
+	      \begin{verbatim}
+action/midtrans_webhook.php
+    \end{verbatim}
+	\item Periksa log pemrosesan notifikasi pembayaran.
+	\item Pastikan verifikasi tanda tangan notifikasi berhasil.
+	\item Cocokkan status transaksi dari Midtrans dengan status
+	      detail pesanan pada database.
+\end{enumerate}
+
+Aplikasi menggunakan hasil verifikasi notifikasi Midtrans untuk
+memetakan status pembayaran ke status detail pesanan.
+
+Pemetaan status yang digunakan adalah:
+
+\begin{longtable}{p{5cm}p{8cm}}
+	\toprule
+	\textbf{Kondisi dari Midtrans}                &
+	\textbf{Status Detail Pesanan}                  \\
+	\midrule
+	\endfirsthead
+
+	\toprule
+	\textbf{Kondisi dari Midtrans}                &
+	\textbf{Status Detail Pesanan}                  \\
+	\midrule
+	\endhead
+
+	Capture dengan hasil diterima atau settlement &
+	MENUNGGU KONFIRMASI AGENT                       \\
+
+	Capture dengan status challenge atau pending  &
+	MENUNGGU PEMBAYARAN                             \\
+
+	Deny, expire, atau cancel                     &
+	GAGAL                                           \\
+
+	\bottomrule
+\end{longtable}
+
+Perubahan status harus mengikuti hasil transaksi yang telah
+diverifikasi. Jangan mengubah status menjadi berhasil hanya
+berdasarkan bukti pembayaran yang belum diperiksa.
+
+\subsection{Transaksi Mengalami Status Menunggu Pembayaran}
+
+\textbf{Gejala:}
+
+Pesanan masih menampilkan status menunggu pembayaran.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Pembayaran belum diselesaikan.
+	\item Midtrans masih memproses transaksi.
+	\item Notifikasi pembayaran belum diterima aplikasi.
+	\item Status transaksi belum diperbarui pada database.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa status transaksi melalui Midtrans.
+	\item Pastikan apakah pembayaran sudah dilakukan.
+	\item Periksa notifikasi pembayaran pada aplikasi.
+	\item Periksa status detail pesanan pada tabel
+	      \texttt{order\_detail}.
+	\item Jangan membuat perubahan status secara manual sebelum
+	      memperoleh hasil pemeriksaan transaksi.
+\end{enumerate}
+
+\section{Masalah Voucher}
+
+\subsection{Voucher Tidak Dapat Digunakan}
+
+\textbf{Gejala:}
+
+Pengguna memasukkan kode voucher, tetapi voucher tidak dapat
+diterapkan pada transaksi.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Kode voucher tidak ditemukan.
+	\item Voucher tidak aktif.
+	\item Nilai belanja belum memenuhi batas minimal.
+	\item Masa berlaku voucher telah berakhir.
+	\item Perhitungan diskon mengalami kesalahan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan kode voucher dimasukkan dengan benar.
+	\item Periksa status voucher pada tabel \texttt{vouchers}.
+	\item Periksa tanggal berakhir voucher melalui kolom
+	      \texttt{berlaku\_sampai}.
+	\item Periksa ketentuan minimal belanja melalui kolom
+	      \texttt{minimal\_belanja}.
+	\item Periksa tipe dan nilai diskon yang tersimpan pada database.
+	\item Periksa proses validasi voucher pada halaman checkout.
+\end{enumerate}
+
+Voucher GalonKu mendukung tipe diskon persentase dan nominal.
+Nilai diskon yang diterapkan harus mengikuti ketentuan voucher
+yang tersedia.
+
+\section{Masalah Pengelolaan Pesanan}
+
+\subsection{Agent Tidak Dapat Memproses Pesanan}
+
+\textbf{Gejala:}
+
+Agent tidak dapat mengubah status pesanan atau pesanan tidak
+muncul pada halaman pengelolaan pesanan.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Akun yang digunakan bukan akun agent.
+	\item Data pesanan tidak terhubung dengan agent yang sesuai.
+	\item Detail pesanan belum memiliki status yang dapat diproses.
+	\item Proses pembaruan status mengalami kesalahan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan agent telah login menggunakan akun yang benar.
+	\item Periksa data pesanan pada tabel \texttt{orders}.
+	\item Periksa detail pesanan pada tabel \texttt{order\_detail}.
+	\item Pastikan pesanan berkaitan dengan produk agent yang sesuai.
+	\item Periksa proses pengelolaan pesanan pada
+	      \texttt{agent/pesanan.php}.
+	\item Periksa log aplikasi apabila perubahan status gagal.
+\end{enumerate}
+
+\subsection{Status Pesanan Tidak Sesuai}
+
+\textbf{Gejala:}
+
+Status pesanan yang tampil tidak sesuai dengan proses pemesanan
+yang sedang berlangsung.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Proses pembaruan status tidak berhasil.
+	\item Data detail pesanan belum diperbarui.
+	\item Perubahan status dilakukan secara manual.
+	\item Terjadi kesalahan pada proses pengambilan data pesanan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa status setiap detail pesanan.
+	\item Cocokkan status dengan transaksi dan proses yang telah terjadi.
+	\item Periksa perubahan status pada halaman pengelolaan pesanan
+	      agent.
+	\item Pastikan seluruh detail pesanan pada transaksi yang sama
+	      tidak memiliki status yang tidak konsisten.
+	\item Periksa log aplikasi apabila ditemukan kesalahan pembaruan.
+\end{enumerate}
+
+Status pesanan pada aplikasi mencakup beberapa tahapan, yaitu:
+
+\begin{itemize}
+	\item MENUNGGU PEMBAYARAN.
+	\item MENUNGGU KONFIRMASI AGENT.
+	\item DIPROSES.
+	\item PENGANTARAN.
+	\item SELESAI.
+	\item GAGAL.
+\end{itemize}
+
+Pemeriksaan harus mempertimbangkan hubungan antara tabel
+\texttt{orders} dan \texttt{order\_detail}, karena informasi status
+transaksi disimpan pada detail pesanan.
+
+\section{Masalah Tiket Bantuan}
+
+\subsection{Tiket Tidak Dapat Dibuat}
+
+\textbf{Gejala:}
+
+Pengguna tidak dapat mengirim tiket bantuan yang berkaitan dengan
+pesanan.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Data pesanan yang dipilih tidak tersedia.
+	\item Informasi tiket belum lengkap.
+	\item Proses penyimpanan tiket mengalami kesalahan.
+	\item Koneksi database mengalami gangguan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan pengguna telah login.
+	\item Pastikan pesanan yang dipilih tersedia.
+	\item Periksa kelengkapan subjek dan pesan tiket.
+	\item Periksa data pada tabel \texttt{tickets}.
+	\item Periksa log PHP apabila tiket tetap gagal dibuat.
+\end{enumerate}
+
+\subsection{Pesan Tiket Tidak Terkirim}
+
+\textbf{Gejala:}
+
+Pesan yang dikirim oleh pengguna atau agent tidak muncul pada
+percakapan tiket.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Proses penyimpanan pesan mengalami kesalahan.
+	\item Tiket sudah berada pada status tertutup.
+	\item Data tiket tidak ditemukan.
+	\item Koneksi database mengalami gangguan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa status tiket.
+	\item Pastikan tiket masih dapat menerima pesan.
+	\item Muat ulang halaman percakapan.
+	\item Periksa data pesan pada tabel \texttt{ticket\_messages}.
+	\item Periksa proses pengiriman pesan apabila masalah tetap terjadi.
+\end{enumerate}
+
+\subsection{Tiket Berubah Menjadi Tertutup}
+
+\textbf{Gejala:}
+
+Tiket yang sebelumnya masih terbuka berubah menjadi status
+\texttt{CLOSED}.
+
+\textbf{Kemungkinan penyebab:}
+
+Aplikasi memiliki mekanisme penutupan tiket otomatis berdasarkan
+ketidakaktifan selama 72 jam. Pemeriksaan mekanisme tersebut
+dijalankan ketika halaman tiket yang terkait dibuka.
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa status tiket pada tabel \texttt{tickets}.
+	\item Periksa waktu aktivitas terakhir pada kolom
+	      \texttt{updated\_at}.
+	\item Periksa riwayat pesan pada tabel
+	      \texttt{ticket\_messages}.
+	\item Pastikan apakah tiket memang memenuhi kondisi penutupan
+	      otomatis.
+	\item Apabila tiket tertutup secara tidak semestinya, periksa
+	      proses pengelolaan status tiket pada aplikasi.
+\end{enumerate}
+
+\section{Masalah Reminder}
+
+\subsection{Pengingat Tidak Muncul}
+
+\textbf{Gejala:}
+
+Pengguna telah membuat jadwal pengingat, tetapi notifikasi
+pengingat tidak muncul pada browser.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Data pengingat tidak tersimpan dengan benar.
+	\item Tanggal atau waktu pengingat belum sesuai.
+	\item Browser tidak sedang membuka halaman yang menjalankan
+	      pemeriksaan pengingat.
+	\item JavaScript pada halaman mengalami kesalahan.
+	\item Pengingat sudah ditandai untuk tidak ditampilkan kembali
+	      pada browser yang digunakan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Periksa data pengingat pada tabel \texttt{reminder}.
+	\item Pastikan tanggal dan waktu pengingat sudah benar.
+	\item Pastikan pengguna sedang membuka halaman aplikasi yang
+	      menjalankan komponen pengingat.
+	\item Periksa apakah JavaScript berjalan tanpa kesalahan.
+	\item Periksa penyimpanan lokal browser apabila pengingat
+	      sebelumnya telah ditutup.
+	\item Muat ulang halaman dan periksa kembali jadwal pengingat.
+\end{enumerate}
+
+Mekanisme pengingat pada GalonKu berjalan melalui halaman aplikasi
+dan pemeriksaan JavaScript pada browser. Mekanisme ini bukan
+layanan notifikasi push yang berjalan secara independen ketika
+browser atau halaman aplikasi ditutup.
+
+\section{Masalah Database dan Konfigurasi}
+
+\subsection{Koneksi Database Gagal}
+
+\textbf{Gejala:}
+
+Aplikasi tidak dapat mengambil atau menyimpan data karena koneksi
+ke database gagal.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item MySQL belum berjalan.
+	\item Nama database tidak sesuai.
+	\item Username atau password database salah.
+	\item Host atau port database tidak sesuai.
+	\item Konfigurasi pada \texttt{koneksi.php} tidak benar.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan layanan MySQL sedang berjalan.
+	\item Pastikan database \texttt{db\_toko} tersedia.
+	\item Periksa konfigurasi koneksi pada
+	      \texttt{koneksi.php}.
+	\item Pastikan akun database memiliki hak akses yang diperlukan.
+	\item Uji koneksi menggunakan MySQL command-line client.
+	\item Periksa log PHP apabila koneksi masih gagal.
+\end{enumerate}
+
+Contoh pemeriksaan koneksi database melalui terminal:
+
+\begin{verbatim}
+mysql -u nama_pengguna -p -h localhost db_toko
+\end{verbatim}
+
+Ganti \texttt{nama\_pengguna} dengan akun database yang digunakan
+oleh aplikasi. Jangan membagikan password database ketika
+menyampaikan laporan gangguan.
+
+\subsection{Tabel atau Kolom Database Tidak Ditemukan}
+
+\textbf{Gejala:}
+
+Aplikasi menampilkan kesalahan ketika mencoba mengakses tabel atau
+kolom tertentu.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Database yang digunakan belum diimpor secara lengkap.
+	\item Struktur database berbeda dengan kebutuhan kode aplikasi.
+	\item Perubahan struktur database belum diterapkan.
+	\item Aplikasi terhubung ke database yang berbeda.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan aplikasi menggunakan database
+	      \texttt{db\_toko} yang benar.
+	\item Periksa daftar tabel melalui perintah
+	      \texttt{SHOW TABLES}.
+	\item Periksa struktur tabel menggunakan perintah
+	      \texttt{DESCRIBE}.
+	\item Bandingkan struktur database dengan kebutuhan kode aplikasi.
+	\item Pulihkan atau sesuaikan struktur database melalui prosedur
+	      yang telah diuji.
+\end{enumerate}
+
+Jangan membuat tabel atau kolom baru hanya berdasarkan pesan
+kesalahan tanpa memeriksa struktur database dan kode aplikasi.
+
+\subsection{Dependensi Composer Tidak Ditemukan}
+
+\textbf{Gejala:}
+
+Aplikasi mengalami kesalahan ketika memuat pustaka PHP atau kelas
+yang berasal dari dependensi eksternal.
+
+\textbf{Kemungkinan penyebab:}
+
+\begin{itemize}
+	\item Direktori \texttt{vendor/} belum tersedia.
+	\item Dependensi Composer belum dipasang.
+	\item File \texttt{composer.lock} tidak tersedia atau tidak sesuai.
+	\item Versi PHP tidak kompatibel dengan dependensi yang digunakan.
+\end{itemize}
+
+\textbf{Langkah penanganan:}
+
+\begin{enumerate}
+	\item Pastikan Composer telah terpasang.
+	\item Pastikan file \texttt{composer.json} dan
+	      \texttt{composer.lock} tersedia.
+	\item Jalankan pemasangan dependensi dari direktori proyek.
+	\item Pastikan proses pemasangan tidak menghasilkan kesalahan.
+	\item Periksa kembali halaman yang membutuhkan dependensi tersebut.
+\end{enumerate}
+
+Perintah pemasangan dependensi:
+
+\begin{verbatim}
+composer install
+\end{verbatim}
+
+Gunakan file lock yang sesuai dengan versi aplikasi. Hindari menjalankan
+pembaruan semua dependensi pada server produksi tanpa pengujian.
+
+\section{Informasi untuk Laporan Gangguan}
+
+Apabila masalah tidak dapat diselesaikan melalui langkah pemeriksaan
+di atas, gangguan perlu dilaporkan kepada pengelola atau pengembang
+aplikasi.
+
+Laporan harus memuat informasi yang cukup untuk membantu proses
+identifikasi masalah.
+
+Informasi yang perlu dicantumkan meliputi:
+
+\begin{enumerate}
+	\item Tanggal dan waktu ketika gangguan terjadi.
+	\item Halaman atau fitur yang mengalami masalah.
+	\item Peran akun yang digunakan, yaitu user, agent, atau admin.
+	\item Urutan tindakan sebelum gangguan terjadi.
+	\item Pesan kesalahan yang ditampilkan.
+	\item Hasil yang diharapkan dan hasil yang sebenarnya terjadi.
+	\item Langkah yang telah dilakukan untuk mencoba menyelesaikan
+	      masalah.
+\end{enumerate}
+
+Apabila diperlukan, lampirkan tangkapan layar yang tidak menampilkan
+informasi sensitif.
+
+Jangan menyertakan informasi berikut dalam laporan:
+
+\begin{itemize}
+	\item Password akun.
+	\item Password database.
+	\item Server Key atau Client Key Midtrans.
+	\item API Secret Cloudinary.
+	\item Token autentikasi atau informasi sesi.
+	\item Informasi pribadi pengguna yang tidak diperlukan.
+\end{itemize}
+
+\section{Tabel Ringkasan Penyelesaian Masalah}
+
+Tabel berikut merangkum beberapa masalah yang telah dijelaskan
+pada bab ini.
+
+\begin{longtable}{p{3.5cm}p{4.5cm}p{5cm}}
+	\toprule
+	\textbf{Masalah}                             &
+	\textbf{Pemeriksaan Awal}                    &
+	\textbf{Tindakan}                                     \\
+	\midrule
+	\endfirsthead
+
+	\toprule
+	\textbf{Masalah}                             &
+	\textbf{Pemeriksaan Awal}                    &
+	\textbf{Tindakan}                                     \\
+	\midrule
+	\endhead
+
+	Aplikasi tidak dapat dibuka                  &
+	Server web, jaringan, dan port               &
+	Jalankan server dan periksa konfigurasi akses.        \\
+
+	Gagal login                                  &
+	Username, akun, dan koneksi database         &
+	Periksa data akun dan proses autentikasi.             \\
+
+	Halaman tidak dapat diakses                  &
+	Peran dan sesi pengguna                      &
+	Periksa hak akses dan login kembali.                  \\
+
+	Produk tidak muncul                          &
+	Data pada tabel \texttt{product}             &
+	Periksa data produk dan proses pengambilan data.      \\
+
+	Gambar tidak tampil                          &
+	URL gambar dan Cloudinary                    &
+	Periksa aset dan konfigurasi layanan gambar.          \\
+
+	Checkout gagal                               &
+	Stok, keranjang, voucher, dan database       &
+	Periksa data transaksi sebelum mencoba kembali.       \\
+
+	Pembayaran tidak muncul                      &
+	Token pembayaran dan konfigurasi Midtrans    &
+	Periksa proses pembuatan token dan koneksi layanan.   \\
+
+	Status pembayaran tidak berubah              &
+	Notifikasi dan hasil transaksi Midtrans      &
+	Periksa \textit{webhook} serta verifikasi notifikasi. \\
+
+	Agent tidak dapat memproses pesanan          &
+	Relasi pesanan dan akun agent                &
+	Periksa data pesanan serta proses pembaruan status.   \\
+
+	Tiket tidak dapat digunakan                  &
+	Status tiket dan data pesan                  &
+	Periksa tabel \texttt{tickets} dan
+	\texttt{ticket\_messages}.                            \\
+
+	Reminder tidak muncul                        &
+	Data jadwal dan kondisi browser              &
+	Periksa tabel \texttt{reminder} dan JavaScript.       \\
+
+	Koneksi database gagal                       &
+	Layanan MySQL dan konfigurasi koneksi        &
+	Periksa \texttt{koneksi.php} dan akses database.      \\
+
+	Dependensi tidak ditemukan                   &
+	Direktori \texttt{vendor/} dan file Composer &
+	Jalankan \texttt{composer install}.                   \\
+
+	\bottomrule
+\end{longtable}
+
+\section{Penutup}
+
+Penyelesaian masalah merupakan bagian penting dalam pengelolaan
+aplikasi GalonKu. Setiap gangguan perlu diperiksa berdasarkan gejala,
+kemungkinan penyebab, dan komponen sistem yang berkaitan.
+
+Penanganan yang terstruktur membantu mengurangi risiko kesalahan
+perbaikan, terutama pada proses yang berkaitan dengan data pengguna,
+stok produk, transaksi, dan pembayaran.
+
+Apabila gangguan tidak dapat diselesaikan melalui pemeriksaan awal,
+pengelola perlu melakukan pemeriksaan teknis lebih lanjut atau
+melibatkan pengembang aplikasi. Setiap tindakan perbaikan juga
+perlu didokumentasikan agar dapat menjadi referensi untuk penanganan
+masalah berikutnya.
