@@ -1,253 +1,111 @@
-
 \chapter{Panduan Penggunaan Admin}
+
+Semua halaman di folder \texttt{admin/} memeriksa \texttt{\$\_SESSION['id\_role'] == 3}; akses lintas role diarahkan ke \texttt{login.php?pesan=akses\_ditolak}. Folder \texttt{admin/} hanya berisi empat file: \texttt{dashboard.php}, \texttt{datauser.php}, \texttt{pengajuan\_agent.php}, dan \texttt{logout.php}. Seluruh operasi admin (tambah, edit, hapus, setujui, tolak) terjadi dalam modal di halaman yang sama; tidak ada halaman form terpisah.
 
 \section{Login dan Dashboard}
 
-Admin harus menggunakan akun dengan role \texttt{admin} untuk mengakses halaman administrasi GalonKu.
+Form \texttt{login.php} dikirim ke \texttt{action/actionlogin.php}. Untuk role 3, aplikasi melakukan \texttt{session\_regenerate\_id(true)}, menyimpan \texttt{id\_user}, \texttt{username}, \texttt{id\_role}, lalu redirect ke \texttt{admin/dashboard.php?pesan=login\_berhasil} yang memicu modal sambutan.
 
-Untuk login, buka halaman aplikasi, masukkan username dan password, kemudian tekan tombol \textbf{Masuk Sekarang}. Setelah autentikasi berhasil, aplikasi mengarahkan admin ke \texttt{admin/dashboard.php}.
+\subsection{Statistik Dashboard}
 
-Akun admin menggunakan nilai \texttt{id\_role = 3}. Pengguna dengan role berbeda tidak dapat mengakses halaman administrasi.
+\texttt{admin/dashboard.php} menghitung empat angka. Semuanya adalah jumlah baris, bukan total pendapatan atau nilai transaksi:
 
-\subsection{Informasi Dashboard}
+\begin{itemize}
+	\item \textbf{Total Konsumen}: \texttt{SELECT COUNT(id\_user) FROM users WHERE id\_role = '1'}.
+	\item \textbf{Total Agent Depot}: \texttt{SELECT COUNT(id\_user) FROM users WHERE id\_role = '2'}.
+	\item \textbf{Total Transaksi}: \texttt{SELECT COUNT(id\_order) FROM orders}.
+	\item \textbf{Pengajuan Pending}: \texttt{SELECT COUNT(id\_request) FROM agent\_requests WHERE status = 'PENDING'}.
+\end{itemize}
 
-Dashboard menampilkan empat informasi statistik:
-
-\begin{table}[H]
-	\centering
-	\caption{Statistik dashboard admin}
-	\label{tab:dashboard-admin}
-	\begin{tabular}{|p{4cm}|p{9.5cm}|}
-		\hline
-		\textbf{Informasi} & \textbf{Sumber Data}                                                        \\
-		\hline
-		Total Konsumen     & Jumlah akun dengan role 1 pada tabel \texttt{users}.                        \\
-		\hline
-		Total Agent Depot  & Jumlah akun dengan role 2 pada tabel \texttt{users}.                        \\
-		\hline
-		Total Transaksi    & Jumlah data pada tabel \texttt{orders}.                                     \\
-		\hline
-		Pengajuan Pending  & Jumlah data berstatus \texttt{PENDING} pada tabel \texttt{agent\_requests}. \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Statistik tersebut menunjukkan jumlah data, bukan total pendapatan atau nilai transaksi.
-
-Dashboard menyediakan dua akses utama, yaitu \textbf{Kelola Pengguna} untuk mengelola akun dan \textbf{Tinjau Pengajuan Agent} untuk memeriksa permohonan pendaftaran depot.
+Kartu "Pengajuan Pending" adalah tautan ke \texttt{pengajuan\_agent.php}. Dua tombol di bawah ringkasan: \textbf{Kelola Pengguna} menuju \texttt{datauser.php}, \textbf{Tinjau Pengajuan Agent} menuju \texttt{pengajuan\_agent.php} dengan label jumlah pending bila lebih dari nol.
 
 \section{Pengelolaan Pengguna}
 
-Pilih menu \textbf{Kelola Pengguna} untuk melihat dan mengelola akun yang terdaftar pada GalonKu.
+\texttt{admin/datauser.php} menampilkan seluruh baris \texttt{users} dengan urutan \texttt{ORDER BY id\_role ASC, id\_user DESC}. Kolom yang ditampilkan: \texttt{id\_user}, \texttt{username}, \texttt{email}, \texttt{no\_hp}, \texttt{depot} (hanya bila \texttt{id\_role = 2}), dan badge role (\textit{Konsumen}/\textit{Agent Depot}/\textit{Administrator}).
 
-\subsection{Melihat Data Pengguna}
+\subsection{Tambah Pengguna}
 
-Halaman ini menampilkan informasi akun berupa:
+Tombol \textbf{Tambah Pengguna} membuka modal form dengan field: \texttt{username}, \texttt{password}, \texttt{no\_hp}, \texttt{email}, \texttt{address}, \texttt{depot}, \texttt{id\_role}. Tiga pilihan role di dropdown: 1 (Konsumen), 2 (Agent Depot), 3 (Administrator).
 
-\begin{itemize}
-	\item ID dan username.
-	\item Alamat email.
-	\item Nomor telepon.
-	\item Nama depot untuk akun agent.
-	\item Role pengguna.
-\end{itemize}
-
-GalonKu memiliki tiga jenis role:
-
-\begin{table}[H]
-	\centering
-	\caption{Jenis role pengguna}
-	\label{tab:role-pengguna-admin}
-	\begin{tabular}{|c|p{4cm}|p{8cm}|}
-		\hline
-		\textbf{ID} & \textbf{Role}  & \textbf{Fungsi}               \\
-		\hline
-		1           & \texttt{user}  & Pelanggan aplikasi.           \\
-		\hline
-		2           & \texttt{agent} & Pemilik atau pengelola depot. \\
-		\hline
-		3           & \texttt{admin} & Administrator aplikasi.       \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Daftar pengguna diurutkan berdasarkan role secara menaik, kemudian ID pengguna terbaru.
-
-\subsection{Menambahkan Pengguna}
-
-Untuk membuat akun baru melalui halaman administrasi:
+Handler pada \texttt{POST tambah\_user}:
 
 \begin{enumerate}
-	\item Buka halaman \textbf{Kelola Pengguna}.
-	\item Tekan tombol \textbf{Tambah Pengguna}.
-	\item Isi username, password, nomor HP, email, dan alamat.
-	\item Pilih role akun yang akan dibuat.
-	\item Isi nama depot apabila akun merupakan agent.
-	\item Tekan \textbf{Simpan Pengguna}.
+	\item Cek duplikat \texttt{username} atau \texttt{email} dengan \texttt{SELECT ... WHERE username = ? OR email = ?}. Jika ketemu, modal gagal tampil dengan pesan "Username atau Email sudah digunakan!".
+	\item Hash password via \texttt{password\_hash()}.
+	\item Insert ke \texttt{users}.
 \end{enumerate}
 
-Formulir menyediakan tiga pilihan role, yaitu konsumen, agent depot, dan administrator.
+Field \texttt{depot} tidak wajib diisi kecuali role 2. Akun yang dibuat langsung aktif (tidak perlu verifikasi email).
 
-Sebelum menyimpan, sistem memeriksa penggunaan username dan email. Password disimpan dalam bentuk hash menggunakan fungsi \texttt{password\_hash()}, bukan teks asli.
+\subsection{Edit Pengguna}
 
-Apabila proses berhasil, akun disimpan pada tabel \texttt{users}. Jika username atau email telah digunakan, aplikasi menampilkan pemberitahuan bahwa akun sudah terdaftar.
-
-\subsection{Mengubah Data dan Role}
-
-Pilih tombol \textbf{Edit} pada akun yang ingin diperbarui. Formulir menyediakan perubahan berikut:
+Tombol \textbf{Edit} pada baris membuka modal form yang sudah terisi. Handler pada \texttt{POST edit\_user}:
 
 \begin{itemize}
-	\item Username.
-	\item Password baru.
-	\item Nomor HP.
-	\item Email.
-	\item Alamat lengkap.
-	\item Role akses.
-	\item Nama depot.
+	\item Bila field \texttt{password} kosong, query \texttt{UPDATE} tidak menyentuh kolom \texttt{password}; hash lama dipertahankan.
+	\item Bila diisi, password di-hash ulang sebelum update.
+	\item Perubahan \texttt{id\_role} langsung berlaku di database. Session pengguna yang sedang aktif tidak berubah sampai pengguna login kembali; karena setiap halaman role memeriksa \texttt{\$\_SESSION['id\_role']} di baris atas file, session lama tetap membawa role lama sampai logout.
 \end{itemize}
 
-Ubah informasi yang diperlukan, kemudian tekan \textbf{Update Data}. Kolom password dapat dikosongkan apabila tidak ingin mengganti password.
+Perubahan role melalui \texttt{datauser.php} tidak melalui \texttt{agent\_requests}; tidak ada catatan \texttt{reviewed\_at} atau \texttt{reviewed\_by} yang tercipta.
 
-Perubahan role secara langsung akan memengaruhi hak akses akun setelah pengguna melakukan autentikasi kembali atau session diperbarui. Perubahan ini tidak melalui proses persetujuan pengajuan agent.
+\subsection{Hapus Pengguna}
 
-\subsection{Menghapus Pengguna}
-
-Tekan tombol \textbf{Hapus} pada akun yang dipilih, kemudian periksa username pada dialog konfirmasi. Tekan \textbf{Ya, Hapus} untuk melanjutkan.
-
-Proses penghapusan mencakup data berikut:
+Tombol \textbf{Hapus} pada baris membuka modal konfirmasi berisi username target. Handler pada \texttt{GET hapus=\{id\_user\}}:
 
 \begin{itemize}
-	\item Riwayat terkait pada tabel \texttt{history}.
-	\item Reminder terkait pada tabel \texttt{reminder}.
-	\item Transaksi yang berkaitan dengan akun pada tabel \texttt{orders} beserta detailnya.
-	\item Data akun pada tabel \texttt{users}.
+	\item Jika \texttt{id\_hapus == \$\_SESSION['id\_user']}, aplikasi menolak dengan alert "Anda tidak bisa menghapus akun Anda sendiri!" dan redirect kembali ke \texttt{datauser.php}.
+	\item Sebelum menghapus \texttt{users}, aplikasi menghapus baris terkait di \texttt{history}, \texttt{reminder}, dan \texttt{orders} (yang \texttt{id\_user} atau \texttt{id\_agent}-nya cocok). \texttt{order\_detail} ikut terhapus lewat \texttt{ON DELETE CASCADE} pada \texttt{order\_detail.id\_order}.
+	\item Baris \texttt{tickets} yang terhubung ke order juga terhapus lewat cascade \texttt{tickets.id\_order}; \texttt{ticket\_messages} ikut lewat \texttt{ticket\_messages.id\_ticket}.
+	\item Baris \texttt{agent\_requests} milik user ikut terhapus lewat \texttt{ON DELETE CASCADE} pada \texttt{agent\_requests.id\_user}.
 \end{itemize}
 
-Admin tidak dapat menghapus akun yang sedang digunakan untuk menjalankan session administrasi. Penghapusan akun bersifat permanen dan dapat memengaruhi data transaksi terkait.
+Penghapusan bersifat permanen dan tidak dapat di-undo dari antarmuka. Data \texttt{users} yang masih direferensikan oleh \texttt{history} atau \texttt{reminder} tidak bisa dihapus kalau query sebelumnya gagal; \texttt{history} dan \texttt{reminder} sendiri memiliki FK \texttt{RESTRICT} ke \texttt{users}.
 
-\section{Pengelolaan Pengajuan Agent}
+\section{Pengajuan Agent}
 
-Menu \textbf{Pengajuan Agent} digunakan untuk memeriksa permohonan pelanggan yang ingin menjadi pemilik atau penyedia produk depot.
+\texttt{admin/pengajuan\_agent.php} menampilkan \texttt{agent\_requests} yang di-JOIN dengan \texttt{users} untuk mendapat \texttt{username} dan \texttt{email}. Default filter adalah \texttt{PENDING}; filter dapat diubah lewat \texttt{?status=PENDING|APPROVED|REJECTED|ALL}.
 
-Pengajuan dikirim melalui halaman user dan disimpan dalam tabel \texttt{agent\_requests} dengan status awal \texttt{PENDING}.
+\subsection{Tab dan Hitungan}
 
-\subsection{Melihat Pengajuan}
+Empat tab di atas daftar: \textbf{Menunggu}, \textbf{Disetujui}, \textbf{Ditolak}, \textbf{Semua}. Angka di tiap tab dihitung dengan \texttt{SELECT status, COUNT(*) FROM agent\_requests GROUP BY status}; tab \textbf{Semua} adalah jumlah keseluruhan.
 
-Buka menu \textbf{Tinjau Pengajuan Agent} pada dashboard atau akses:
+Urutan hasil: \texttt{ORDER BY (r.status = 'PENDING') DESC, r.id\_request DESC}. Pengajuan \texttt{PENDING} selalu di atas; pengajuan terbaru di atas yang lebih lama.
 
-\begin{verbatim}
-admin/pengajuan_agent.php
-\end{verbatim}
+Tampilan berbeda per breakpoint: di layar \texttt{< lg} setiap pengajuan dirender sebagai kartu, di \texttt{lg} ke atas sebagai tabel. Isi kolom sama: pemohon (\texttt{username}, \texttt{email}), info depot (\texttt{nama\_depot}, \texttt{no\_hp}, \texttt{alamat\_depot}), \texttt{alasan}, \texttt{created\_at}, \texttt{catatan\_admin} bila ada, dan \texttt{reviewed\_at}.
 
-Informasi yang ditampilkan meliputi:
+\subsection{Setujui Pengajuan}
 
-\begin{itemize}
-	\item Username dan email pemohon.
-	\item Nama depot.
-	\item Nomor HP depot.
-	\item Alamat depot.
-	\item Alasan atau keterangan pengajuan.
-	\item Tanggal pengajuan.
-	\item Status dan catatan admin apabila tersedia.
-\end{itemize}
-
-\subsection{Filter Status Pengajuan}
-
-Halaman pengajuan menyediakan empat pilihan filter:
-
-\begin{table}[H]
-	\centering
-	\caption{Filter pengajuan agent}
-	\label{tab:filter-agent-admin}
-	\begin{tabular}{|p{4cm}|p{4cm}|p{8cm}|}
-		\hline
-		\textbf{Tab} & \textbf{Status}   & \textbf{Fungsi}                 \\
-		\hline
-		Menunggu     & \texttt{PENDING}  & Pengajuan yang belum diproses.  \\
-		\hline
-		Disetujui    & \texttt{APPROVED} & Pengajuan yang telah disetujui. \\
-		\hline
-		Ditolak      & \texttt{REJECTED} & Pengajuan yang telah ditolak.   \\
-		\hline
-		Semua        & \texttt{ALL}      & Seluruh pengajuan.              \\
-		\hline
-	\end{tabular}
-\end{table}
-
-Secara default, halaman menampilkan pengajuan berstatus \texttt{PENDING}. Setiap tab juga menampilkan jumlah pengajuan sesuai kategorinya.
-
-\subsection{Menyetujui Pengajuan}
-
-Untuk menyetujui permohonan:
+Tombol \textbf{Setujui} pada baris \texttt{PENDING} membuka modal yang menyebut username dan nama depot target. Handler pada \texttt{POST aksi\_request = approve} dengan \texttt{id\_request}:
 
 \begin{enumerate}
-	\item Pilih tab \textbf{Menunggu}.
-	\item Periksa identitas pemohon dan informasi depot.
-	\item Tekan tombol \textbf{Setujui}.
-	\item Periksa kembali dialog konfirmasi.
-	\item Tekan \textbf{Ya, Setujui}.
+	\item Ambil baris \texttt{agent\_requests} dengan \texttt{WHERE id\_request = ? AND status = 'PENDING' LIMIT 1}. Jika tidak ditemukan (sudah diproses admin lain atau status bukan \texttt{PENDING}), redirect kembali dengan pesan error.
+	\item \texttt{mysqli\_begin\_transaction()}.
+	\item \texttt{UPDATE agent\_requests SET status = 'APPROVED', catatan\_admin = ..., reviewed\_at = NOW(), reviewed\_by = \$admin\_id WHERE id\_request = ? AND status = 'PENDING'}.
+	\item \texttt{UPDATE users SET id\_role = 2, depot = ..., no\_hp = ..., address = ... WHERE id\_user = \$target\_user\_id}. Data depot, nomor HP, dan alamat pada \texttt{users} ditimpa dengan data dari pengajuan.
+	\item \texttt{mysqli\_commit()}.
 \end{enumerate}
 
-Apabila berhasil, aplikasi menjalankan proses berikut dalam satu transaksi database:
+Jika salah satu \texttt{UPDATE} gagal, blok \texttt{catch} menjalankan \texttt{mysqli\_rollback()} dan menampilkan pesan error. Setelah berhasil, pengguna yang bersangkutan tidak perlu login ulang untuk memakai role 2 di database; session lama tetap membawa role 1 sampai logout.
+
+\subsection{Tolak Pengajuan}
+
+Tombol \textbf{Tolak} membuka modal dengan textarea \textbf{Alasan Penolakan} (opsional). Handler pada \texttt{POST aksi\_request = reject}:
 
 \begin{itemize}
-	\item Mengubah status pengajuan menjadi \texttt{APPROVED}.
-	\item Mencatat waktu pemeriksaan pada \texttt{reviewed\_at}.
-	\item Menyimpan ID admin pada \texttt{reviewed\_by}.
-	\item Mengubah role akun menjadi \texttt{agent}.
-	\item Memperbarui nama depot, nomor HP, dan alamat akun.
+	\item \texttt{UPDATE agent\_requests SET status = 'REJECTED', catatan\_admin = ?, reviewed\_at = NOW(), reviewed\_by = ? WHERE id\_request = ? AND status = 'PENDING'}.
+	\item Jika textarea kosong, \texttt{catatan\_admin} diisi \texttt{NULL}.
+	\item \texttt{users} tidak diubah; role tetap 1.
 \end{itemize}
 
-Setelah persetujuan, pengguna tidak perlu membuat akun baru. Akun yang telah disetujui dapat menggunakan fasilitas agent setelah perubahan role dikenali oleh aplikasi.
+Penolakan tidak berada dalam blok transaksi karena hanya menyentuh satu tabel. Pengguna yang ditolak dapat mengirim pengajuan ulang lewat \texttt{user/daftar\_agent.php}; pengajuan baru masuk dengan status \texttt{PENDING} dan baris baru di \texttt{agent\_requests}.
 
-\subsection{Menolak Pengajuan}
+\subsection{Lihat Hasil Pemeriksaan}
 
-Untuk menolak permohonan:
+Tab \textbf{Disetujui} dan \textbf{Ditolak} menampilkan pengajuan yang sudah diproses. Setiap baris menampilkan \texttt{reviewed\_at} dan \texttt{catatan\_admin} (jika diisi). Baris \texttt{PENDING} setelah diproses hilang dari tab \textbf{Menunggu} karena filter query memakai \texttt{WHERE r.status = 'PENDING'}.
 
-\begin{enumerate}
-	\item Pilih tab \textbf{Menunggu}.
-	\item Periksa informasi pemohon dan depot.
-	\item Tekan tombol \textbf{Tolak}.
-	\item Masukkan alasan penolakan apabila diperlukan.
-	\item Tekan tombol \textbf{Tolak Pengajuan}.
-\end{enumerate}
-
-Kolom alasan penolakan bersifat opsional. Apabila diisi, keterangan disimpan pada kolom \texttt{catatan\_admin}.
-
-Setelah penolakan berhasil:
-
-\begin{itemize}
-	\item Status pengajuan berubah menjadi \texttt{REJECTED}.
-	\item Waktu pemeriksaan dan ID admin dicatat.
-	\item Catatan penolakan disimpan apabila tersedia.
-	\item Role pemohon tetap \texttt{user}.
-\end{itemize}
-
-Pengguna yang pengajuannya ditolak dapat memperbaiki informasi dan mengirimkan pengajuan baru melalui halaman user. Pengajuan baru akan diperiksa kembali dengan status awal \texttt{PENDING}.
-
-\subsection{Melihat Hasil Pemeriksaan}
-
-Pilih tab \textbf{Disetujui} atau \textbf{Ditolak} untuk melihat hasil pemeriksaan.
-
-Setiap pengajuan menyediakan informasi waktu pengajuan dan waktu pemeriksaan. Catatan admin juga dapat dilihat apabila tersedia.
-
-Pada pengajuan yang disetujui, informasi akun dan role pengguna telah diperbarui menjadi agent. Pada pengajuan yang ditolak, akun tetap berstatus user.
+Handler menolak idempotensi ganda: setiap aksi memeriksa \texttt{status = 'PENDING'} di \texttt{WHERE}; klik ganda pada tombol Setujui tidak akan memproses baris yang sama dua kali karena klik kedua menemukan baris sudah tidak \texttt{PENDING}.
 
 \section{Logout}
 
-Untuk mengakhiri sesi administrasi:
-
-\begin{enumerate}
-	\item Buka menu navigasi akun.
-	\item Pilih \textbf{Logout}.
-	\item Sistem menghapus variabel session dan mengakhiri sesi pengguna.
-	\item Aplikasi mengarahkan kembali ke halaman login.
-\end{enumerate}
-
-Proses logout dijalankan melalui file:
-
-\begin{verbatim}
-admin/logout.php
-\end{verbatim}
-
-Setelah logout, admin harus melakukan login kembali untuk mengakses halaman administrasi.
+\texttt{admin/logout.php} memanggil \texttt{session\_unset()}, \texttt{session\_destroy()}, lalu redirect ke \texttt{login.php}. Setelah logout, session tidak dapat dipakai ulang untuk mengakses halaman \texttt{admin/}.
