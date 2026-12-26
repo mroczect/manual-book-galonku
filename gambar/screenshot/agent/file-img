@@ -1,0 +1,27 @@
+gambar/screenshot/agent/
+├── 01-login.png
+├── 02-login-berhasil.png
+├── 03-dashboard.png
+├── 04-daftar-produk.png
+├── 05-tambah-produk.png
+├── 06-tambah-produk-berhasil.png
+├── 07-edit-produk.png
+├── 08-edit-produk-berhasil.png
+├── 09-hapus-produk.png
+├── 10-upload-gambar.png
+├── 11-pesanan-masuk.png
+├── 12-status-pesanan.png
+├── 13-update-status-berhasil.png
+├── 14-hapus-pesanan.png
+├── 15-riwayat-pesanan.png
+├── 16-hapus-riwayat.png
+├── 17-invoice.png
+├── 18-cetak-invoice.png
+├── 19-daftar-tiket.png
+├── 20-percakapan-tiket.png
+├── 21-balasan-tiket.png
+├── 22-konfirmasi-tutup-tiket.png
+├── 23-tiket-ditutup.png
+├── 24-profil-depot.png
+├── 25-edit-profil.png
+└── 26-logout.png
