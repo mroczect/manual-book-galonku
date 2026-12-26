@@ -2,76 +2,98 @@
 
 \section{Status Detail Pesanan}
 
-Kolom \texttt{order\_detail.status} memiliki enam nilai berikut.
+Status transaksi disimpan pada kolom \path{order_detail.status}. Terdapat enam status yang digunakan untuk menunjukkan kondisi pembayaran dan perkembangan pesanan.
 
 \begin{longtable}{p{5.2cm}p{8.1cm}}
-\toprule
-\textbf{Status} & \textbf{Makna} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Status} & \textbf{Makna} \\
-\midrule
-\endhead
-\texttt{MENUNGGU PEMBAYARAN} & Pembayaran belum terkonfirmasi atau masih menunggu penyelesaian. \\
-\texttt{MENUNGGU KONFIRMASI AGENT} & Pembayaran diterima dan menunggu tindak lanjut agent. \\
-\texttt{DIPROSES} & Pesanan sedang disiapkan agent. \\
-\texttt{PENGANTARAN} & Pesanan berada pada tahap pengantaran. \\
-\texttt{SELESAI} & Pemenuhan pesanan telah ditandai selesai. \\
-\texttt{GAGAL} & Pembayaran berakhir dengan kondisi deny, expire, atau cancel. \\
-\bottomrule
+	\toprule
+	\textbf{Status}                    & \textbf{Keterangan}                                                                     \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Status}                    & \textbf{Keterangan}                                                                     \\
+	\midrule
+	\endhead
+	\texttt{MENUNGGU PEMBAYARAN}       & Pembayaran belum selesai atau belum mendapatkan konfirmasi keberhasilan.                \\
+	\texttt{MENUNGGU KONFIRMASI AGENT} & Pembayaran telah diterima dan pesanan menunggu tindak lanjut agent.                     \\
+	\texttt{DIPROSES}                  & Agent mulai menyiapkan pesanan.                                                         \\
+	\texttt{PENGANTARAN}               & Pesanan sedang dalam proses pengantaran.                                                \\
+	\texttt{SELESAI}                   & Pesanan telah ditandai selesai oleh agent.                                              \\
+	\texttt{GAGAL}                     & Pembayaran berakhir dengan status \texttt{deny}, \texttt{expire}, atau \texttt{cancel}. \\
+	\bottomrule
 \end{longtable}
+
+Dari keenam status tersebut, tiga status pertama yang berkaitan dengan pembayaran dan konfirmasi digunakan sebelum proses pemenuhan pesanan. Sementara itu, \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} digunakan untuk mencatat perkembangan pesanan setelah pembayaran diterima.
 
 \section{Pemetaan Notifikasi Midtrans}
 
+GalonKu menggunakan Midtrans untuk memproses pembayaran. Perubahan status pembayaran diterima melalui endpoint webhook dan diterjemahkan ke dalam status yang digunakan oleh aplikasi.
+
+Pemetaan notifikasi Midtrans adalah sebagai berikut:
+
 \begin{longtable}{p{6cm}p{7.3cm}}
-\toprule
-\textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
-\midrule
-\endhead
-\texttt{capture} dengan \texttt{fraud\_status=accept} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
-\texttt{settlement} & \texttt{MENUNGGU KONFIRMASI AGENT} \\
-\texttt{capture} dengan \texttt{fraud\_status=challenge} & \texttt{MENUNGGU PEMBAYARAN} \\
-\texttt{pending} & \texttt{MENUNGGU PEMBAYARAN} \\
-\texttt{deny}, \texttt{expire}, atau \texttt{cancel} & \texttt{GAGAL} \\
-\bottomrule
+	\toprule
+	\textbf{Notifikasi Midtrans}                             & \textbf{Status GalonKu}            \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Notifikasi Midtrans}                             & \textbf{Status GalonKu}            \\
+	\midrule
+	\endhead
+	\texttt{capture} dengan \texttt{fraud\_status=accept}    & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+	\texttt{settlement}                                      & \texttt{MENUNGGU KONFIRMASI AGENT} \\
+	\texttt{capture} dengan \texttt{fraud\_status=challenge} & \texttt{MENUNGGU PEMBAYARAN}       \\
+	\texttt{pending}                                         & \texttt{MENUNGGU PEMBAYARAN}       \\
+	\texttt{deny}, \texttt{expire}, atau \texttt{cancel}     & \texttt{GAGAL}                     \\
+	\bottomrule
 \end{longtable}
 
-Notifikasi diproses melalui \texttt{action/midtrans\_webhook.php}. Status hanya boleh diperbarui setelah signature dan data transaksi diverifikasi.
+Notifikasi diterima melalui file \path{action/midtrans_webhook.php}. Sebelum memperbarui status pesanan, aplikasi memeriksa signature dan data transaksi yang dikirim oleh Midtrans. Pemeriksaan ini diperlukan agar perubahan status tidak dilakukan hanya berdasarkan data callback yang belum terverifikasi.
 
 \section{Alur Pemenuhan Pesanan}
 
+Setelah pembayaran berhasil, pesanan masuk ke status \texttt{MENUNGGU KONFIRMASI AGENT}. Agent kemudian menangani pesanan melalui tahapan pemenuhan yang tersedia di halaman pengelolaan pesanan.
+
+Urutan umum perubahan status dapat dilihat pada Gambar~\ref{fig:pemenuhan-pesanan}.
+
 \begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    state/.style={draw, rounded corners=3pt, fill=blue!6, align=center, text width=5.0cm, minimum height=0.72cm, font=\small},
-    flow/.style={-{Stealth[length=2mm]}, thick}
-]
-\node[state] (wait) {MENUNGGU KONFIRMASI AGENT};
-\node[state, below=0.8cm of wait] (process) {DIPROSES};
-\node[state, below=0.8cm of process] (delivery) {PENGANTARAN};
-\node[state, below=0.8cm of delivery] (done) {SELESAI};
-\draw[flow] (wait) -- node[right,font=\scriptsize]{agent} (process);
-\draw[flow] (process) -- node[right,font=\scriptsize]{agent} (delivery);
-\draw[flow] (delivery) -- node[right,font=\scriptsize]{agent} (done);
-\end{tikzpicture}
-\caption{Tahapan umum pemenuhan pesanan}
-\label{fig:pemenuhan-pesanan}
+	\centering
+	\begin{tikzpicture}[
+		state/.style={draw, rounded corners=3pt, fill=blue!6, align=center, text width=5.0cm, minimum height=0.72cm, font=\small},
+		flow/.style={-{Stealth[length=2mm]}, thick}
+		]
+		\node[state] (wait) {MENUNGGU KONFIRMASI AGENT};
+		\node[state, below=0.8cm of wait] (process) {DIPROSES};
+		\node[state, below=0.8cm of process] (delivery) {PENGANTARAN};
+		\node[state, below=0.8cm of delivery] (done) {SELESAI};
+
+		\draw[flow] (wait) -- node[right,font=\scriptsize]{Agent} (process);
+		\draw[flow] (process) -- node[right,font=\scriptsize]{Agent} (delivery);
+		\draw[flow] (delivery) -- node[right,font=\scriptsize]{Agent} (done);
+	\end{tikzpicture}
+	\caption{Tahapan pemenuhan pesanan}
+	\label{fig:pemenuhan-pesanan}
 \end{figure}
+
+Perubahan dari satu tahap ke tahap berikutnya dilakukan oleh agent melalui form pengelolaan pesanan. Ketiga status tersebut bukan hasil langsung dari notifikasi pembayaran Midtrans.
 
 \section{Batasan Perubahan Status}
 
+Perubahan status pesanan mengikuti beberapa ketentuan dalam implementasi aplikasi:
+
 \begin{itemize}
-    \item \texttt{GAGAL} berasal dari pemetaan hasil pembayaran Midtrans. User tidak dapat melanjutkan pembayaran pada detail yang sudah berstatus gagal; buat pesanan baru setelah memastikan transaksi sebelumnya.
-    \item Agent dapat memilih status pemenuhan melalui form pengelolaan pesanan. Implementasi tidak sepenuhnya memaksa urutan linear; agent dapat melompati tahap atau mengubah kembali status pemenuhan.
-    \item Status \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} merupakan status pemenuhan oleh agent, bukan hasil langsung dari notifikasi pembayaran.
-    \item Endpoint callback browser \texttt{action/update\_status\_midtrans.php} membatasi pembaruan pada \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
+	\item Status \texttt{GAGAL} berasal dari hasil pemrosesan pembayaran Midtrans. Detail pesanan yang sudah berstatus gagal tidak dapat digunakan kembali untuk melanjutkan pembayaran. User perlu membuat pesanan baru setelah memastikan kondisi transaksi sebelumnya.
+
+	\item Agent mengubah status pemenuhan melalui form pengelolaan pesanan. Aplikasi tidak sepenuhnya memaksa perubahan status mengikuti urutan yang berurutan. Agent dapat melewati tahap tertentu atau mengubah kembali status pemenuhan.
+
+	\item Status \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} diatur melalui proses pengelolaan pesanan oleh agent, bukan melalui webhook pembayaran.
+
+	\item Endpoint callback browser \path{action/update_status_midtrans.php} hanya mengizinkan pembaruan ke status \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
 \end{itemize}
+
+Dengan demikian, perubahan status pembayaran dan perubahan status pemenuhan pesanan ditangani melalui mekanisme yang berbeda.
 
 \section{Pembatalan Pesanan}
 
-User dapat membatalkan detail pesanan dengan status \texttt{GAGAL} atau \texttt{MENUNGGU PEMBAYARAN}. Implementasi menghapus data pesanan terkait dan menangani pengembalian stok. \texttt{DIBATALKAN} bukan nilai enum tersendiri pada database.
+User dapat membatalkan detail pesanan yang berstatus \texttt{GAGAL} atau \texttt{MENUNGGU PEMBAYARAN}. Saat proses pembatalan dijalankan, aplikasi menghapus data pesanan terkait dan menangani pengembalian stok produk.
+
+Pada struktur database, \texttt{DIBATALKAN} bukan merupakan nilai enum pada kolom \path{order_detail.status}. Pembatalan dilakukan melalui penghapusan data pesanan, bukan dengan mengubah status menjadi \texttt{DIBATALKAN}.

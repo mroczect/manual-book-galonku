@@ -2,14 +2,15 @@
 
 \section{Informasi Database}
 
-Database \path{db_toko} terdiri atas 11 tabel dengan storage engine InnoDB, character set \texttt{utf8mb4}, dan collation \path{utf8mb4_0900_ai_ci}. Kolom primary key menggunakan atribut \path{AUTO_INCREMENT}. Rincian berikut diringkas dari dump database yang dianalisis.
+Database \path{db_toko} berisi 11 tabel, storage engine InnoDB, character set \texttt{utf8mb4}, collation \path{utf8mb4_0900_ai_ci}. Semua primary key bertipe \texttt{int} dengan \path{AUTO_INCREMENT}. Rincian berikut diringkas dari dump database yang dianalisis.
 
 \section{Notasi}
 
 \begin{itemize}
-    \item \textbf{PK}: primary key; \textbf{FK}: foreign key; \textbf{AI}: \path{AUTO_INCREMENT}.
-    \item \textbf{Tidak}: kolom \texttt{NOT NULL}; \textbf{Ya}: kolom memperbolehkan \texttt{NULL}.
-    \item Tanda ``—'' menunjukkan tidak ada default eksplisit pada dump.
+	\item \textbf{PK}: primary key; \textbf{FK}: foreign key; \textbf{AI}: \path{AUTO_INCREMENT}.
+	\item Kolom \textbf{NULL}: \textbf{Ya} berarti kolom menerima \texttt{NULL}; \textbf{Tidak} berarti \texttt{NOT NULL}.
+	\item Kolom \textbf{Default}: nilai yang dipakai saat insert tidak menyebut kolom tersebut. Tanda ``—'' berarti tidak ada default tertulis. \textbf{NULL} berarti default eksplisit \texttt{NULL}.
+	\item Untuk kolom nullable dengan \texttt{DEFAULT CURRENT\_TIMESTAMP}, insert tanpa kolom tersebut akan memakai waktu saat insert; insert dengan nilai \texttt{NULL} eksplisit akan menyimpan \texttt{NULL}.
 \end{itemize}
 
 \section{Daftar Kolom}
@@ -17,119 +18,119 @@ Database \path{db_toko} terdiri atas 11 tabel dengan storage engine InnoDB, char
 \small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{p{2.7cm}p{3.1cm}p{1.3cm}p{2.4cm}p{4.0cm}}
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom} & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default} & \textbf{Keterangan} \\
-\midrule
-\endhead
-\multicolumn{5}{l}{\textbf{Tabel \texttt{role}}} \\
-\path{id_role} & int & Tidak & AI & PK peran. \\
-\path{name_role} & varchar(50) & Tidak & — & Nama peran. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{users}}} \\
-\path{id_user} & int & Tidak & AI & PK akun. \\
-\texttt{foto} & varchar(500) & Ya & NULL & URL atau lokasi foto profil. \\
-\path{foto_public_id} & varchar(255) & Ya & NULL & Public ID aset Cloudinary. \\
-\texttt{username} & varchar(50) & Tidak & — & Nama akun. \\
-\texttt{password} & varchar(255) & Tidak & — & Hash password. \\
-\path{no_hp} & varchar(255) & Tidak & — & Nomor telepon. \\
-\texttt{email} & varchar(100) & Ya & NULL & Alamat email. \\
-\texttt{address} & text & Ya & NULL & Alamat pengguna atau depot. \\
-\texttt{depot} & varchar(50) & Ya & NULL & Nama depot. \\
-\path{id_role} & int & Ya & NULL & FK ke \path{role.id_role}. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \path{agent_requests}}} \\
-\path{id_request} & int & Tidak & AI & PK pengajuan. \\
-\path{id_user} & int & Tidak & — & FK pengguna pengaju. \\
-\path{nama_depot} & varchar(100) & Tidak & — & Nama depot. \\
-\path{no_hp} & varchar(30) & Tidak & — & Nomor kontak depot. \\
-\path{alamat_depot} & text & Tidak & — & Alamat depot. \\
-\texttt{alasan} & text & Ya & NULL & Alasan pengajuan. \\
-\texttt{status} & enum & Tidak & PENDING & PENDING, APPROVED, atau REJECTED. \\
-\path{catatan_admin} & text & Ya & NULL & Catatan pemeriksaan admin. \\
-\path{created_at} & datetime & Tidak & \shortstack[l]{CURRENT\_\\TIMESTAMP} & Waktu pengajuan. \\
-\path{reviewed_at} & datetime & Ya & NULL & Waktu pemeriksaan. \\
-\path{reviewed_by} & int & Ya & NULL & ID admin; tanpa FK. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{product}}} \\
-\path{id_product} & int & Tidak & AI & PK produk. \\
-\path{id_agent} & int & Tidak & — & FK ke \path{users.id_user}. \\
-\texttt{img} & varchar(500) & Ya & NULL & URL atau lokasi gambar. \\
-\path{img_public_id} & varchar(255) & Ya & NULL & Public ID Cloudinary. \\
-\path{name_product} & varchar(100) & Tidak & — & Nama produk. \\
-\texttt{price} & decimal(10,2) & Tidak & — & Harga produk. \\
-\texttt{stock} & int & Tidak & — & Jumlah stok. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{orders}}} \\
-\path{id_order} & int & Tidak & AI & PK pesanan. \\
-\path{order_date} & datetime & Ya & \shortstack[l]{CURRENT\_\\TIMESTAMP} & Waktu pesanan. \\
-\path{total_price} & decimal(10,2) & Ya & NULL & Total akhir transaksi. \\
-\path{id_user} & int & Ya & NULL & FK pengguna. \\
-\path{id_agent} & int & Ya & NULL & ID agent; tanpa FK. \\
-\path{id_voucher} & int & Ya & NULL & FK voucher. \\
-\path{total_diskon} & decimal(10,2) & Ya & 0.00 & Total potongan. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \path{order_detail}}} \\
-\path{id_order_detail} & int & Tidak & AI & PK detail pesanan. \\
-\path{quantity_item} & int & Tidak & — & Jumlah produk. \\
-\texttt{status} & enum & Tidak & — & Enam status detail pesanan. \\
-\texttt{subtotal} & decimal(10,2) & Tidak & — & Subtotal sebelum diskon. \\
-\path{id_voucher} & int & Ya & NULL & FK voucher. \\
-\path{diskon_item} & decimal(10,2) & Ya & 0.00 & Alokasi diskon item. \\
-\path{id_order} & int & Ya & NULL & FK pesanan induk. \\
-\path{id_product} & int & Ya & NULL & FK produk. \\
-\path{snap_token} & varchar(255) & Ya & NULL & Token pembayaran Snap. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{vouchers}}} \\
-\path{id_voucher} & int & Tidak & AI & PK voucher. \\
-\path{kode_voucher} & varchar(50) & Tidak & — & Kode voucher unik. \\
-\texttt{judul} & varchar(100) & Ya & NULL & Judul voucher. \\
-\path{tipe_diskon} & enum & Tidak & NOMINAL & PERSEN atau NOMINAL. \\
-\path{nilai_diskon} & decimal(10,2) & Tidak & — & Nilai potongan. \\
-\path{minimal_belanja} & decimal(10,2) & Ya & 0.00 & Minimum belanja. \\
-\path{maksimal_diskon} & decimal(10,2) & Ya & NULL & Batas potongan. \\
-\path{berlaku_sampai} & date & Ya & NULL & Tanggal akhir voucher. \\
-\texttt{kuota} & int & Ya & NULL & Kuota voucher. \\
-\texttt{terpakai} & int & Ya & 0 & Jumlah penggunaan. \\
-\path{status_aktif} & tinyint(1) & Ya & 1 & Penanda aktif. \\
-\path{created_at} & datetime & Ya & \shortstack[l]{CURRENT\_\\TIMESTAMP} & Waktu pembuatan. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{reminder}}} \\
-\path{id_reminder} & int & Tidak & AI & PK pengingat. \\
-\texttt{date} & date & Tidak & — & Tanggal pengingat. \\
-\texttt{time} & time & Tidak & — & Waktu pengingat. \\
-\path{id_user} & int & Ya & NULL & FK pengguna. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{history}}} \\
-\path{id_history} & int & Tidak & AI & PK riwayat. \\
-\texttt{date} & date & Tidak & — & Tanggal catatan. \\
-\texttt{time} & time & Tidak & — & Waktu catatan. \\
-\path{id_user} & int & Ya & NULL & FK pengguna. \\
-\path{id_order} & int & Ya & NULL & FK pesanan. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \texttt{tickets}}} \\
-\path{id_ticket} & int & Tidak & AI & PK tiket. \\
-\path{ticket_token} & varchar(64) & Ya & NULL & Token akses percakapan. \\
-\path{id_order} & int & Ya & NULL & FK pesanan. \\
-\path{id_user} & int & Tidak & — & FK pengguna. \\
-\path{id_agent} & int & Ya & NULL & ID agent; tanpa FK. \\
-\texttt{subject} & varchar(150) & Tidak & — & Subjek tiket. \\
-\texttt{message} & text & Tidak & — & Pesan ringkas atau pesan awal. \\
-\texttt{status} & enum & Tidak & OPEN & OPEN, IN\_PROGRESS, atau CLOSED. \\
-\path{created_at} & datetime & Tidak & \shortstack[l]{CURRENT\_\\TIMESTAMP} & Waktu pembuatan. \\
-\path{updated_at} & datetime & Ya & NULL & Waktu pembaruan; berubah saat baris diperbarui. \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{Tabel \path{ticket_messages}}} \\
-\path{id_message} & int & Tidak & AI & PK pesan. \\
-\path{id_ticket} & int & Tidak & — & FK tiket. \\
-\path{sender_role} & enum & Tidak & — & USER atau AGENT. \\
-\path{sender_id} & int & Tidak & — & ID pengirim; tanpa FK. \\
-\texttt{message} & text & Tidak & — & Isi pesan. \\
-\path{created_at} & datetime & Tidak & \shortstack[l]{CURRENT\_\\TIMESTAMP} & Waktu pesan. \\
-\bottomrule
+	\toprule
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}         & \textbf{Keterangan}                                                                                                                                      \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Kolom}         & \textbf{Tipe Data} & \textbf{NULL} & \textbf{Default}         & \textbf{Keterangan}                                                                                                                                      \\
+	\midrule
+	\endhead
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{role}}}                                                                                                                                                                                                  \\
+	\path{id_role}         & int                & Tidak         & AI                       & PK peran.                                                                                                                                                \\
+	\path{name_role}       & varchar(50)        & Tidak         & —                        & Nama peran.                                                                                                                                              \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{users}}}                                                                                                                                                                                                 \\
+	\path{id_user}         & int                & Tidak         & AI                       & PK akun.                                                                                                                                                 \\
+	\texttt{foto}          & varchar(500)       & Ya            & NULL                     & URL foto profil di Cloudinary.                                                                                                                           \\
+	\path{foto_public_id}  & varchar(255)       & Ya            & NULL                     & Public ID aset Cloudinary.                                                                                                                               \\
+	\texttt{username}      & varchar(50)        & Tidak         & —                        & Nama akun.                                                                                                                                               \\
+	\texttt{password}      & varchar(255)       & Tidak         & —                        & Hash password (\texttt{password\_hash()}).                                                                                                               \\
+	\path{no_hp}           & varchar(255)       & Tidak         & —                        & Nomor telepon.                                                                                                                                           \\
+	\texttt{email}         & varchar(100)       & Ya            & NULL                     & Alamat email.                                                                                                                                            \\
+	\texttt{address}       & text               & Ya            & NULL                     & Alamat pengguna atau depot.                                                                                                                              \\
+	\texttt{depot}         & varchar(50)        & Ya            & NULL                     & Nama depot (diisi untuk agent).                                                                                                                          \\
+	\path{id_role}         & int                & Ya            & NULL                     & FK ke \path{role.id_role}.                                                                                                                               \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \path{agent_requests}}}                                                                                                                                                                                          \\
+	\path{id_request}      & int                & Tidak         & AI                       & PK pengajuan.                                                                                                                                            \\
+	\path{id_user}         & int                & Tidak         & —                        & FK pengguna pengaju.                                                                                                                                     \\
+	\path{nama_depot}      & varchar(100)       & Tidak         & —                        & Nama depot yang diajukan.                                                                                                                                \\
+	\path{no_hp}           & varchar(30)        & Tidak         & —                        & Nomor kontak depot.                                                                                                                                      \\
+	\path{alamat_depot}    & text               & Tidak         & —                        & Alamat depot.                                                                                                                                            \\
+	\texttt{alasan}        & text               & Ya            & NULL                     & Alasan pengajuan.                                                                                                                                        \\
+	\texttt{status}        & enum               & Tidak         & PENDING                  & \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}.                                                                                                  \\
+	\path{catatan_admin}   & text               & Ya            & NULL                     & Catatan pemeriksaan admin.                                                                                                                               \\
+	\path{created_at}      & datetime           & Tidak         & \shortstack[l]{CURRENT\_                                                                                                                                                            \\TIMESTAMP} & Waktu pengajuan. \\
+	\path{reviewed_at}     & datetime           & Ya            & NULL                     & Waktu pemeriksaan.                                                                                                                                       \\
+	\path{reviewed_by}     & int                & Ya            & NULL                     & Merujuk \path{users.id_user} (admin); tanpa FK.                                                                                                          \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{product}}}                                                                                                                                                                                               \\
+	\path{id_product}      & int                & Tidak         & AI                       & PK produk.                                                                                                                                               \\
+	\path{id_agent}        & int                & Tidak         & —                        & FK ke \path{users.id_user}.                                                                                                                              \\
+	\texttt{img}           & varchar(500)       & Ya            & NULL                     & URL gambar di Cloudinary.                                                                                                                                \\
+	\path{img_public_id}   & varchar(255)       & Ya            & NULL                     & Public ID Cloudinary.                                                                                                                                    \\
+	\path{name_product}    & varchar(100)       & Tidak         & —                        & Nama produk.                                                                                                                                             \\
+	\texttt{price}         & decimal(10,2)      & Tidak         & —                        & Harga produk.                                                                                                                                            \\
+	\texttt{stock}         & int                & Tidak         & —                        & Jumlah stok.                                                                                                                                             \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{orders}}}                                                                                                                                                                                                \\
+	\path{id_order}        & int                & Tidak         & AI                       & PK pesanan.                                                                                                                                              \\
+	\path{order_date}      & datetime           & Ya            & \shortstack[l]{CURRENT\_                                                                                                                                                            \\TIMESTAMP} & Waktu pesanan; otomatis bila tidak diisi. \\
+	\path{total_price}     & decimal(10,2)      & Ya            & NULL                     & Total akhir transaksi.                                                                                                                                   \\
+	\path{id_user}         & int                & Ya            & NULL                     & FK pengguna.                                                                                                                                             \\
+	\path{id_agent}        & int                & Ya            & NULL                     & Merujuk \path{users.id_user}; tanpa FK.                                                                                                                  \\
+	\path{id_voucher}      & int                & Ya            & NULL                     & FK voucher.                                                                                                                                              \\
+	\path{total_diskon}    & decimal(10,2)      & Ya            & 0.00                     & Total potongan.                                                                                                                                          \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \path{order_detail}}}                                                                                                                                                                                            \\
+	\path{id_order_detail} & int                & Tidak         & AI                       & PK detail pesanan.                                                                                                                                       \\
+	\path{quantity_item}   & int                & Tidak         & —                        & Jumlah produk.                                                                                                                                           \\
+	\texttt{status}        & enum               & Tidak         & —                        & Enam nilai: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, \texttt{GAGAL}. \\
+	\texttt{subtotal}      & decimal(10,2)      & Tidak         & —                        & Subtotal sebelum diskon.                                                                                                                                 \\
+	\path{id_voucher}      & int                & Ya            & NULL                     & FK voucher.                                                                                                                                              \\
+	\path{diskon_item}     & decimal(10,2)      & Ya            & 0.00                     & Alokasi diskon item.                                                                                                                                     \\
+	\path{id_order}        & int                & Ya            & NULL                     & FK pesanan induk.                                                                                                                                        \\
+	\path{id_product}      & int                & Ya            & NULL                     & FK produk.                                                                                                                                               \\
+	\path{snap_token}      & varchar(255)       & Ya            & NULL                     & Snap Token; pada implementasi disimpan di baris detail pertama.                                                                                          \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{vouchers}}}                                                                                                                                                                                              \\
+	\path{id_voucher}      & int                & Tidak         & AI                       & PK voucher.                                                                                                                                              \\
+	\path{kode_voucher}    & varchar(50)        & Tidak         & —                        & Kode unik (unique index).                                                                                                                                \\
+	\texttt{judul}         & varchar(100)       & Ya            & NULL                     & Judul voucher.                                                                                                                                           \\
+	\path{tipe_diskon}     & enum               & Tidak         & NOMINAL                  & \texttt{PERSEN} atau \texttt{NOMINAL}.                                                                                                                   \\
+	\path{nilai_diskon}    & decimal(10,2)      & Tidak         & —                        & Nilai potongan.                                                                                                                                          \\
+	\path{minimal_belanja} & decimal(10,2)      & Ya            & 0.00                     & Minimum belanja.                                                                                                                                         \\
+	\path{maksimal_diskon} & decimal(10,2)      & Ya            & NULL                     & Batas potongan; NULL berarti tanpa batas.                                                                                                                \\
+	\path{berlaku_sampai}  & date               & Ya            & NULL                     & Tanggal akhir voucher.                                                                                                                                   \\
+	\texttt{kuota}         & int                & Ya            & NULL                     & Kuota pemakaian; NULL berarti tanpa batas.                                                                                                               \\
+	\texttt{terpakai}      & int                & Ya            & 0                        & Jumlah penggunaan tercatat.                                                                                                                              \\
+	\path{status_aktif}    & tinyint(1)         & Ya            & 1                        & Penanda aktif.                                                                                                                                           \\
+	\path{created_at}      & datetime           & Ya            & \shortstack[l]{CURRENT\_                                                                                                                                                            \\TIMESTAMP} & Waktu pembuatan. \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{reminder}}}                                                                                                                                                                                              \\
+	\path{id_reminder}     & int                & Tidak         & AI                       & PK pengingat.                                                                                                                                            \\
+	\texttt{date}          & date               & Tidak         & —                        & Tanggal pengingat.                                                                                                                                       \\
+	\texttt{time}          & time               & Tidak         & —                        & Waktu pengingat.                                                                                                                                         \\
+	\path{id_user}         & int                & Ya            & NULL                     & FK pengguna.                                                                                                                                             \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{history}}}                                                                                                                                                                                               \\
+	\path{id_history}      & int                & Tidak         & AI                       & PK riwayat.                                                                                                                                              \\
+	\texttt{date}          & date               & Tidak         & —                        & Tanggal catatan.                                                                                                                                         \\
+	\texttt{time}          & time               & Tidak         & —                        & Waktu catatan.                                                                                                                                           \\
+	\path{id_user}         & int                & Ya            & NULL                     & FK pengguna.                                                                                                                                             \\
+	\path{id_order}        & int                & Ya            & NULL                     & FK pesanan.                                                                                                                                              \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \texttt{tickets}}}                                                                                                                                                                                               \\
+	\path{id_ticket}       & int                & Tidak         & AI                       & PK tiket.                                                                                                                                                \\
+	\path{ticket_token}    & varchar(64)        & Ya            & NULL                     & Token akses percakapan (unique index).                                                                                                                   \\
+	\path{id_order}        & int                & Ya            & NULL                     & FK pesanan.                                                                                                                                              \\
+	\path{id_user}         & int                & Tidak         & —                        & FK pengguna.                                                                                                                                             \\
+	\path{id_agent}        & int                & Ya            & NULL                     & Merujuk \path{users.id_user}; tanpa FK.                                                                                                                  \\
+	\texttt{subject}       & varchar(150)       & Tidak         & —                        & Subjek tiket.                                                                                                                                            \\
+	\texttt{message}       & text               & Tidak         & —                        & Pesan awal atau pesan ringkas.                                                                                                                           \\
+	\texttt{status}        & enum               & Tidak         & OPEN                     & \texttt{OPEN}, \texttt{IN\_PROGRESS}, \texttt{CLOSED}.                                                                                                   \\
+	\path{created_at}      & datetime           & Tidak         & \shortstack[l]{CURRENT\_                                                                                                                                                            \\TIMESTAMP} & Waktu pembuatan. \\
+	\path{updated_at}      & datetime           & Ya            & NULL                     & \texttt{ON UPDATE CURRENT\_TIMESTAMP}; berubah saat baris diperbarui.                                                                                    \\
+	\addlinespace
+	\multicolumn{5}{l}{\textbf{Tabel \path{ticket_messages}}}                                                                                                                                                                                         \\
+	\path{id_message}      & int                & Tidak         & AI                       & PK pesan.                                                                                                                                                \\
+	\path{id_ticket}       & int                & Tidak         & —                        & FK tiket.                                                                                                                                                \\
+	\path{sender_role}     & enum               & Tidak         & —                        & \texttt{USER} atau \texttt{AGENT}.                                                                                                                       \\
+	\path{sender_id}       & int                & Tidak         & —                        & Merujuk \path{users.id_user}; tanpa FK.                                                                                                                  \\
+	\texttt{message}       & text               & Tidak         & —                        & Isi pesan.                                                                                                                                               \\
+	\path{created_at}      & datetime           & Tidak         & \shortstack[l]{CURRENT\_                                                                                                                                                            \\TIMESTAMP} & Waktu pesan. \\
+	\bottomrule
 \end{longtable}
 \normalsize
 \setlength{\tabcolsep}{6pt}
@@ -138,70 +139,70 @@ Database \path{db_toko} terdiri atas 11 tabel dengan storage engine InnoDB, char
 
 \small
 \begin{longtable}{p{4.0cm}p{4.2cm}p{4.5cm}}
-\toprule
-\textbf{Kolom Anak} & \textbf{Kolom Induk} & \textbf{Aksi Referensial} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kolom Anak} & \textbf{Kolom Induk} & \textbf{Aksi Referensial} \\
-\midrule
-\endhead
-\path{users.id_role} & \path{role.id_role} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{agent_requests.id_user} & \path{users.id_user} & ON DELETE CASCADE. \\
-\path{product.id_agent} & \path{users.id_user} & ON DELETE CASCADE; ON UPDATE CASCADE. \\
-\path{orders.id_user} & \path{users.id_user} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{orders.id_voucher} & \path{vouchers.id_voucher} & ON DELETE SET NULL; ON UPDATE CASCADE. \\
-\path{order_detail.id_order} & \path{orders.id_order} & Dua constraint ditemukan: satu CASCADE dan satu default. \\
-\path{order_detail.id_product} & \path{product.id_product} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{order_detail.id_voucher} & \path{vouchers.id_voucher} & ON DELETE SET NULL; ON UPDATE CASCADE. \\
-\path{history.id_user} & \path{users.id_user} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{history.id_order} & \path{orders.id_order} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{reminder.id_user} & \path{users.id_user} & \shortstack[l]{Default\\(RESTRICT /\\NO ACTION)}. \\
-\path{tickets.id_user} & \path{users.id_user} & ON DELETE CASCADE; ON UPDATE CASCADE. \\
-\path{tickets.id_order} & \path{orders.id_order} & ON DELETE CASCADE. \\
-\path{ticket_messages.id_ticket} & \path{tickets.id_ticket} & ON DELETE CASCADE; ON UPDATE CASCADE. \\
-\bottomrule
+	\toprule
+	\textbf{Kolom Anak}              & \textbf{Kolom Induk}       & \textbf{Aksi Referensial}                                                                           \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Kolom Anak}              & \textbf{Kolom Induk}       & \textbf{Aksi Referensial}                                                                           \\
+	\midrule
+	\endhead
+	\path{users.id_role}             & \path{role.id_role}        & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{agent_requests.id_user}    & \path{users.id_user}       & ON DELETE CASCADE.                                                                                  \\
+	\path{product.id_agent}          & \path{users.id_user}       & ON DELETE CASCADE; ON UPDATE CASCADE.                                                               \\
+	\path{orders.id_user}            & \path{users.id_user}       & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{orders.id_voucher}         & \path{vouchers.id_voucher} & ON DELETE SET NULL; ON UPDATE CASCADE.                                                              \\
+	\path{order_detail.id_order}     & \path{orders.id_order}     & Dua constraint: \texttt{fk\_detail\_order} (CASCADE) dan \texttt{order\_detail\_ibfk\_1} (default). \\
+	\path{order_detail.id_product}   & \path{product.id_product}  & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{order_detail.id_voucher}   & \path{vouchers.id_voucher} & ON DELETE SET NULL; ON UPDATE CASCADE.                                                              \\
+	\path{history.id_user}           & \path{users.id_user}       & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{history.id_order}          & \path{orders.id_order}     & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{reminder.id_user}          & \path{users.id_user}       & \shortstack[l]{Default                                                                              \\(RESTRICT /\\NO ACTION)}. \\
+	\path{tickets.id_user}           & \path{users.id_user}       & ON DELETE CASCADE; ON UPDATE CASCADE.                                                               \\
+	\path{tickets.id_order}          & \path{orders.id_order}     & ON DELETE CASCADE.                                                                                  \\
+	\path{ticket_messages.id_ticket} & \path{tickets.id_ticket}   & ON DELETE CASCADE; ON UPDATE CASCADE.                                                               \\
+	\bottomrule
 \end{longtable}
 \normalsize
 
-Kolom berikut tidak memiliki foreign key pada dump:
+Kolom berikut tidak memiliki foreign key pada dump dan integritasnya bergantung pada validasi aplikasi:
+
 \begin{itemize}
-    \item \path{orders.id_agent} dan \path{tickets.id_agent}.
-    \item \path{ticket_messages.sender_id}.
-    \item \path{agent_requests.reviewed_by}.
+	\item \path{orders.id_agent} dan \path{tickets.id_agent} (merujuk \path{users.id_user}).
+	\item \path{ticket_messages.sender_id} (merujuk \path{users.id_user}).
+	\item \path{agent_requests.reviewed_by} (merujuk \path{users.id_user}).
 \end{itemize}
-Integritas nilai tersebut bergantung pada validasi aplikasi.
 
 \section{Indeks dan Keunikan Data}
 
 \small
 \begin{longtable}{p{3.6cm}p{4.3cm}p{5.0cm}}
-\toprule
-\textbf{Tabel} & \textbf{Indeks} & \textbf{Kolom / Jenis} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Tabel} & \textbf{Indeks} & \textbf{Kolom / Jenis} \\
-\midrule
-\endhead
-\path{agent_requests} & \path{idx_user_status} & \path{id_user, status}; non-unik. \\
-\path{agent_requests} & \path{idx_status} & \texttt{status}; non-unik. \\
-\texttt{history} & Indeks relasi & \path{id_user}, \path{id_order}; non-unik. \\
-\texttt{orders} & Indeks relasi & \path{id_user}, \path{id_agent}, \path{id_voucher}; non-unik. \\
-\path{order_detail} & Indeks relasi & \path{id_order}, \path{id_product}, \path{id_voucher}; non-unik. \\
-\texttt{product} & Indeks relasi & \path{id_agent}; non-unik. \\
-\texttt{reminder} & Indeks relasi & \path{id_user}; non-unik. \\
-\texttt{tickets} & \path{idx_ticket_token} & \path{ticket_token}; UNIQUE. \\
-\texttt{tickets} & Indeks relasi & \path{id_order}, \path{id_user}; non-unik. \\
-\path{ticket_messages} & Indeks relasi & \path{id_ticket}; non-unik. \\
-\texttt{users} & Indeks relasi & \path{id_role}; non-unik. \\
-\texttt{vouchers} & Indeks kode voucher & \path{kode_voucher}; UNIQUE. \\
-\bottomrule
+	\toprule
+	\textbf{Tabel}         & \textbf{Indeks}         & \textbf{Kolom / Jenis}                                           \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Tabel}         & \textbf{Indeks}         & \textbf{Kolom / Jenis}                                           \\
+	\midrule
+	\endhead
+	\path{agent_requests}  & \path{idx_user_status}  & \path{id_user, status}; non-unik.                                \\
+	\path{agent_requests}  & \path{idx_status}       & \texttt{status}; non-unik.                                       \\
+	\texttt{history}       & Indeks relasi           & \path{id_user}, \path{id_order}; non-unik.                       \\
+	\texttt{orders}        & Indeks relasi           & \path{id_user}, \path{id_agent}, \path{id_voucher}; non-unik.    \\
+	\path{order_detail}    & Indeks relasi           & \path{id_order}, \path{id_product}, \path{id_voucher}; non-unik. \\
+	\texttt{product}       & Indeks relasi           & \path{id_agent}; non-unik.                                       \\
+	\texttt{reminder}      & Indeks relasi           & \path{id_user}; non-unik.                                        \\
+	\texttt{tickets}       & \path{idx_ticket_token} & \path{ticket_token}; UNIQUE.                                     \\
+	\texttt{tickets}       & Indeks relasi           & \path{id_order}, \path{id_user}; non-unik.                       \\
+	\path{ticket_messages} & Indeks relasi           & \path{id_ticket}; non-unik.                                      \\
+	\texttt{users}         & Indeks relasi           & \path{id_role}; non-unik.                                        \\
+	\texttt{vouchers}      & Indeks kode voucher     & \path{kode_voucher}; UNIQUE.                                     \\
+	\bottomrule
 \end{longtable}
 \normalsize
 
 \section{Catatan Implementasi}
 
-Keranjang disimpan pada sesi PHP melalui \path{\$_SESSION['keranjang']}, bukan tabel khusus. Token Midtrans disimpan pada \path{order_detail.snap_token}, yaitu pada baris detail pertama pesanan. Halaman riwayat user dan agent yang diperiksa menyusun data dari \path{orders}, \path{order_detail}, dan \path{product}; tidak ditemukan penulisan ke tabel \texttt{history} pada alur tersebut.
+Keranjang disimpan pada sesi PHP melalui \path{\$_SESSION['keranjang']}, bukan tabel khusus. Token Midtrans disimpan pada \path{order_detail.snap_token} di baris detail pertama pesanan. Halaman riwayat user dan agent menyusun data dari \path{orders}, \path{order_detail}, dan \path{product}; tidak ditemukan penulisan ke tabel \texttt{history} pada alur tersebut.
 
-Proses checkout memvalidasi status, masa berlaku, minimal belanja, dan kuota voucher, lalu memperbarui penggunaan voucher ketika transaksi menggunakan voucher. Nilai penghitung \path{AUTO_INCREMENT} dapat berubah seiring penambahan dan penghapusan data sehingga tidak dijadikan identitas tetap dalam kamus data.
+Checkout memeriksa status aktif, masa berlaku, dan minimal belanja voucher. Kolom \path{kuota} dan \path{terpakai} tersedia untuk pencatatan pemakaian; penerapan kuota pada checkout perlu diverifikasi di kode sebelum diandalkan. Nilai penghitung \path{AUTO_INCREMENT} berubah seiring penambahan dan penghapusan data sehingga tidak dijadikan identitas tetap dalam kamus data.

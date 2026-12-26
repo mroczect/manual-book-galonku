@@ -2,53 +2,66 @@
 
 \section{Alur Pengajuan}
 
-User yang telah login mengajukan perubahan role menjadi agent melalui halaman \path{user/daftar_agent.php}. Data pengajuan disimpan pada tabel \path{agent_requests} dengan status awal \texttt{PENDING}.
+User yang sudah memiliki akun dapat mengajukan perubahan role menjadi agent melalui halaman \path{user/daftar_agent.php}. Pada halaman tersebut, user mengisi data depot dan mengirimkan pengajuan untuk diperiksa oleh admin.
+
+Setelah formulir dikirim, aplikasi melakukan validasi terhadap data yang dimasukkan. Pengajuan kemudian disimpan ke tabel \path{agent_requests} dengan status \texttt{PENDING}. Selama pengajuan masih menunggu pemeriksaan, user tidak dapat membuat pengajuan aktif lainnya.
 
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{
-\begin{tikzpicture}[
-    proc/.style={draw, rounded corners=3pt, fill=blue!5, align=center, text width=7.2cm, minimum height=0.72cm, font=\small},
-    result/.style={draw, rounded corners=3pt, fill=green!7, align=center, text width=5.3cm, minimum height=0.9cm, font=\small},
-    reject/.style={draw, rounded corners=3pt, fill=yellow!12, align=center, text width=5.3cm, minimum height=0.9cm, font=\small},
-    flow/.style={-{Stealth[length=2mm]}, thick}
-]
-\node[proc] (form) {User mengisi nama depot, nomor HP, alamat, dan alasan};
-\node[proc, below=0.7cm of form] (validate) {Validasi data dan pemeriksaan pengajuan PENDING};
-\node[proc, below=0.7cm of validate] (save) {Simpan pengajuan dengan status PENDING};
-\node[proc, below=0.7cm of save] (review) {Admin memeriksa pengajuan};
-\node[result, below left=1.0cm and 0.5cm of review] (approve) {APPROVED\\Role menjadi 2 dan data depot diperbarui};
-\node[reject, below right=1.0cm and 0.5cm of review] (reject) {REJECTED\\Status dan catatan admin disimpan};
-\draw[flow] (form) -- (validate);
-\draw[flow] (validate) -- (save);
-\draw[flow] (save) -- (review);
-\draw[flow] (review) -- node[above left,font=\scriptsize]{Disetujui} (approve);
-\draw[flow] (review) -- node[above right,font=\scriptsize]{Ditolak} (reject);
-\end{tikzpicture}
-}
-\caption{Alur pengajuan agent}
-\label{fig:pengajuan-agent}
+	\centering
+	\resizebox{\textwidth}{!}{
+		\begin{tikzpicture}[
+			proc/.style={draw, rounded corners=3pt, fill=blue!5, align=center, text width=7.2cm, minimum height=0.72cm, font=\small},
+			result/.style={draw, rounded corners=3pt, fill=green!7, align=center, text width=5.3cm, minimum height=0.9cm, font=\small},
+			reject/.style={draw, rounded corners=3pt, fill=yellow!12, align=center, text width=5.3cm, minimum height=0.9cm, font=\small},
+			flow/.style={-{Stealth[length=2mm]}, thick}
+			]
+			\node[proc] (form) {User mengisi nama depot, nomor HP, alamat, dan alasan};
+			\node[proc, below=0.7cm of form] (validate) {Validasi data dan pemeriksaan pengajuan PENDING};
+			\node[proc, below=0.7cm of validate] (save) {Simpan pengajuan dengan status PENDING};
+			\node[proc, below=0.7cm of save] (review) {Admin memeriksa pengajuan};
+			\node[result, below left=1.0cm and 0.5cm of review] (approve) {APPROVED\\Role menjadi 2 dan data depot diperbarui};
+			\node[reject, below right=1.0cm and 0.5cm of review] (reject) {REJECTED\\Status dan catatan admin disimpan};
+			\draw[flow] (form) -- (validate);
+			\draw[flow] (validate) -- (save);
+			\draw[flow] (save) -- (review);
+			\draw[flow] (review) -- node[above left,font=\scriptsize]{Disetujui} (approve);
+			\draw[flow] (review) -- node[above right,font=\scriptsize]{Ditolak} (reject);
+		\end{tikzpicture}
+	}
+	\caption{Alur pengajuan agent}
+	\label{fig:pengajuan-agent}
 \end{figure}
 
 \section{Validasi dan Data Pengajuan}
 
-Ketentuan pengajuan:
+Sebelum pengajuan disimpan, aplikasi memeriksa beberapa ketentuan berikut:
+
 \begin{itemize}
-    \item Nama depot, nomor HP, dan alamat wajib diisi; alasan bersifat opsional.
-    \item Panjang data harus sesuai batas kolom database, antara lain nama depot 100 karakter dan nomor HP 30 karakter.
-    \item Pengguna dengan pengajuan berstatus \texttt{PENDING} tidak dapat mengirim pengajuan aktif lainnya.
-    \item Pengajuan yang berstatus \texttt{REJECTED} dapat diajukan kembali.
-    \item Kolom \path{catatan_admin} bersifat opsional.
+	\item Nama depot, nomor HP, dan alamat wajib diisi. Alasan pengajuan boleh dikosongkan.
+	\item Panjang setiap data harus sesuai dengan batas kolom database. Nama depot dibatasi hingga 100 karakter, sedangkan nomor HP hingga 30 karakter.
+	\item User yang masih memiliki pengajuan berstatus \texttt{PENDING} tidak dapat mengirim pengajuan aktif lainnya.
+	\item Pengajuan berstatus \texttt{REJECTED} dapat diajukan kembali.
+	\item Catatan dari admin pada kolom \path{catatan_admin} bersifat opsional.
 \end{itemize}
 
-Data disimpan pada \path{agent_requests}, meliputi \path{id_user}, \path{nama_depot}, \path{no_hp}, \path{alamat_depot}, \path{alasan}, \path{status}, \path{catatan_admin}, \path{reviewed_at}, dan \path{reviewed_by}.
+Seluruh data pengajuan dicatat dalam tabel \path{agent_requests}. Kolom yang digunakan meliputi \path{id_user}, \path{nama_depot}, \path{no_hp}, \path{alamat_depot}, \path{alasan}, \path{status}, \path{catatan_admin}, \path{reviewed_at}, dan \path{reviewed_by}.
+
+Kolom-kolom tersebut menyimpan identitas user, informasi depot, alasan pengajuan, status pemeriksaan, serta informasi admin yang menangani pengajuan.
 
 \section{Keputusan Admin}
 
-Jika disetujui, aplikasi memperbarui status pengajuan dan data user dalam satu transaksi database. Role user diubah menjadi ID 2, sedangkan nama depot, nomor HP, dan alamat diperbarui dari data pengajuan. Jika transaksi gagal, perubahan dibatalkan.
+Setelah pengajuan masuk, admin dapat menyetujui atau menolaknya.
 
-Jika ditolak, aplikasi menyimpan status \texttt{REJECTED}, waktu pemeriksaan, ID admin, dan catatan apabila diberikan. Proses pengajuan tidak mengirim notifikasi email; hasilnya diperiksa melalui halaman aplikasi.
+Pada pengajuan yang disetujui, aplikasi memperbarui data pengajuan dan data user menggunakan satu transaksi database. Status pengajuan diubah menjadi \texttt{APPROVED}, role user diubah menjadi ID 2, kemudian nama depot, nomor HP, dan alamat diperbarui berdasarkan data yang diajukan.
+
+Ketiga perubahan tersebut dilakukan dalam transaksi yang sama. Apabila terjadi kegagalan selama proses, transaksi dibatalkan sehingga perubahan tidak diterapkan sebagian.
+
+Untuk pengajuan yang ditolak, aplikasi menyimpan status \texttt{REJECTED}, waktu pemeriksaan, dan ID admin yang melakukan pemeriksaan. Admin juga dapat mengisi catatan penolakan, tetapi kolom tersebut tidak wajib diisi.
+
+Proses persetujuan maupun penolakan tidak mengirimkan notifikasi email. User dapat melihat hasil pemeriksaan melalui halaman aplikasi.
 
 \section{Registrasi Depot Langsung}
 
-Jalur \texttt{registerdepot.php} dan \texttt{action/actionregisterdepot.php} membuat akun agent secara langsung tanpa melalui tabel \path{agent_requests} dan tanpa proses persetujuan admin. Jalur ini merupakan mekanisme registrasi terpisah, bukan tahap lain dari pengajuan agent.
+Selain melalui pengajuan agent, aplikasi menyediakan jalur registrasi langsung melalui \path{registerdepot.php} dan \path{action/actionregisterdepot.php}.
+
+Jalur ini membuat akun agent tanpa menyimpan pengajuan ke tabel \path{agent_requests} dan tanpa menunggu persetujuan admin. Dengan demikian, registrasi depot langsung merupakan proses tersendiri dan tidak termasuk dalam alur pengajuan agent.

@@ -2,181 +2,416 @@
 
 \section{Identitas Teknologi}
 
-GalonKu berjalan di atas PHP prosedural tanpa framework MVC dan tanpa build tool frontend. Setiap halaman dirender oleh skrip PHP di folder peran (\texttt{user/}, \texttt{agent/}, \texttt{admin/}) dan dilindungi pemeriksaan \texttt{\$\_SESSION['id\_role']} di baris atas file.
+GalonKu dikembangkan menggunakan PHP prosedural tanpa framework MVC maupun router khusus. Setiap halaman diakses melalui file PHP secara langsung. Halaman pada folder \path{user/}, \path{agent/}, dan \path{admin/} melakukan pemeriksaan session berdasarkan nilai \path{id_role} sebelum memberikan akses kepada pengguna.
+
+Aplikasi tidak menggunakan Node.js atau proses build khusus untuk frontend. CSS dan beberapa library JavaScript dimuat melalui CDN, sedangkan pemrosesan data dan komunikasi dengan database dilakukan oleh PHP.
+
+Spesifikasi teknologi yang digunakan dapat dilihat pada Tabel~\ref{tab:spesifikasi-teknis}.
 
 \begin{longtable}{|p{4.2cm}|p{9.3cm}|}
-	\caption{Spesifikasi teknis GalonKu}
-	\label{tab:spesifikasi-teknis}                                                                             \\
-	\hline
-	\textbf{Komponen}      & \textbf{Teknologi dan sumber penentuan}                                           \\
-	\hline
-	\endfirsthead
-	\hline
-	\textbf{Komponen}      & \textbf{Teknologi dan sumber penentuan}                                           \\
-	\hline
-	\endhead
-	Backend                & PHP prosedural; tidak ada framework, tidak ada router.                            \\
-	\hline
-	PHP minimum            & 8.0 (kode memakai \texttt{str\_contains}, \texttt{mb\_strlen}).                   \\
-	\hline
-	PHP pada metadata dump & 8.4.25.                                                                           \\
-	\hline
-	DBMS                   & MySQL 8.0.30 (metadata dump); driver MySQLi.                                      \\
-	\hline
-	Storage engine         & InnoDB; character set \texttt{utf8mb4}; collation \texttt{utf8mb4\_0900\_ai\_ci}. \\
-	\hline
-	Dependency manager     & Composer; Midtrans PHP SDK 2.6.2 (\texttt{composer.lock}).                        \\
-	\hline
-	Pembayaran             & Midtrans Snap: SDK server + Snap.js di browser.                                   \\
-	\hline
-	Media                  & Cloudinary via helper cURL kustom di \texttt{media\_helper.php}.                  \\
-	\hline
-	Sesi                   & PHP Session untuk login dan keranjang (\texttt{\$\_SESSION['keranjang']}).        \\
-	\hline
-	Frontend               & Tailwind CSS via CDN, Font Awesome 6.4.0 via CDN, Google Fonts Plus Jakarta Sans. \\
-	\hline
-	JavaScript eksternal   & Midtrans Snap.js untuk antarmuka pembayaran.                                      \\
-	\hline
+    \caption{Spesifikasi teknis GalonKu}
+    \label{tab:spesifikasi-teknis}\\
+    \hline
+    \textbf{Komponen} & \textbf{Teknologi dan Keterangan} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Komponen} & \textbf{Teknologi dan Keterangan} \\
+    \hline
+    \endhead
+
+    Backend &
+    PHP prosedural. Tidak menggunakan framework MVC atau router khusus. \\
+    \hline
+
+    Versi PHP minimum &
+    PHP 8.0. Kebutuhan ini mengikuti penggunaan fungsi \texttt{str\_contains()}. Fungsi \texttt{mb\_strlen()} juga digunakan dan memerlukan ekstensi \texttt{mbstring}. \\
+    \hline
+
+    Versi PHP pada metadata ekspor &
+    PHP 8.4.25. Nilai ini berasal dari metadata dump dan bukan hasil pemeriksaan versi PHP pada server deployment. \\
+    \hline
+
+    DBMS &
+    MySQL 8.0.30 berdasarkan informasi versi server pada dump database. Aplikasi menggunakan driver MySQLi. \\
+    \hline
+
+    Storage engine &
+    InnoDB dengan character set \texttt{utf8mb4} dan collation \texttt{utf8mb4\_0900\_ai\_ci}. \\
+    \hline
+
+    Dependency manager &
+    Composer. Midtrans PHP SDK versi 2.6.2 berdasarkan \texttt{composer.lock}. \\
+    \hline
+
+    Pembayaran &
+    Midtrans Snap melalui PHP SDK pada sisi server dan Snap.js pada browser. \\
+    \hline
+
+    Penyimpanan media &
+    Cloudinary melalui helper berbasis cURL pada \path{media_helper.php}. \\
+    \hline
+
+    Manajemen sesi &
+    PHP Session untuk identitas login dan keranjang belanja. Keranjang disimpan pada \texttt{\$\_SESSION['keranjang']}. \\
+    \hline
+
+    Frontend &
+    Tailwind CSS melalui CDN, Font Awesome 6.4.0 melalui CDN, dan Google Fonts Plus Jakarta Sans. \\
+    \hline
+
+    JavaScript eksternal &
+    Midtrans Snap.js untuk menampilkan antarmuka pembayaran. \\
+    \hline
 \end{longtable}
 
-Versi PHP dan MySQL mengacu pada metadata dump, versi Midtrans SDK pada \texttt{composer.lock}; keduanya bukan hasil pemeriksaan server aktif. Tidak ada Node.js, bundler, atau proses build frontend.
+Versi PHP 8.4.25 dan MySQL 8.0.30 merupakan informasi yang tercantum dalam metadata dump. Keduanya tidak dapat digunakan sebagai bukti bahwa server yang menjalankan aplikasi menggunakan versi yang sama.
+
+Versi Midtrans PHP SDK mengacu pada \texttt{composer.lock}. Folder \path{vendor/} sudah disertakan dalam arsip aplikasi sehingga Composer tidak harus dijalankan setiap kali aplikasi digunakan.
 
 \section{Arsitektur Teknis}
 
-Browser memuat halaman dari web server. Setiap permintaan diproses PHP, yang membaca atau menulis MySQL \texttt{db\_toko} dan memanggil Midtrans atau Cloudinary melalui HTTP outbound. Midtrans juga mengirim notifikasi server-ke-server (\textit{webhook}) ke URL publik aplikasi.
+Aplikasi berjalan dengan model client-server. Browser mengirimkan permintaan halaman ke web server, kemudian PHP memproses permintaan tersebut. Apabila diperlukan, PHP membaca atau memperbarui data di MySQL dan menghubungi layanan eksternal melalui koneksi HTTP.
+
+Komunikasi dengan layanan eksternal dilakukan dari sisi server, kecuali pemuatan library Snap.js yang dilakukan oleh browser. Midtrans juga mengirimkan notifikasi pembayaran secara langsung ke endpoint webhook pada aplikasi.
+
+Pembagian komponen dan hubungan komunikasinya ditunjukkan pada Gambar~\ref{fig:arsitektur-teknis}.
 
 \begin{figure}[H]
-	\centering
-	\begin{tikzpicture}[
-		node distance=0.55cm,
-		block/.style={draw, rounded corners=3pt, minimum width=8.2cm,
-				minimum height=0.8cm, align=center, fill=gray!8},
-		external/.style={draw, rounded corners=3pt, minimum width=3.8cm,
-				minimum height=0.8cm, align=center, fill=green!8},
-		arrow/.style={-{Stealth[length=2mm]}, thick},
-		hook/.style={-{Stealth[length=2mm]}, thick, dashed}
-		]
-		\node[block] (client) {\textbf{CLIENT}\\Browser: HTML, CSS, JS, CDN (Tailwind, FA, Snap.js)};
-		\node[block, below=of client] (server) {\textbf{WEB SERVER}\\Apache / Nginx};
-		\node[block, below=of server] (app) {\textbf{APLIKASI}\\PHP + MySQLi + Session + \texttt{vendor/midtrans}};
-		\node[block, below=of app] (db) {\textbf{DATABASE}\\MySQL \texttt{db\_toko}: 11 tabel, InnoDB};
-		\node[external, below left=1cm and 0.3cm of app] (midtrans) {\textbf{MIDTRANS}\\Snap Token + webhook};
-		\node[external, below right=1cm and 0.3cm of app] (cloud) {\textbf{CLOUDINARY}\\gambar produk \& foto profil};
-		\draw[arrow] (client) -- (server);
-		\draw[arrow] (server) -- (app);
-		\draw[arrow] (app) -- (db);
-		\draw[arrow] (app) -- node[left, font=\tiny]{getSnapToken} (midtrans);
-		\draw[arrow] (app) -- node[right, font=\tiny]{upload/destroy} (cloud);
-		\draw[hook] (midtrans) -- node[right, font=\tiny, align=left]{webhook\\\texttt{action/midtrans\_webhook.php}} (app);
-	\end{tikzpicture}
-	\caption{Komponen dan arah komunikasi GalonKu}
-	\label{fig:arsitektur-teknis}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.3cm and 1.6cm,   % <-- dikompres dari 1.4/2.2
+        main/.style={
+            draw=black!80, rounded corners=2pt,
+            text width=6.0cm, minimum height=1.1cm,
+            align=center, fill=gray!12, font=\small, inner sep=6pt
+        },
+        ext/.style={
+            draw=black!80, rounded corners=2pt,
+            text width=3.0cm, minimum height=1.1cm,  % <-- dari 3.6 jadi 3.0
+            align=center, fill=green!10, font=\small, inner sep=5pt
+        },
+        arr/.style={
+            {Stealth[length=2.5mm]}-{Stealth[length=2.5mm]},
+            thick, black!85
+        },
+        hooked/.style={
+            -{Stealth[length=2.5mm]},
+            thick, dashed, black!85
+        },
+        lbl/.style={font=\scriptsize, inner sep=2pt}
+    ]
+
+    % Komponen utama
+    \node[main] (client) {
+        \textbf{CLIENT}\\[2pt]Browser: HTML, CSS, JavaScript, CDN
+    };
+    \node[main, below=of client] (webserver) {
+        \textbf{WEB SERVER}\\[2pt]Apache atau Nginx
+    };
+    \node[main, below=of webserver] (app) {
+        \textbf{APLIKASI GALONKU}\\[2pt]PHP, MySQLi, PHP Session,\\dan Midtrans SDK
+    };
+    \node[main, below=of app] (db) {
+        \textbf{DATABASE}\\[2pt]MySQL \texttt{db\_toko}: 11 tabel, InnoDB
+    };
+
+    % Layanan eksternal
+    \node[ext, left=of app] (midtrans) {
+        \textbf{MIDTRANS}\\[2pt]Snap API dan webhook
+    };
+    \node[ext, right=of app] (cloud) {
+        \textbf{CLOUDINARY}\\[2pt]Gambar produk dan foto profil
+    };
+
+    % Alur utama
+    \draw[arr] (client) -- (webserver);
+    \draw[arr] (webserver) -- (app);
+    \draw[arr] (app) -- (db);
+
+    % Midtrans
+    \draw[arr] (app.west) --
+        node[above, lbl]{Snap Token} (midtrans.east);
+    \draw[hooked] (midtrans.north east)
+        to[out=90, in=180, looseness=1.2]
+        node[pos=0.55, above, lbl]{Webhook HTTPS}
+        (webserver.south west);
+    \draw[hooked] (client.west)
+        to[out=180, in=90]
+        node[pos=0.5, left, lbl]{Snap.js}
+        (midtrans.north);
+
+    % Cloudinary
+    \draw[arr] (app.east) --
+        node[above, lbl]{Upload} (cloud.west);
+
+    \end{tikzpicture}
+    \caption{Komponen dan komunikasi pada aplikasi GalonKu}
+    \label{fig:arsitektur-teknis}
 \end{figure}
 
-Aplikasi tidak pernah mengakses database dari browser; semua query dan pemanggilan layanan eksternal lewat PHP.
+Seluruh operasi database dijalankan melalui PHP menggunakan MySQLi. Browser tidak membuka koneksi langsung ke MySQL. Pengiriman data gambar ke Cloudinary juga diproses oleh server melalui helper aplikasi.
 
 \section{Kebutuhan Perangkat Lunak}
 
+Untuk menjalankan GalonKu, server perlu menyediakan PHP, web server, dan MySQL yang sesuai dengan struktur database. Selain itu, beberapa ekstensi PHP diperlukan untuk mengakses database, menangani file, dan melakukan komunikasi dengan layanan eksternal.
+
+Kebutuhan perangkat lunak server dirangkum pada Tabel~\ref{tab:kebutuhan-server}.
+
 \begin{longtable}{|p{4cm}|p{9.5cm}|}
-	\caption{Kebutuhan perangkat lunak server}
-	\label{tab:kebutuhan-server}                                                                                                                                                                                                 \\
-	\hline
-	\textbf{Komponen} & \textbf{Kebutuhan dan alasan}                                                                                                                                                                            \\
-	\hline
-	\endfirsthead
-	\hline
-	\textbf{Komponen} & \textbf{Kebutuhan dan alasan}                                                                                                                                                                            \\
-	\hline
-	\endhead
-	PHP               & 8.0+ (kode memakai \texttt{str\_contains} dan \texttt{mb\_strlen}); 8.4.x acuan metadata.                                                                                                                \\
-	\hline
-	Ekstensi PHP      & \texttt{mysqli} (database), \texttt{curl} (Midtrans \& Cloudinary), \texttt{openssl} (HTTPS outbound), \texttt{mbstring} (validasi password/teks), \texttt{fileinfo} (cek MIME unggahan), \texttt{json}. \\
-	\hline
-	Web server        & Apache atau Nginx; document root di folder aplikasi.                                                                                                                                                     \\
-	\hline
-	DBMS              & MySQL 8.0.x (dump memakai \texttt{utf8mb4\_0900\_ai\_ci}); driver MySQLi.                                                                                                                                \\
-	\hline
-	Composer          & Hanya untuk \texttt{composer install} sekali; \texttt{vendor/} sudah disertakan di arsip.                                                                                                                \\
-	\hline
-	Koneksi internet  & Outbound ke \texttt{app.sandbox.midtrans.com} / \texttt{api.midtrans.com}, \texttt{api.cloudinary.com}; inbound webhook Midtrans ke URL publik.                                                          \\
-	\hline
-	Browser           & JavaScript aktif: Snap.js, popup reminder, validasi form.                                                                                                                                                \\
-	\hline
+    \caption{Kebutuhan perangkat lunak server}
+    \label{tab:kebutuhan-server}\\
+    \hline
+    \textbf{Komponen} & \textbf{Kebutuhan dan Keterangan} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Komponen} & \textbf{Kebutuhan dan Keterangan} \\
+    \hline
+    \endhead
+
+    PHP &
+    PHP 8.0 atau lebih baru. Versi minimum ditentukan berdasarkan fungsi yang digunakan dalam source code. \\
+    \hline
+
+    Ekstensi PHP &
+    \texttt{mysqli} untuk koneksi database, \texttt{curl} untuk komunikasi HTTP dengan Midtrans dan Cloudinary, \texttt{mbstring} untuk pengolahan teks, \texttt{fileinfo} untuk pemeriksaan tipe file, serta \texttt{json} untuk pengolahan data JSON. Ekstensi \texttt{openssl} diperlukan apabila digunakan langsung oleh source code atau dependensi. \\
+    \hline
+
+    Web server &
+    Apache atau Nginx dengan dukungan PHP. Document root diarahkan ke direktori aplikasi. \\
+    \hline
+
+    DBMS &
+    MySQL 8.0.x. Versi ini sesuai dengan penggunaan collation \texttt{utf8mb4\_0900\_ai\_ci} pada dump database. \\
+    \hline
+
+    Composer &
+    Digunakan untuk memasang atau memperbarui dependency. Tidak harus dijalankan saat deployment apabila folder \path{vendor/} yang sesuai sudah tersedia. \\
+    \hline
+
+    Koneksi internet &
+    Akses keluar melalui HTTPS ke layanan Midtrans dan Cloudinary. Server juga harus memiliki alamat publik yang dapat dijangkau Midtrans untuk menerima webhook. \\
+    \hline
+
+    Browser &
+    Browser modern dengan JavaScript aktif untuk menjalankan Snap.js, popup reminder, dan validasi form. \\
+    \hline
 \end{longtable}
 
-Aplikasi tidak memerlukan Node.js, bundler, Redis, queue worker, atau cron. Penutupan tiket otomatis 72 jam dijalankan saat halaman tiket diakses, bukan oleh scheduler.
+Selain komponen tersebut, aplikasi tidak memerlukan Node.js, bundler frontend, Redis, maupun queue worker. Tidak ada proses build frontend yang harus dijalankan sebelum aplikasi digunakan.
+
+Aplikasi juga tidak menggunakan cron atau scheduler terpisah untuk penutupan tiket otomatis. Pemeriksaan tiket yang tidak aktif selama lebih dari 72 jam dilakukan ketika halaman tiket diakses.
 
 \section{Database}
 
-Database \texttt{db\_toko} berisi 11 tabel. Kolom penting yang sering jadi sumber bug saat deployment awal:
+Database \texttt{db\_toko} terdiri dari 11 tabel yang digunakan untuk menyimpan data pengguna, produk, pesanan, pembayaran, voucher, tiket bantuan, dan pengajuan agent.
+
+Database menggunakan InnoDB sebagai storage engine, dengan character set \texttt{utf8mb4} dan collation \texttt{utf8mb4\_0900\_ai\_ci}. Struktur ini perlu diperhatikan ketika database dipindahkan ke server lain, terutama apabila menggunakan MySQL versi lama atau DBMS yang tidak mendukung collation tersebut.
+
+Beberapa kolom yang memiliki hubungan langsung dengan proses aplikasi adalah sebagai berikut:
 
 \begin{itemize}
-	\item \texttt{users.foto} dan \texttt{users.foto\_public\_id}: URL dan public ID Cloudinary. Foto profil baru diunggah dalam format WebP lalu menggantikan yang lama.
-	\item \texttt{product.img} dan \texttt{product.img\_public\_id}: sama untuk gambar produk.
-	\item \texttt{orders.id\_voucher} dan \texttt{orders.total\_diskon}: voucher yang terpakai dan nominal diskon.
-	\item \texttt{orders.id\_agent}: diisi dari agent produk pertama saat checkout; tidak punya foreign key, integritas dijaga aplikasi.
-	\item \texttt{order\_detail.status}: enum 6 nilai --- \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, \texttt{GAGAL}.
-	\item \texttt{order\_detail.snap\_token}: Snap Token; pada implementasi saat ini disimpan di baris detail pertama.
-	\item \texttt{agent\_requests.status}: \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}.
-	\item \texttt{tickets.status}: \texttt{OPEN}, \texttt{IN\_PROGRESS}, \texttt{CLOSED}.
-	\item \texttt{ticket\_messages.sender\_role}: \texttt{USER} atau \texttt{AGENT}.
+    \item \textbf{Foto profil:}
+    \path{users.foto} menyimpan URL gambar pada Cloudinary, sedangkan \path{users.foto_public_id} menyimpan public ID aset tersebut. Foto profil yang baru diunggah menggunakan format WebP dan dapat menggantikan aset sebelumnya.
+
+    \item \textbf{Gambar produk:}
+    \path{product.img} menyimpan URL gambar produk dan \path{product.img_public_id} menyimpan public ID Cloudinary.
+
+    \item \textbf{Voucher pesanan:}
+    \path{orders.id_voucher} mencatat voucher yang digunakan, sedangkan \path{orders.total_diskon} menyimpan nominal diskon pada pesanan.
+
+    \item \textbf{Identitas agent:}
+    \path{orders.id_agent} diisi berdasarkan agent dari produk pertama yang diproses saat checkout. Kolom ini tidak memiliki foreign key sehingga pemeriksaan identitas dan konsistensi datanya ditangani oleh aplikasi. Produk untuk setiap detail pesanan tetap diidentifikasi melalui \path{order_detail.id_product}.
+
+    \item \textbf{Status pesanan:}
+    \path{order_detail.status} menggunakan enam nilai enum, yaitu \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{DIPROSES}, \texttt{PENGANTARAN}, \texttt{SELESAI}, dan \texttt{GAGAL}.
+
+    \item \textbf{Token pembayaran:}
+    \path{order_detail.snap_token} menyimpan Snap Token dari Midtrans. Pada implementasi saat ini, token ditempatkan pada baris detail pesanan pertama.
+
+    \item \textbf{Pengajuan agent:}
+    \path{agent_requests.status} menyimpan status pengajuan, yaitu \texttt{PENDING}, \texttt{APPROVED}, atau \texttt{REJECTED}.
+
+    \item \textbf{Tiket bantuan:}
+    \path{tickets.status} menggunakan status \texttt{OPEN}, \texttt{IN\_PROGRESS}, dan \texttt{CLOSED}.
+
+    \item \textbf{Pengirim pesan tiket:}
+    \path{ticket_messages.sender_role} membedakan pengirim dengan nilai \texttt{USER} dan \texttt{AGENT}.
 \end{itemize}
 
-Keranjang ada di \texttt{\$\_SESSION['keranjang']} (peta \texttt{id\_product} ke kuantitas), bukan tabel. Struktur lengkap dan relasi dibahas di Bab 10 dan Lampiran B--C.
+Keranjang belanja tidak disimpan sebagai tabel tersendiri. Data keranjang berada pada PHP Session dengan struktur \texttt{\$\_SESSION['keranjang']}, berupa pasangan ID produk dan kuantitas.
 
-\section{Midtrans}
+Struktur tabel, atribut, serta hubungan antartabel dijelaskan lebih lanjut pada Bab 10. Diagram dan kamus data tersedia pada Lampiran B dan C.
 
-Transaksi dibuat server-side memakai Midtrans PHP SDK dari \texttt{vendor/midtrans/midtrans-php/}. Snap Token dari \texttt{\textbackslash Midtrans\textbackslash Snap::getSnapToken()} disimpan pada \texttt{order\_detail.snap\_token} baris pertama. Browser memanggil \texttt{snap.pay(token)} untuk menampilkan antarmuka pembayaran.
+\section{Integrasi Midtrans}
 
-Dua jalur masuk hasil pembayaran:
+GalonKu menggunakan Midtrans Snap untuk memproses pembayaran. Pembuatan transaksi dilakukan pada sisi server menggunakan Midtrans PHP SDK yang tersedia di \path{vendor/midtrans/midtrans-php/}.
+
+Setelah checkout berhasil di-commit ke database, aplikasi memanggil \texttt{\textbackslash Midtrans\textbackslash Snap::getSnapToken()} untuk meminta token pembayaran. Hasilnya disimpan pada kolom \path{order_detail.snap_token} di baris detail pesanan pertama.
+
+Browser kemudian menggunakan Snap.js untuk memanggil \texttt{snap.pay(token)} dan menampilkan antarmuka pembayaran kepada user.
+
+\subsection{Penerimaan Hasil Pembayaran}
+
+Hasil pembayaran dapat diterima melalui dua endpoint yang memiliki fungsi berbeda.
+
+\begin{enumerate}
+    \item \textbf{Webhook server-ke-server}
+
+    Midtrans mengirim notifikasi transaksi ke \path{action/midtrans_webhook.php}. Handler memverifikasi \texttt{signature\_key} menggunakan algoritma SHA-512 dan Server Key Midtrans sebelum memproses data transaksi.
+
+    Setelah signature dinyatakan valid, aplikasi mengambil identitas pesanan dari nilai \texttt{order\_id} dengan pola \texttt{ORD-XX-TIMESTAMP}, kemudian memperbarui status pada \path{order_detail.status} berdasarkan hasil pembayaran.
+
+    Notifikasi dengan signature yang tidak valid ditolak menggunakan HTTP 403.
+
+    \item \textbf{Callback browser}
+
+    Hasil callback dari Snap.js diproses melalui \path{action/update_status_midtrans.php}. Endpoint ini memeriksa kepemilikan pesanan berdasarkan \path{id_user} pada session yang sedang aktif.
+
+    Pembaruan melalui endpoint tersebut dibatasi pada tiga status, yaitu \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
+\end{enumerate}
+
+Kedua endpoint tersebut bukan mekanisme yang sama. Webhook menerima notifikasi langsung dari server Midtrans, sedangkan callback browser berasal dari proses pembayaran pada sisi pengguna.
+
+\subsection{Pemetaan Status Pembayaran}
+
+Notifikasi Midtrans diterjemahkan menjadi status yang digunakan oleh GalonKu. Pemetaan yang diterapkan adalah sebagai berikut:
+
+\begin{longtable}{|p{6cm}|p{7.3cm}|}
+    \hline
+    \textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Notifikasi Midtrans} & \textbf{Status GalonKu} \\
+    \hline
+    \endhead
+
+    \texttt{capture} dengan \texttt{fraud\_status=accept} &
+    \texttt{MENUNGGU KONFIRMASI AGENT} \\
+    \hline
+
+    \texttt{settlement} &
+    \texttt{MENUNGGU KONFIRMASI AGENT} \\
+    \hline
+
+    \texttt{capture} dengan \texttt{fraud\_status=challenge} &
+    \texttt{MENUNGGU PEMBAYARAN} \\
+    \hline
+
+    \texttt{pending} &
+    \texttt{MENUNGGU PEMBAYARAN} \\
+    \hline
+
+    \texttt{deny}, \texttt{expire}, atau \texttt{cancel} &
+    \texttt{GAGAL} \\
+    \hline
+\end{longtable}
+
+Status \texttt{GAGAL} digunakan untuk transaksi yang berakhir dengan kondisi penolakan, kedaluwarsa, atau pembatalan pembayaran. User perlu membuat pesanan baru apabila ingin melakukan transaksi kembali.
+
+Webhook membutuhkan URL publik yang dapat diakses melalui HTTPS. Saat pengujian menggunakan server lokal seperti \texttt{php -S 127.0.0.1:8000}, server Midtrans tidak dapat mengakses endpoint tersebut secara langsung. Untuk pengujian webhook dari lingkungan lokal, diperlukan tunneling seperti ngrok atau Cloudflare Tunnel.
+
+\section{Integrasi Cloudinary}
+
+GalonKu menggunakan Cloudinary untuk menyimpan gambar produk dan foto profil pengguna. Berkas gambar tidak disimpan langsung dalam database maupun sebagai file media utama pada server aplikasi. Database hanya menyimpan URL dan public ID yang digunakan untuk mengakses serta mengelola aset.
+
+Integrasi dilakukan melalui helper berbasis cURL pada \path{media_helper.php}. Fungsi yang digunakan meliputi:
 
 \begin{itemize}
-	\item \textbf{Webhook server-ke-server} ke \texttt{action/midtrans\_webhook.php}. Handler memverifikasi \texttt{signature\_key} SHA-512 dengan \texttt{Server Key}, mengekstrak \texttt{id\_order} dari format \texttt{ORD-XX-TIMESTAMP}, lalu memperbarui \texttt{order\_detail.status}. Notifikasi tanpa signature valid ditolak dengan HTTP 403.
-	\item \textbf{Callback browser} ke \texttt{action/update\_status\_midtrans.php}. Handler memeriksa kepemilikan order (\texttt{id\_user} di session) dan hanya menerima tiga status: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, \texttt{GAGAL}.
+    \item \texttt{cloudinary\_upload\_webp(\$tmp\_file, \$folder, \$public\_id\_base)} digunakan untuk mengunggah gambar ke Cloudinary dalam format WebP. Hasil pemrosesan berupa array yang berisi informasi \texttt{ok}, \texttt{url}, dan \texttt{public\_id}.
+
+    \item \texttt{cloudinary\_destroy(\$public\_id)} digunakan untuk menghapus aset dari Cloudinary berdasarkan public ID yang tersimpan.
 \end{itemize}
 
-Pemetaan status Midtrans ke GalonKu:
+Ketika gambar profil diganti atau produk dihapus, aplikasi dapat menghapus aset lama menggunakan public ID yang bersangkutan.
+
+Untuk memindahkan gambar dari penyimpanan lokal, aplikasi menyediakan skrip \path{migrate_cloudinary.php}. Skrip tersebut digunakan untuk memindahkan media lama dari folder \path{poto/} ke Cloudinary dan dijalankan pada tahap migrasi awal.
+
+\section{Konfigurasi Aplikasi}
+
+Konfigurasi aplikasi menggunakan file PHP yang ditempatkan pada direktori utama. Tidak terdapat file \texttt{.env} sebagai tempat pemusatan variabel lingkungan.
+
+File yang berkaitan dengan konfigurasi adalah:
 
 \begin{itemize}
-	\item \texttt{capture} + \texttt{fraud\_status=accept} atau \texttt{settlement} $\rightarrow$ \texttt{MENUNGGU KONFIRMASI AGENT}.
-	\item \texttt{pending} atau \texttt{capture} + \texttt{fraud\_status=challenge} $\rightarrow$ \texttt{MENUNGGU PEMBAYARAN}.
-	\item \texttt{deny}, \texttt{expire}, atau \texttt{cancel} $\rightarrow$ \texttt{GAGAL} (terminal; user perlu buat order baru).
+    \item \textbf{\path{koneksi.php}}
+
+    Digunakan untuk membuat koneksi database melalui MySQLi. File ini memuat parameter host, username, password, nama database, serta pengaturan zona waktu melalui \texttt{date\_default\_timezone\_set('Asia/Jakarta')}.
+
+    \item \textbf{\path{midtrans_config.php}}
+
+    Berisi Server Key, Client Key, dan pengaturan \texttt{isProduction} untuk menentukan lingkungan pembayaran Midtrans. File konfigurasi ini tidak disertakan dalam arsip source dan perlu dibuat menggunakan kredensial dari dashboard Midtrans.
+
+    \item \textbf{\path{cloudinary_config.php}}
+
+    Berisi konfigurasi akun Cloudinary, meliputi \texttt{cloud\_name}, API Key, dan API Secret. File ini tidak disertakan dalam arsip source dan harus dibuat sebelum fitur unggah gambar digunakan.
+
+    \item \textbf{\path{media_helper.php}}
+
+    Berisi fungsi untuk mengunggah dan menghapus aset Cloudinary. Helper ini menggunakan konfigurasi akun yang tersedia pada \path{cloudinary_config.php}.
 \end{itemize}
 
-Webhook membutuhkan URL publik yang bisa dijangkau Midtrans. Endpoint lokal \texttt{php -S 127.0.0.1:8000} tidak bisa menerima webhook; gunakan tunneling (ngrok atau Cloudflare Tunnel) saat pengujian.
+Pada lingkungan pengembangan, koneksi database menggunakan hostname \texttt{localhost}, username \texttt{root}, dan database \texttt{db\_toko}. Pengaturan tersebut merupakan konfigurasi pengembangan, bukan konfigurasi yang disarankan untuk server produksi.
 
-\section{Cloudinary}
-
-Gambar produk dan foto profil disimpan di Cloudinary. Integrasi memakai helper kustom berbasis cURL di \texttt{media\_helper.php}, bukan SDK resmi Cloudinary:
-
-\begin{itemize}
-	\item \texttt{cloudinary\_upload\_webp(\$tmp\_file, \$folder, \$public\_id\_base)}: unggah gambar, kembalikan array \texttt{ok}, \texttt{url}, dan \texttt{public\_id}.
-	\item \texttt{cloudinary\_destroy(\$public\_id)}: hapus aset dari Cloudinary saat foto diganti atau produk dihapus.
-\end{itemize}
-
-Database hanya menyimpan URL dan public ID. Skrip \texttt{migrate\_cloudinary.php} memindahkan media lama di folder \texttt{poto/} ke Cloudinary; jalankan sekali saat migrasi awal.
-
-\section{Konfigurasi}
-
-Tiga file konfigurasi di root, tanpa \texttt{.env}:
-
-\begin{itemize}
-	\item \texttt{koneksi.php}: parameter MySQLi dan \texttt{date\_default\_timezone\_set('Asia/Jakarta')}.
-	\item \texttt{midtrans\_config.php}: \texttt{Server Key}, \texttt{Client Key}, \texttt{isProduction}. File ini tidak disertakan di arsip source dan harus dibuat dari kredensial dashboard Midtrans.
-	\item \texttt{cloudinary\_config.php}: \texttt{cloud\_name}, \texttt{API key}, \texttt{API secret}, dan definisi fungsi \texttt{cloudinary\_upload\_webp()} serta \texttt{cloudinary\_destroy()}. File ini juga tidak disertakan dan harus dibuat.
-\end{itemize}
-
-Parameter \texttt{koneksi.php} pada pengembangan: hostname \texttt{localhost}, username \texttt{root}, database \texttt{db\_toko}, driver MySQLi, timezone \texttt{Asia/Jakarta}. Untuk deployment, buat akun database dengan hak akses terbatas; jangan pakai \texttt{root} tanpa password. Ganti juga kredensial Midtrans dan Cloudinary ke mode produksi.
+Pada deployment, gunakan akun database dengan hak akses sesuai kebutuhan aplikasi. Kredensial database, Midtrans, dan Cloudinary juga harus disesuaikan dengan lingkungan tujuan. Server Key Midtrans dan API Secret Cloudinary tidak boleh dibagikan kepada browser.
 
 \section{Kebutuhan Jaringan}
 
-\begin{itemize}
-	\item \textbf{Outbound ke Midtrans}: \texttt{app.sandbox.midtrans.com} saat sandbox, \texttt{api.midtrans.com} saat produksi.
-	\item \textbf{Outbound ke Cloudinary}: \texttt{api.cloudinary.com} untuk unggah dan hapus.
-	\item \textbf{Inbound webhook}: endpoint \texttt{action/midtrans\_webhook.php} harus dapat dijangkau server Midtrans melalui HTTPS. Tanpa URL publik, status pembayaran tidak akan berubah kecuali lewat callback browser.
-	\item \textbf{CDN di browser}: Tailwind CSS (\texttt{cdn.tailwindcss.com}), Font Awesome 6.4.0 (\texttt{cdnjs.cloudflare.com}), Google Fonts (\texttt{fonts.googleapis.com}), dan Midtrans Snap.js (\texttt{app.sandbox.midtrans.com/snap/snap.js}). Tanpa akses ke domain tersebut, tampilan rusak atau antarmuka pembayaran tidak muncul.
-	\item \textbf{Database}: koneksi MySQLi ke \texttt{localhost} atau host database eksternal.
-	\item \textbf{HTTPS}: dianjurkan di produksi; Midtrans mewajibkan URL webhook produksi menggunakan HTTPS.
-\end{itemize}
+Beberapa bagian aplikasi memerlukan koneksi jaringan untuk berkomunikasi dengan layanan eksternal. Koneksi tersebut mencakup permintaan API dari server, penerimaan webhook, dan pemuatan library dari CDN oleh browser.
 
-Aplikasi tidak butuh FTP/SFTP untuk berjalan; itu hanya metode deployment. Tidak ada kebutuhan kapasitas hardware khusus di source code; sesuaikan dengan jumlah pengguna dan ukuran tabel \texttt{orders}/\texttt{order\_detail} yang tumbuh paling cepat.
+Rincian koneksi yang diperlukan adalah sebagai berikut:
+
+\begin{longtable}{|p{3.5cm}|p{9.8cm}|}
+    \hline
+    \textbf{Koneksi} & \textbf{Keterangan} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Koneksi} & \textbf{Keterangan} \\
+    \hline
+    \endhead
+
+    Midtrans outbound &
+    Server PHP membutuhkan koneksi HTTPS ke endpoint Midtrans sesuai lingkungan yang digunakan. Lingkungan sandbox menggunakan host seperti \texttt{app.sandbox.midtrans.com}, sedangkan lingkungan produksi menggunakan host seperti \texttt{app.midtrans.com}. Endpoint API lain, apabila digunakan oleh SDK, mengikuti konfigurasi sandbox atau produksi. \\
+    \hline
+
+    Cloudinary outbound &
+    Server PHP membutuhkan akses HTTPS ke \texttt{api.cloudinary.com} untuk mengunggah dan menghapus gambar. \\
+    \hline
+
+    Midtrans inbound webhook &
+    Endpoint \path{action/midtrans_webhook.php} harus dapat diakses Midtrans melalui URL publik menggunakan HTTPS. \\
+    \hline
+
+    Tailwind CSS CDN &
+    Browser mengakses \texttt{cdn.tailwindcss.com} untuk memuat stylesheet Tailwind CSS. \\
+    \hline
+
+    Font Awesome CDN &
+    Browser mengakses \texttt{cdnjs.cloudflare.com} untuk memuat Font Awesome 6.4.0. \\
+    \hline
+
+    Google Fonts &
+    Browser mengakses \texttt{fonts.googleapis.com} dan \texttt{fonts.gstatic.com} untuk memuat font Plus Jakarta Sans. \\
+    \hline
+
+    Midtrans Snap.js &
+    Browser memuat Snap.js dari domain Midtrans sesuai lingkungan pembayaran, yaitu sandbox atau produksi. \\
+    \hline
+
+    Database &
+    Server PHP harus dapat terhubung ke MySQL melalui MySQLi. Database dapat berada pada server yang sama maupun host terpisah. \\
+    \hline
+\end{longtable}
+
+Apabila domain CDN tidak dapat diakses oleh browser, stylesheet, ikon, atau font eksternal mungkin tidak dimuat dengan benar. Gangguan akses ke Snap.js juga dapat menyebabkan antarmuka pembayaran tidak tersedia.
+
+Kegagalan koneksi outbound dari server dapat menghambat pembuatan token Midtrans maupun pengelolaan gambar di Cloudinary. Sementara itu, apabila webhook tidak dapat menjangkau URL aplikasi, notifikasi server-ke-server tidak akan diterima oleh endpoint GalonKu.
+
+Aplikasi tidak membutuhkan FTP atau SFTP untuk proses operasional. Keduanya hanya dapat digunakan sebagai metode pemindahan file saat deployment. Source code juga tidak menetapkan kebutuhan kapasitas CPU, RAM, atau penyimpanan minimum tertentu. Kapasitas server perlu disesuaikan dengan jumlah pengguna, ukuran media, serta pertumbuhan data pesanan pada tabel \path{orders} dan \path{order_detail}.

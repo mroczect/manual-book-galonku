@@ -1,106 +1,92 @@
 \chapter{Akun dan Data Pengujian}
 
-\section{Pemetaan Role}
+\section{Prasyarat Database}
 
-Gunakan akun dummy pada database dan layanan pengujian yang terpisah dari produksi.
+Tabel \path{role} harus berisi tiga baris: \texttt{(1,'user')}, \texttt{(2,'agent')}, \texttt{(3,'admin')}. Baris tersebut sudah ada di dump dan direferensikan oleh FK \path{users.id_role}. Tanpa salah satunya, insert user dengan role tersebut gagal.
 
-\begin{longtable}{p{2cm}p{2.8cm}p{8.5cm}}
-\toprule
-\textbf{ID Role} & \textbf{Peran} & \textbf{Fitur yang Diuji} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{ID Role} & \textbf{Peran} & \textbf{Fitur yang Diuji} \\
-\midrule
-\endhead
-1 & User & Registrasi, login, katalog, keranjang, checkout, pembayaran Sandbox, pesanan, profil, reminder, tiket, dan pengajuan agent. \\
-2 & Agent & Dashboard, produk, stok, pesanan, invoice, riwayat, profil, dan tiket. \\
-3 & Admin & Dashboard, pengelolaan pengguna, role, serta persetujuan dan penolakan pengajuan agent. \\
-\bottomrule
-\end{longtable}
+Aplikasi tidak punya form registrasi admin. Untuk membuat admin pertama, insert langsung ke \texttt{users} dengan password yang sudah di-hash:
 
-\section{Akun Dummy}
-
-\begin{longtable}{p{2.5cm}p{3.5cm}p{2cm}p{4.8cm}}
-\toprule
-\textbf{Kode} & \textbf{Username} & \textbf{Role} & \textbf{Status} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kode} & \textbf{Username} & \textbf{Role} & \textbf{Status} \\
-\midrule
-\endhead
-USR-TEST-01 & Diisi setelah dibuat & 1 & Belum diverifikasi. \\
-AGT-TEST-01 & Diisi setelah dibuat & 2 & Belum diverifikasi. \\
-ADM-TEST-01 & Diisi setelah dibuat & 3 & Belum diverifikasi. \\
-\bottomrule
-\end{longtable}
-
-Lampiran ini tidak memuat password, token, atau secret key. Password registrasi user minimal 6 karakter. Username dan email yang sudah digunakan ditolak oleh proses registrasi.
-
-\section{Pembuatan Admin Awal}
-
-Aplikasi tidak menyediakan formulir registrasi admin. Pada lingkungan pengujian baru, admin perlu disiapkan oleh pengelola database:
-
-\begin{enumerate}
-    \item Impor dump database dan periksa isi tabel \texttt{role}.
-    \item Pastikan ID role 1, 2, dan 3 masing-masing digunakan untuk user, agent, dan admin.
-    \item Buat hash password menggunakan PHP CLI:
 \begin{verbatim}
-php -r 'fwrite(STDERR, "Password admin: ");
-$p = trim(fgets(STDIN));
-echo password_hash($p, PASSWORD_DEFAULT), PHP_EOL;'
+php -r '$h = password_hash("Admin123!", PASSWORD_DEFAULT);
+echo $h, PHP_EOL;'
 \end{verbatim}
-    \item Masukkan hash yang dihasilkan ke kolom \path{users.password} dan tetapkan \texttt{id\_role = 3}.
-\end{enumerate}
 
-Contoh struktur query untuk database pengujian:
 \begin{verbatim}
 INSERT INTO users (username, password, no_hp, id_role)
-VALUES ('admin_test', '<HASH_PASSWORD>', '<NOMOR_DUMMY>', 3);
+VALUES ('admin_uji', '<HASH>', '0800000000', 3);
 \end{verbatim}
 
-Ganti placeholder dengan hash dan data dummy yang valid. Jangan menggunakan password contoh atau kredensial produksi. Pastikan username belum digunakan sebelum menjalankan query.
+Hash pada dump memakai bcrypt cost 12 (\path{$2y$12$}); hash dari \texttt{PASSWORD\_DEFAULT} (cost 10 di PHP 8.4) tetap valid karena \texttt{password\_verify()} menerima semua varian bcrypt. Setelah insert, login sebagai \texttt{admin\_uji} lalu buka \texttt{admin/pengajuan\_agent.php} untuk verifikasi panel admin.
 
-\section{Matriks Skenario Pengujian}
+\section{Akun Uji}
+
+\begin{longtable}{p{2.6cm}p{1.1cm}p{3.6cm}p{5.2cm}}
+	\toprule
+	\textbf{Username}   & \textbf{Role} & \textbf{Sumber}                        & \textbf{Dipakai untuk}                                     \\
+	\midrule
+	\endhead
+	\texttt{admin\_uji} & 3             & Insert langsung (\S I.1).              & Approve/reject \texttt{agent\_requests}.                   \\
+	\texttt{agent\_uji} & 2             & Registrasi \texttt{registerdepot.php}. & CRUD \texttt{product}, ubah status \texttt{order\_detail}. \\
+	\texttt{user\_uji}  & 1             & Registrasi \texttt{register.php}.      & Checkout, Midtrans Sandbox, tiket, reminder.               \\
+	\bottomrule
+\end{longtable}
+
+Field \texttt{foto}, \texttt{depot}, dan \texttt{address} boleh kosong. Username dan email harus unik; password minimal 6 karakter (\texttt{mb\_strlen}).
+
+\section{Data Uji Minimum}
+
+\begin{itemize}
+	\item \textbf{Voucher}: satu \texttt{PERSEN} (mis. \texttt{HEMAT10}, minimal belanja 20000, maks 15000) dan satu \texttt{NOMINAL} (mis. \texttt{POTONG5K}, minimal 30000). Kolom \texttt{berlaku\_sampai} diisi jauh di depan untuk skenario valid, dan tanggal lampau untuk skenario kedaluwarsa.
+	\item \textbf{Produk}: dua produk milik \texttt{agent\_uji} dengan \texttt{stock = 5} dan \texttt{stock = 1}; keduanya untuk skenario stok cukup dan tidak cukup.
+	\item \textbf{Tiket}: satu baris \texttt{tickets} berstatus \texttt{OPEN} dari \texttt{user\_uji} ke \texttt{agent\_uji} dengan \texttt{id\_order} yang valid, agar skenario balas-tiket bisa langsung dijalankan.
+\end{itemize}
+
+\section{Skenario}
 
 \small
-\begin{longtable}{p{2.3cm}p{2.2cm}p{9cm}}
-\toprule
-\textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Kode} & \textbf{Peran} & \textbf{Skenario} \\
-\midrule
-\endhead
-T-AUTH-01 & User & Registrasi user baru, validasi username/email duplikat, dan login. \\
-T-AUTH-02 & User & Memastikan password kurang dari 6 karakter ditolak. \\
-T-USER-01 & User & Melihat katalog dan detail produk. \\
-T-USER-02 & User & Menambah produk ke keranjang dan mengubah jumlah. \\
-T-USER-03 & User & Checkout dengan stok cukup dan stok tidak cukup. \\
-T-USER-04 & User & Menguji voucher valid, kedaluwarsa, kuota habis, dan minimal belanja tidak terpenuhi. \\
-T-USER-05 & User & Melakukan pembayaran pada Midtrans Sandbox. \\
-T-USER-06 & User & Mengunggah dan mengganti foto profil melalui Cloudinary. \\
-T-USER-07 & User & Membuat tiket dan mengirim pesan. \\
-T-AGENT-01 & Agent & Menambah, mengubah, dan menghapus produk dummy. \\
-T-AGENT-02 & Agent & Memproses pesanan dan mengubah status pemenuhan. \\
-T-AGENT-03 & Agent & Membalas, menutup, dan membuka kembali tiket. \\
-T-ADMIN-01 & Admin & Melihat dan mengelola akun pengujian. \\
-T-ADMIN-02 & Admin & Menyetujui pengajuan agent dummy. \\
-T-ADMIN-03 & Admin & Menolak pengajuan agent dummy. \\
-T-ACCESS-01 & Semua & User mencoba membuka \path{admin/dashboard.php}; agent mencoba membuka halaman admin dan halaman user yang bukan haknya. Akses harus ditolak. \\
-T-SYS-01 & Sistem & Mengirim notifikasi uji ke webhook melalui URL publik HTTPS; memeriksa signature dan pembaruan status. \\
-\bottomrule
+\begin{longtable}{p{1.9cm}p{1cm}p{5.2cm}p{6.0cm}}
+	\toprule
+	\textbf{Kode} & \textbf{Peran} & \textbf{Langkah}                                                                                      & \textbf{Hasil yang Diharapkan}                                                                                                                     \\
+	\midrule
+	\endhead
+	T-AUTH-01     & User           & Registrasi di \texttt{register.php} dengan username baru.                                             & Redirect \texttt{register.php?pesan=berhasil}; baris baru di \texttt{users} dengan \texttt{id\_role = 1}.                                          \\
+	T-AUTH-02     & User           & Registrasi dengan username yang sudah ada.                                                            & \texttt{?pesan=gagal}; insert dibatalkan.                                                                                                          \\
+	T-AUTH-03     & User           & Registrasi dengan password 5 karakter.                                                                & Ditolak oleh \texttt{mb\_strlen(\$password) < 6}.                                                                                                  \\
+	T-AUTH-04     & Semua          & Login role 1.                                                                                         & Redirect \texttt{user/dashboard.php?pesan=login\_berhasil}.                                                                                        \\
+	T-AUTH-05     & Semua          & Login role 2 dan 3.                                                                                   & Masing-masing ke \texttt{agent/dashboard.php} dan \texttt{admin/dashboard.php} dengan parameter sama.                                              \\
+	T-ACCESS-01   & User           & Login role 1 lalu akses \texttt{admin/dashboard.php}.                                                 & Redirect \texttt{login.php?pesan=akses\_ditolak}.                                                                                                  \\
+	T-ACCESS-02   & Agent          & Akses \texttt{admin/datauser.php}.                                                                    & Sama.                                                                                                                                              \\
+	T-USER-01     & User           & Tambah produk \texttt{stock = 1} dengan kuantitas 2.                                                  & Redirect \texttt{detail\_produk.php?pesan=stok\_kurang}.                                                                                           \\
+	T-USER-02     & User           & Checkout total 25000 dengan \texttt{HEMAT10} (10\%, min 20000, max 15000).                            & \texttt{orders.total\_diskon = 2500}; \texttt{order\_detail.diskon\_item} terisi proporsional; \texttt{vouchers.terpakai} naik 1.                  \\
+	T-USER-03     & User           & Checkout total 15000 dengan \texttt{HEMAT10}.                                                         & Ditolak (minimal belanja 20000); tidak ada diskon yang diterapkan.                                                                                 \\
+	T-USER-04     & User           & Checkout lalu bayar di Midtrans Sandbox.                                                              & \texttt{order\_detail.status} pindah dari \texttt{MENUNGGU PEMBAYARAN} ke \texttt{MENUNGGU KONFIRMASI AGENT} setelah webhook masuk.                \\
+	T-USER-05     & User           & Ganti foto profil dengan WebP 1 MB.                                                                   & \texttt{users.foto} berisi URL Cloudinary; \texttt{users.foto\_public\_id} terisi; aset lama dihapus lewat \texttt{cloudinary\_destroy()}.         \\
+	T-USER-06     & User           & Buat tiket untuk order yang sudah punya tiket \texttt{OPEN}.                                          & Diarahkan ke percakapan yang ada, bukan tiket baru.                                                                                                \\
+	T-USER-07     & User           & Batalkan pesanan berstatus \texttt{MENUNGGU PEMBAYARAN}.                                              & \texttt{product.stock} bertambah sebesar \texttt{quantity\_item}; baris \texttt{orders}, \texttt{order\_detail}, \texttt{history} terhapus.        \\
+	T-AGENT-01    & Agent          & Ubah status \texttt{MENUNGGU KONFIRMASI AGENT} $\to$ \texttt{SELESAI}.                                & Seluruh \texttt{order\_detail} dalam satu \texttt{id\_order} ikut berubah; pesanan pindah ke \texttt{agent/riwayat.php}.                           \\
+	T-AGENT-02    & Agent          & Tolak pesanan (\texttt{pesanan.php?tolak=...}).                                                       & \texttt{orders}, \texttt{order\_detail}, \texttt{history} terhapus. \texttt{product.stock} tidak berubah.                                          \\
+	T-AGENT-03    & Agent          & Balas tiket berstatus \texttt{CLOSED}.                                                                & Ditolak; tiket harus dibuka kembali dulu.                                                                                                          \\
+	T-AGENT-04    & Agent          & Hapus produk yang sudah dipakai di \texttt{order\_detail}.                                            & Gagal karena FK \path{order_detail.id_product} bersifat RESTRICT.                                                                                  \\
+	T-ADMIN-01    & Admin          & Approve pengajuan \texttt{PENDING}.                                                                   & \texttt{agent\_requests.status = APPROVED}; \texttt{users.id\_role = 2}; \texttt{depot}, \texttt{no\_hp}, \texttt{address} ditimpa dari pengajuan. \\
+	T-ADMIN-02    & Admin          & Approve pengajuan yang sudah \texttt{APPROVED}.                                                       & Ditolak; query \texttt{WHERE status = 'PENDING'} tidak menemukan baris.                                                                            \\
+	T-ADMIN-03    & Admin          & Hapus akun sendiri.                                                                                   & Ditolak dengan alert; redirect ke \texttt{datauser.php}.                                                                                           \\
+	T-SYS-01      & Sistem         & Kirim notifikasi uji ke \texttt{action/midtrans\_webhook.php} via HTTPS publik tanpa signature valid. & HTTP 403; \texttt{order\_detail.status} tidak berubah.                                                                                             \\
+	T-SYS-02      & Sistem         & Kirim notifikasi dengan signature SHA-512 valid dan \texttt{transaction\_status = settlement}.        & HTTP 200; status menjadi \texttt{MENUNGGU KONFIRMASI AGENT}.                                                                                       \\
+	T-SYS-03      & Sistem         & Kirim notifikasi yang sama dua kali.                                                                  & Kedua request HTTP 200; tidak ada baris baru di \texttt{order\_detail}.                                                                            \\
+	\bottomrule
 \end{longtable}
 \normalsize
 
-\section{Ketentuan Pengujian}
+\section{Webhook pada Lingkungan Pengujian}
 
-\begin{itemize}
-    \item Gunakan database terpisah dan Midtrans Sandbox.
-    \item Gunakan email, nomor telepon, dan identitas dummy.
-    \item Uji webhook melalui URL publik HTTPS, misalnya tunnel pengembangan yang dikonfigurasi dengan aman.
-    \item Jangan mencatat password, token autentikasi, Server Key, Signature Secret Key, atau API Secret.
-    \item Tandai skenario lulus hanya setelah pengujian benar-benar dijalankan. Simpan bukti yang telah disanitasi.
-\end{itemize}
+Server pengembangan \texttt{php -S 127.0.0.1:8000} tidak dapat menerima koneksi masuk dari internet. Untuk menjalankan T-SYS-01 sampai T-SYS-03:
+
+\begin{enumerate}
+	\item Jalankan tunnel HTTPS publik (Cloudflare Tunnel atau ngrok) yang meneruskan ke \texttt{127.0.0.1:8000}.
+	\item Daftarkan URL \texttt{https://<tunnel>/action/midtrans\_webhook.php} pada dashboard Midtrans Sandbox.
+	\item Kirim payload uji dengan \texttt{curl -X POST -H 'Content-Type: application/json' -d @payload.json}; hitung \texttt{signature\_key} sebagai \texttt{SHA-512(order\_id + status\_code + gross\_amount + serverKey)}.
+\end{enumerate}
+
+\section{Kerahasiaan Data Uji}
+
+Kolom berikut tidak boleh muncul di manual book, commit, atau tangkapan layar: \texttt{users.password}, \texttt{vouchers.kode\_voucher}, \texttt{order\_detail.snap\_token}, \texttt{tickets.ticket\_token}. Kredensial Midtrans dan Cloudinary (\texttt{Server Key}, \texttt{Client Key}, \texttt{Signature Secret Key}, \texttt{API key}, \texttt{API secret}) juga dilarang. Simpan payload webhook uji hanya selama sesi pengujian, lalu hapus.

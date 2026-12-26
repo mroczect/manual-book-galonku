@@ -2,156 +2,309 @@
 
 \section{Gambaran Sistem}
 
-GalonKu menyimpan tiga hal di PHP Session, bukan di database: identitas login (\texttt{id\_user}, \texttt{username}, \texttt{id\_role}), isi keranjang (\texttt{\$\_SESSION['keranjang']} berisi peta \texttt{id\_product} ke kuantitas), dan penanda penundaan popup reminder di \texttt{localStorage} browser. Data lain --- produk, pesanan, voucher, tiket, pengajuan agent --- ada di MySQL \texttt{db\_toko} (11 tabel, InnoDB, \texttt{utf8mb4}).
+GalonKu merupakan aplikasi berbasis web yang menggunakan PHP dan MySQLi. Aplikasi menyediakan tiga jenis akun, yaitu user, agent, dan admin. Setiap jenis akun memiliki halaman dan hak akses yang berbeda.
 
-Pembayaran memakai Midtrans Snap. Setelah checkout di-\texttt{COMMIT}, aplikasi memanggil \texttt{\textbackslash Midtrans\textbackslash Snap::getSnapToken()} lalu menyimpan hasilnya pada \texttt{order\_detail.snap\_token} di baris detail pertama. Midtrans mengirim notifikasi ke \texttt{action/midtrans\_webhook.php} yang memverifikasi signature SHA-512 dengan \textit{server key} sebelum mengubah \texttt{order\_detail.status}. Gambar produk dan foto profil diunggah ke Cloudinary melalui \texttt{media\_helper.php} (\texttt{cloudinary\_upload\_webp()} dan \texttt{cloudinary\_destroy()}); database hanya menyimpan URL dan public ID pada \texttt{product.img} / \texttt{product.img\_public\_id} dan \texttt{users.foto} / \texttt{users.foto\_public\_id}.
+Data yang digunakan aplikasi disimpan di beberapa tempat sesuai fungsinya. PHP Session digunakan untuk menyimpan identitas akun yang sedang login, meliputi \texttt{id\_user}, \texttt{username}, dan \texttt{id\_role}. Isi keranjang juga disimpan dalam \texttt{\$\_SESSION['keranjang']} dalam bentuk pasangan \texttt{id\_product} dan jumlah produk. Sementara itu, penanda penundaan popup reminder disimpan di \texttt{localStorage} pada browser, bukan di PHP Session.
+
+Data utama aplikasi, seperti produk, pesanan, voucher, tiket bantuan, dan pengajuan agent, disimpan dalam database MySQL \texttt{db\_toko}. Database tersebut menggunakan InnoDB dan encoding \texttt{utf8mb4}, dengan total 11 tabel.
+
+Untuk pembayaran, GalonKu menggunakan Midtrans Snap. Setelah transaksi checkout berhasil di-commit ke database, aplikasi memanggil \texttt{\textbackslash Midtrans\textbackslash Snap::getSnapToken()} untuk mendapatkan token pembayaran. Token tersebut kemudian disimpan pada kolom \path{order_detail.snap_token} di baris detail pesanan pertama.
+
+Perubahan status pembayaran diterima melalui endpoint \path{action/midtrans_webhook.php}. Sebelum memproses notifikasi, aplikasi memverifikasi signature SHA-512 menggunakan server key Midtrans. Jika verifikasi berhasil, status transaksi diperbarui berdasarkan data notifikasi.
+
+Gambar produk dan foto profil dikelola melalui Cloudinary menggunakan fungsi \path{cloudinary_upload_webp()} dan \path{cloudinary_destroy()} yang terdapat di \path{media_helper.php}. Database tidak menyimpan berkas gambar secara langsung. Informasi URL dan public ID disimpan pada kolom \path{product.img}, \path{product.img_public_id}, \path{users.foto}, dan \path{users.foto_public_id}.
+
+Gambaran hubungan antara pengguna, aplikasi, database, dan layanan eksternal ditunjukkan pada Gambar~\ref{fig:arsitektur-galonku}.
 
 \begin{figure}[H]
 	\centering
 	\begin{tikzpicture}[
-		actor/.style={draw, rounded corners=3pt, fill=gray!10,
-				minimum width=2.8cm, minimum height=0.9cm, align=center},
-		system/.style={draw, rounded corners=4pt, fill=blue!8,
-				text width=4.6cm, minimum height=1.2cm, align=center, thick},
-		component/.style={draw, rounded corners=3pt, fill=green!8,
-				text width=3.2cm, minimum height=1cm, align=center},
-		arrow/.style={-{Stealth[length=2mm]}, thick},
-		hook/.style={-{Stealth[length=2mm]}, thick, dashed},
-		connection/.style={<->, >=Stealth, thick}
+		node distance=1.3cm and 1.4cm,
+		actor/.style={
+				draw=black!80, rounded corners=2pt,
+				fill=gray!10, minimum width=2.6cm, minimum height=0.9cm,
+				align=center, font=\small, inner sep=4pt
+			},
+		system/.style={
+				draw=black!80, rounded corners=3pt,
+				fill=blue!8, text width=4.4cm, minimum height=1.2cm,
+				align=center, inner sep=6pt, thick
+			},
+		component/.style={
+				draw=black!80, rounded corners=2pt,
+				fill=green!8, text width=3.0cm, minimum height=1.1cm,
+				align=center, font=\small, inner sep=5pt
+			},
+		conn/.style={
+		{Stealth[length=2.5mm]}-{Stealth[length=2.5mm]},
+		thick, black!85
+		},
+		hooked/.style={
+		-{Stealth[length=2.5mm]},
+		thick, dashed, black!85
+		},
+		lbl/.style={font=\tiny, inner sep=1.5pt}
 		]
-		\node[actor] (user) at (-4,2.2) {\textbf{USER}\\id\_role = 1};
-		\node[actor] (agent) at (0,2.2) {\textbf{AGENT}\\id\_role = 2};
-		\node[actor] (admin) at (4,2.2) {\textbf{ADMIN}\\id\_role = 3};
-		\node[system] (app) at (0,0) {\textbf{APLIKASI GALONKU}\\
-			PHP 8+, MySQLi, \texttt{\$\_SESSION['keranjang']}};
-		\node[component] (midtrans) at (-4,-2.1) {\textbf{MIDTRANS}\\Snap Token + webhook};
-		\node[component] (database) at (0,-2.1) {\textbf{MYSQL db\_toko}\\11 tabel, InnoDB};
-		\node[component] (cloudinary) at (4,-2.1) {\textbf{CLOUDINARY}\\\texttt{product.img}, \texttt{users.foto}};
-		\draw[connection] (user) -- (app);
-		\draw[connection] (agent) -- (app);
-		\draw[connection] (admin) -- (app);
-		\draw[connection] (app) -- (database);
-		\draw[connection] (app) -- (cloudinary);
-		\draw[arrow] (app) -- node[left, font=\tiny, align=right]{getSnapToken} (midtrans);
-		\draw[hook] (midtrans) -- node[right, font=\tiny, align=left]{webhook\\signature SHA-512} (app);
+
+		% ===== AKTOR =====
+		\node[actor] (user)  {\textbf{USER}\\[1pt]\texttt{id\_role = 1}};
+		\node[actor, right=of user] (agent) {\textbf{AGENT}\\[1pt]\texttt{id\_role = 2}};
+		\node[actor, right=of agent] (admin){\textbf{ADMIN}\\[1pt]\texttt{id\_role = 3}};
+
+		% ===== APLIKASI =====
+		\node[system, below=of agent] (app) {
+			\textbf{APLIKASI GALONKU}\\[2pt]
+			PHP 8+, MySQLi\\
+			PHP Session dan proses aplikasi
+		};
+
+		% ===== LAYANAN EKSTERNAL =====
+		\node[component, below left=of app] (midtrans) {
+			\textbf{MIDTRANS}\\[2pt]Snap Token dan webhook
+		};
+		\node[component, below=of app] (db) {
+			\textbf{MYSQL db\_toko}\\[2pt]11 tabel, InnoDB\\
+			\texttt{utf8mb4}
+		};
+		\node[component, below right=of app] (cloud) {
+			\textbf{CLOUDINARY}\\[2pt]Gambar produk dan foto profil
+		};
+
+		% ===== AKTOR → APLIKASI =====
+		\draw[conn] (user.south)  -- (app.north west);
+		\draw[conn] (agent.south) -- (app.north);
+		\draw[conn] (admin.south) -- (app.north east);
+
+		% ===== APLIKASI → KOMPONEN =====
+		\draw[conn] (app) -- (db);
+		\draw[conn] (app) -- (cloud);
+
+		% ===== MIDTRANS (dua arah, gak numpuk) =====
+		\draw[conn]
+		(app.south west)
+		to[out=225, in=90, looseness=1.1]
+		node[pos=0.5, left, lbl, align=right]{getSnapToken}
+		(midtrans.north east);
+
+		\draw[hooked]
+		(midtrans.north)
+		to[out=90, in=225, looseness=1.1]
+		node[pos=0.55, left, lbl, align=right]{webhook\\signature SHA-512}
+		(app.west);
+
 	\end{tikzpicture}
-	\caption{Komponen dan arah data GalonKu}
-	\label{fig:arsitektur-galonku}
+	\caption{Hubungan komponen aplikasi GalonKu}
+	\label{fig:hubungan-komponen}   % <-- JANGAN "fig:arsitektur-galonku" lagi
 \end{figure}
 
 \section{Aktor dan Hak Akses}
 
-Kolom \texttt{users.id\_role} menentukan folder yang dapat diakses. Setiap file di \texttt{user/}, \texttt{agent/}, dan \texttt{admin/} memeriksa role di baris atas; akses lintas role diarahkan ke \texttt{login.php?pesan=akses\_ditolak}.
+Hak akses pengguna ditentukan melalui kolom \path{users.id_role}. Setiap role memiliki folder halaman tersendiri, yaitu \path{user/}, \path{agent/}, dan \path{admin/}. Halaman pada masing-masing folder memeriksa role sebelum memberikan akses.
 
-\begin{longtable}{|p{1.6cm}|p{1cm}|p{1.8cm}|p{6.2cm}|p{2.5cm}|}
+Apabila pengguna mencoba membuka halaman yang bukan hak aksesnya, aplikasi mengarahkannya ke \path{login.php?pesan=akses_ditolak}.
+
+Pembagian aktor dan fitur yang tersedia dapat dilihat pada tabel berikut.
+
+\begin{longtable}{|p{1.3cm}|p{0.7cm}|p{1.4cm}|p{5.2cm}|p{3.7cm}|}
 	\hline
-	\textbf{Aktor}                                                                                          & \textbf{ID} & \textbf{Folder} & \textbf{Fitur} & \textbf{File kunci} \\
+	\textbf{Aktor}                                                                                                            &
+	\textbf{ID}                                                                                                               &
+	\textbf{Folder}                                                                                                           &
+	\textbf{Fitur}                                                                                                            &
+	\textbf{File Utama}                                                                                                         \\
 	\hline
 	\endfirsthead
+
 	\hline
-	\textbf{Aktor}                                                                                          & \textbf{ID} & \textbf{Folder} & \textbf{Fitur} & \textbf{File kunci} \\
+	\textbf{Aktor}                                                                                                            &
+	\textbf{ID}                                                                                                               &
+	\textbf{Folder}                                                                                                           &
+	\textbf{Fitur}                                                                                                            &
+	\textbf{File Utama}                                                                                                         \\
 	\hline
 	\endhead
-	User                                                                                                    & 1           & \texttt{user/}  &
-	Katalog, keranjang, voucher, checkout, pesanan, riwayat, invoice, tiket chat, reminder, pengajuan agent &
-	\texttt{checkout.php}, \texttt{keranjang.php}, \texttt{ticket\_chat.php}, \texttt{daftar\_agent.php}, \texttt{reminder.php}                                                    \\
+
+	User                                                                                                                      &
+	1                                                                                                                         &
+	\texttt{user/}                                                                                                            &
+	Katalog produk, keranjang, voucher, checkout, pesanan, riwayat, invoice, percakapan tiket, reminder, dan pengajuan agent. &
+	\texttt{checkout.php}, \texttt{keranjang.php}, \texttt{ticket\_chat.php}, \texttt{daftar\_agent.php}, \texttt{reminder.php} \\
 	\hline
-	Agent                                                                                                   & 2           & \texttt{agent/} &
-	CRUD produk, ubah status pesanan, invoice, riwayat, tiket, profil depot                                 &
-	\texttt{produk.php}, \texttt{pesanan.php}, \texttt{balasticket.php}, \texttt{profile.php}                                                                                      \\
+
+	Agent                                                                                                                     &
+	2                                                                                                                         &
+	\texttt{agent/}                                                                                                           &
+	Pengelolaan produk, perubahan status pesanan, invoice, riwayat transaksi, tiket bantuan, dan profil depot.                &
+	\texttt{produk.php}, \texttt{pesanan.php}, \texttt{balasticket.php}, \texttt{profile.php}                                   \\
 	\hline
-	Admin                                                                                                   & 3           & \texttt{admin/} &
-	Akun pengguna, tinjau pengajuan agent, statistik dashboard                                              &
-	\texttt{datauser.php}, \texttt{pengajuan\_agent.php}, \texttt{dashboard.php}                                                                                                   \\
+
+	Admin                                                                                                                     &
+	3                                                                                                                         &
+	\texttt{admin/}                                                                                                           &
+	Pengelolaan akun pengguna, pemeriksaan pengajuan agent, dan pemantauan statistik dashboard.                               &
+	\texttt{datauser.php}, \texttt{pengajuan\_agent.php}, \texttt{dashboard.php}                                                \\
 	\hline
 \end{longtable}
 
-Registrasi tersedia di tiga jalur: \texttt{register.php} (user), \texttt{registerdepot.php} (agent langsung, tanpa persetujuan), dan \texttt{user/daftar\_agent.php} (upgrade role yang harus melalui admin).
+Registrasi akun tersedia melalui tiga jalur. \path{register.php} digunakan untuk membuat akun user, sedangkan \path{registerdepot.php} membuat akun agent secara langsung tanpa persetujuan admin. Jalur ketiga tersedia melalui \path{user/daftar_agent.php}, yaitu pengajuan perubahan role user menjadi agent yang harus diperiksa oleh admin.
 
 \section{Pembagian Kode}
 
-Kode tidak dibagi per modul fungsional; pembagiannya per folder yang mencerminkan peran atau lapisan. Form HTML dikirim ke \texttt{action/} lalu di-\texttt{header("Location: ...")} ke halaman tujuan.
+Struktur kode GalonKu dikelompokkan berdasarkan peran pengguna dan fungsi masing-masing folder. Pemisahan ini belum menggunakan arsitektur modular secara menyeluruh. Sebagian besar halaman berisi tampilan sekaligus logika pemrosesan yang berkaitan dengan halaman tersebut.
 
-\begin{longtable}{|p{2.4cm}|p{10.7cm}|}
+Form HTML umumnya mengirimkan data ke file pemroses di folder \path{action/}. Setelah proses selesai, aplikasi mengarahkan browser ke halaman tujuan menggunakan \texttt{header("Location: ...")}. Folder yang sama juga berisi endpoint AJAX dan webhook.
+
+Berikut pembagian folder beserta file yang digunakan.
+
+\begin{longtable}{|p{2.3cm}|p{10.5cm}|}
 	\hline
-	\textbf{Folder}  & \textbf{Isi dan file utama}                                                                                                                                                                                                                                                                                                                                                                  \\
+	\textbf{Folder}  & \textbf{Isi dan File Utama}                                                                                                                                                                                                                                                                                                                                                                                 \\
 	\hline
 	\endfirsthead
+
 	\hline
-	\textbf{Folder}  & \textbf{Isi dan file utama}                                                                                                                                                                                                                                                                                                                                                                  \\
+	\textbf{Folder}  & \textbf{Isi dan File Utama}                                                                                                                                                                                                                                                                                                                                                                                 \\
 	\hline
 	\endhead
+
 	\texttt{action/} &
-	Proses form, AJAX, webhook. \texttt{actionlogin.php}, \texttt{actionregister.php}, \texttt{actionregisterdepot.php}, \texttt{actionkeranjang.php}, \texttt{action\_belilangsung.php}, \texttt{updatekeranjang.php}, \texttt{updateprofile.php}, \texttt{midtrans\_webhook.php}, \texttt{update\_status\_midtrans.php}                                                                                           \\
+	Pemrosesan form, permintaan AJAX, dan penerimaan notifikasi pembayaran. File utama meliputi \texttt{actionlogin.php}, \texttt{actionregister.php}, \texttt{actionregisterdepot.php}, \texttt{actionkeranjang.php}, \texttt{action\_belilangsung.php}, \texttt{updatekeranjang.php}, \texttt{updateprofile.php}, \texttt{midtrans\_webhook.php}, dan \texttt{update\_status\_midtrans.php}.                                     \\
 	\hline
+
 	\texttt{user/}   &
-	Halaman pelanggan. \texttt{dashboard.php}, \texttt{katalog.php}, \texttt{detail\_produk.php}, \texttt{keranjang.php}, \texttt{checkout.php}, \texttt{pesanan.php}, \texttt{detail\_pesanan.php}, \texttt{riwayat.php}, \texttt{invoice.php}, \texttt{profile.php}, \texttt{reminder.php}, \texttt{\_reminder\_popup.php}, \texttt{ticket\_chat.php}, \texttt{daftar\_agent.php}, \texttt{portofolio\_depot.php} \\
+	Halaman untuk user, meliputi \texttt{dashboard.php}, \texttt{katalog.php}, \texttt{detail\_produk.php}, \texttt{keranjang.php}, \texttt{checkout.php}, \texttt{pesanan.php}, \texttt{detail\_pesanan.php}, \texttt{riwayat.php}, \texttt{invoice.php}, \texttt{profile.php}, \texttt{reminder.php}, \texttt{\_reminder\_popup.php}, \texttt{ticket\_chat.php}, \texttt{daftar\_agent.php}, dan \texttt{portofolio\_depot.php}. \\
 	\hline
+
 	\texttt{agent/}  &
-	Halaman depot. \texttt{dashboard.php}, \texttt{produk.php}, \texttt{pesanan.php}, \texttt{riwayat.php}, \texttt{invoice.php}, \texttt{ticket.php}, \texttt{balasticket.php}, \texttt{profile.php}                                                                                                                                                                                                               \\
+	Halaman pengelolaan depot dan pesanan. File utamanya meliputi \texttt{dashboard.php}, \texttt{produk.php}, \texttt{pesanan.php}, \texttt{riwayat.php}, \texttt{invoice.php}, \texttt{ticket.php}, \texttt{balasticket.php}, dan \texttt{profile.php}.                                                                                                                                                                          \\
 	\hline
+
 	\texttt{admin/}  &
-	Halaman administrasi. \texttt{dashboard.php}, \texttt{datauser.php}, \texttt{pengajuan\_agent.php}                                                                                                                                                                                                                                                                                                              \\
+	Halaman administrasi yang terdiri dari \texttt{dashboard.php}, \texttt{datauser.php}, dan \texttt{pengajuan\_agent.php}.                                                                                                                                                                                                                                                                                                       \\
 	\hline
+
 	\texttt{layout/} &
-	Tampilan bersama. \texttt{assets.php} (Tailwind CDN + Font Awesome 6.4.0 CDN), \texttt{navbar.php}, \texttt{footer.php}                                                                                                                                                                                                                                                                                         \\
+	Komponen tampilan bersama. \texttt{assets.php} memuat Tailwind CSS melalui CDN dan Font Awesome 6.4.0 melalui CDN. File lainnya adalah \texttt{navbar.php} dan \texttt{footer.php}.                                                                                                                                                                                                                                            \\
 	\hline
+
 	Root             &
-	Autentikasi dan utilitas. \texttt{koneksi.php}, \texttt{media\_helper.php}, \texttt{migrate\_cloudinary.php}, \texttt{login.php}, \texttt{logout.php (per role)}, \texttt{composer.json/lock}, \texttt{vendor/}                                                                                                                                                                                                 \\
+	File autentikasi dan utilitas, antara lain \texttt{koneksi.php}, \texttt{media\_helper.php}, \texttt{migrate\_cloudinary.php}, \texttt{login.php}, file \texttt{logout.php}, serta \texttt{composer.json}, \texttt{composer.lock}, dan folder \texttt{vendor/}.                                                                                                                                                                \\
 	\hline
 \end{longtable}
 
 \section{Alur Transaksi}
 
-Status yang berubah pada kolom \texttt{order\_detail.status} (enum 6 nilai). Transisi antar status:
+Status pesanan disimpan pada kolom \path{order_detail.status}, yang menggunakan enum dengan enam nilai. Status tersebut mencakup proses pembayaran hingga penyelesaian pesanan oleh agent.
+
+Gambar~\ref{fig:alur-transaksi-galonku} memperlihatkan alur umum perubahan status. Alur pembayaran ditangani oleh notifikasi Midtrans, sedangkan tahapan pemenuhan pesanan diubah melalui halaman pengelolaan pesanan oleh agent.
 
 \begin{figure}[H]
 	\centering
 	\begin{tikzpicture}[
-		state/.style={draw, rounded corners=3pt, fill=blue!5,
-				text width=4.2cm, minimum height=0.7cm, align=center, font=\small},
-		terminal/.style={draw, rounded corners=3pt, fill=red!8,
-				text width=4.2cm, minimum height=0.7cm, align=center, font=\small},
+		state/.style={
+				draw,
+				rounded corners=3pt,
+				fill=blue!5,
+				text width=4.2cm,
+				minimum height=0.7cm,
+				align=center,
+				font=\small
+			},
+		terminal/.style={
+				draw,
+				rounded corners=3pt,
+				fill=red!8,
+				text width=4.2cm,
+				minimum height=0.7cm,
+				align=center,
+				font=\small
+			},
 		arrow/.style={-{Stealth[length=2mm]}, thick},
 		node distance=0.5cm and 0.6cm
 		]
-		\node[state] (pay) {\texttt{MENUNGGU PEMBAYARAN}};
-		\node[state, below left=of pay] (agent) {\texttt{MENUNGGU KONFIRMASI AGENT}};
-		\node[terminal, below right=of pay] (fail) {\texttt{GAGAL}\\(terminal)};
-		\node[state, below=of agent] (process) {\texttt{DIPROSES}};
-		\node[state, below=of process] (deliver) {\texttt{PENGANTARAN}};
-		\node[state, below=of deliver] (done) {\texttt{SELESAI}};
-		\draw[arrow] (pay) -- node[left, font=\tiny]{settlement /\\capture accept} (agent);
-		\draw[arrow] (pay) -- node[right, font=\tiny]{deny / expire /\\cancel} (fail);
-		\draw[arrow] (agent) -- node[right, font=\tiny]{agent} (process);
+
+		\node[state] (pay) {
+			\texttt{MENUNGGU PEMBAYARAN}
+		};
+
+		\node[state, below left=of pay] (agent) {
+			\texttt{MENUNGGU KONFIRMASI AGENT}
+		};
+
+		\node[terminal, below right=of pay] (fail) {
+			\texttt{GAGAL}\\
+			(akhir alur pembayaran)
+		};
+
+		\node[state, below=of agent] (process) {
+			\texttt{DIPROSES}
+		};
+
+		\node[state, below=of process] (deliver) {
+			\texttt{PENGANTARAN}
+		};
+
+		\node[state, below=of deliver] (done) {
+			\texttt{SELESAI}
+		};
+
+		\draw[arrow]
+		(pay) -- node[left, font=\tiny, align=center] {
+			settlement /\\capture accept
+		} (agent);
+
+		\draw[arrow]
+		(pay) -- node[right, font=\tiny, align=center] {
+			deny / expire / cancel
+		} (fail);
+
+		\draw[arrow]
+		(agent) -- node[right, font=\tiny] {
+			Agent
+		} (process);
+
 		\draw[arrow] (process) -- (deliver);
 		\draw[arrow] (deliver) -- (done);
+
 	\end{tikzpicture}
-	\caption{Transisi status \texttt{order\_detail.status}}
+	\caption{Alur umum perubahan status transaksi}
 	\label{fig:alur-transaksi-galonku}
 \end{figure}
 
-Titik yang sering terlewat saat membaca kode:
+Beberapa hal yang perlu diperhatikan dalam proses transaksi:
 
 \begin{itemize}
-	\item Checkout mengunci baris produk dengan \texttt{SELECT ... FOR UPDATE} sebelum mengurangi stok; kegagalan validasi stok atau harga memicu \texttt{ROLLBACK}.
-	\item Setelah \texttt{COMMIT}, aplikasi baru meminta Snap Token. Jika permintaan token gagal, pesanan dan pengurangan stok tidak otomatis dibatalkan; user perlu mengulang atau agent perlu menandai pesanan.
-	\item Webhook \texttt{action/midtrans\_webhook.php} menolak notifikasi tanpa signature SHA-512 yang valid dengan HTTP 403.
-	\item Callback browser melalui \texttt{action/update\_status\_midtrans.php} hanya menerima tiga status: \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}. Status lain hanya diubah melalui webhook atau oleh agent.
-	\item \texttt{GAGAL} bersifat terminal; user perlu membuat pesanan baru untuk mencoba lagi.
-	\item \texttt{DIBATALKAN} bukan nilai enum. Pembatalan oleh user menghapus record \texttt{orders}/\texttt{order\_detail}/\texttt{history} dan mengembalikan stok; agent yang menolak pesanan tidak mengembalikan stok.
+	\item Sebelum mengurangi stok, checkout mengunci baris produk menggunakan \texttt{SELECT ... FOR UPDATE}. Apabila validasi harga atau stok gagal, aplikasi menjalankan \texttt{ROLLBACK} untuk membatalkan perubahan dalam transaksi database.
+
+	\item Setelah transaksi database di-\texttt{COMMIT}, aplikasi meminta Snap Token kepada Midtrans. Jika permintaan token gagal, data pesanan dan pengurangan stok tetap tersimpan. Tidak ada rollback otomatis setelah commit.
+
+	\item Webhook pada \path{action/midtrans_webhook.php} memverifikasi signature notifikasi menggunakan server key Midtrans. Notifikasi dengan signature tidak valid ditolak menggunakan HTTP 403.
+
+	\item Callback browser melalui \path{action/update_status_midtrans.php} hanya menerima tiga status, yaitu \texttt{MENUNGGU PEMBAYARAN}, \texttt{MENUNGGU KONFIRMASI AGENT}, dan \texttt{GAGAL}.
+
+	\item Status \texttt{DIPROSES}, \texttt{PENGANTARAN}, dan \texttt{SELESAI} diubah melalui pengelolaan pesanan oleh agent. Urutan pada diagram merupakan alur umum, bukan aturan transisi yang sepenuhnya dipaksakan aplikasi. Agent dapat melewati tahap atau mengubah kembali status pemenuhan.
+
+	\item Notifikasi \texttt{pending} dan \texttt{capture} dengan \texttt{fraud\_status=challenge} tetap memetakan transaksi ke status \texttt{MENUNGGU PEMBAYARAN}.
+
+	\item Status \texttt{GAGAL} tidak dapat digunakan kembali untuk melanjutkan pembayaran pada detail pesanan yang sama. User perlu membuat pesanan baru setelah memastikan kondisi transaksi sebelumnya.
+
+	\item \texttt{DIBATALKAN} bukan nilai enum pada \path{order_detail.status}. Pembatalan oleh user dilakukan dengan menghapus record terkait pada \path{orders}, \path{order_detail}, dan \path{history}, sekaligus menangani pengembalian stok. Penolakan pesanan oleh agent tidak menjalankan pengembalian stok.
 \end{itemize}
 
 \section{Navigasi per Role}
 
-Setelah login berhasil, \texttt{action/actionlogin.php} mengarahkan ke dashboard sesuai role dan menambahkan parameter \texttt{?pesan=login\_berhasil} yang ditangkap modal popup di halaman tujuan:
+Setelah proses login berhasil, \path{action/actionlogin.php} mengarahkan pengguna ke dashboard sesuai nilai \path{users.id_role}. Aplikasi juga menambahkan parameter \texttt{pesan=login\_berhasil} pada URL. Parameter tersebut digunakan oleh halaman tujuan untuk menampilkan popup informasi login.
+
+Tujuan pengalihan berdasarkan role adalah sebagai berikut:
 
 \begin{itemize}
-	\item \texttt{id\_role = 1} $\rightarrow$ \texttt{user/dashboard.php?pesan=login\_berhasil}
-	\item \texttt{id\_role = 2} $\rightarrow$ \texttt{agent/dashboard.php?pesan=login\_berhasil}
-	\item \texttt{id\_role = 3} $\rightarrow$ \texttt{admin/dashboard.php?pesan=login\_berhasil}
+	\item \texttt{id\_role = 1} diarahkan ke \path{user/dashboard.php?pesan=login_berhasil}.
+	\item \texttt{id\_role = 2} diarahkan ke \path{agent/dashboard.php?pesan=login_berhasil}.
+	\item \texttt{id\_role = 3} diarahkan ke \path{admin/dashboard.php?pesan=login_berhasil}.
 \end{itemize}
 
-Akses lintas role diarahkan ke \texttt{login.php?pesan=akses\_ditolak}. Setelah login, session ID diregenerasi melalui \texttt{session\_regenerate\_id(true)}.
+Jika pengguna mencoba mengakses halaman yang tidak sesuai dengan rolenya, aplikasi mengarahkannya ke \path{login.php?pesan=akses_ditolak}.
 
-Rincian setiap halaman ada di Bab 6--8; daftar file lengkap ada di Lampiran A.
+Setelah autentikasi berhasil, aplikasi menjalankan \texttt{session\_regenerate\_id(true)} untuk mengganti ID session. Langkah ini dilakukan agar ID session sebelum dan sesudah login tidak tetap sama.
+
+Penjelasan penggunaan halaman untuk setiap role terdapat pada Bab 6 sampai Bab 8. Daftar struktur direktori dan file aplikasi secara lengkap disajikan pada Lampiran A.

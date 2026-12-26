@@ -1,54 +1,48 @@
 \chapter{Referensi dan Dokumentasi Teknologi}
 
-\section{Dokumentasi Resmi}
-
-\begin{enumerate}
-    \item PHP Manual: \href{https://www.php.net/manual/en/}{Dokumentasi PHP}.
-    \item PHP Sessions: \href{https://www.php.net/manual/en/book.session.php}{Dokumentasi Session}.
-    \item PHP Password Hashing: \href{https://www.php.net/manual/en/function.password-hash.php}{\texttt{password\_hash()}} dan \href{https://www.php.net/manual/en/function.password-verify.php}{\texttt{password\_verify()}}.
-    \item PHP Session Regeneration: \href{https://www.php.net/manual/en/function.session-regenerate-id.php}{\texttt{session\_regenerate\_id()}}.
-    \item PHP MySQLi: \href{https://www.php.net/manual/en/book.mysqli.php}{Dokumentasi MySQLi}.
-    \item PHP cURL: \href{https://www.php.net/manual/en/book.curl.php}{Dokumentasi cURL}.
-    \item MySQL 8.0 Reference: \href{https://dev.mysql.com/doc/refman/8.0/en/}{Dokumentasi MySQL 8.0}, termasuk \href{https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html}{locking reads dan \texttt{SELECT ... FOR UPDATE}}.
-    \item Composer: \href{https://getcomposer.org/doc/}{Dokumentasi Composer}.
-    \item Midtrans: \href{https://docs.midtrans.com/}{Dokumentasi Midtrans}.
-    \item Midtrans Access Keys: \href{https://docs.midtrans.com/docs/access-keys}{Client Key, Server Key, dan Signature Secret Key}.
-    \item Midtrans Webhooks: \href{https://docs.midtrans.com/docs/https-notification-webhooks}{Dokumentasi notifikasi HTTP(S)}.
-    \item Midtrans Notification Best Practices: \href{https://docs.midtrans.com/reference/best-practices-to-handle-notification}{HTTPS, verifikasi signature, idempotensi, dan validasi status}.
-    \item Midtrans PHP SDK: \href{https://github.com/Midtrans/midtrans-php}{Repository resmi}. Versi source: 2.6.2 (\path{composer.lock}).
-    \item Cloudinary PHP: \href{https://cloudinary.com/documentation/php_integration}{Dokumentasi integrasi PHP}.
-    \item Tailwind CSS: \href{https://tailwindcss.com/docs}{Dokumentasi resmi}. CDN pada source: \href{https://cdn.tailwindcss.com}{cdn.tailwindcss.com}.
-    \item Font Awesome 6: \href{https://docs-v6.fontawesome.com/web}{Dokumentasi web}; source menggunakan CDN versi 6.4.0.
-    \item Plus Jakarta Sans: \href{https://fonts.google.com/specimen/Plus+Jakarta+Sans}{Google Fonts}.
-\end{enumerate}
-
 \section{Versi yang Teridentifikasi}
 
-\begin{longtable}{p{3.6cm}p{4cm}p{5.5cm}}
-\toprule
-\textbf{Komponen} & \textbf{Versi / Penggunaan} & \textbf{Dasar Identifikasi} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Komponen} & \textbf{Versi / Penggunaan} & \textbf{Dasar Identifikasi} \\
-\midrule
-\endhead
-PHP & 8.4.25 & Metadata dump, bukan verifikasi server aktif. \\
-MySQL & 8.0.30 & Metadata server pada dump. \\
-Midtrans PHP SDK & 2.6.2 & Versi pada \texttt{composer.lock}. \\
-Tailwind CSS & CDN & Dipanggil dari \texttt{layout/assets.php}; versi tidak dikunci pada source. \\
-Font Awesome & 6.4.0 & URL CDN pada layout. \\
-Plus Jakarta Sans & Google Fonts & URL font pada layout. \\
-Cloudinary & Layanan eksternal & Kredensial konfigurasi tidak tersedia pada arsip source. \\
-\bottomrule
+Versi berasal dari metadata dump dan \texttt{composer.lock}, bukan pemeriksaan server aktif. Verifikasi ulang saat deployment.
+
+\begin{longtable}{p{3.5cm}p{4cm}p{5.6cm}}
+	\toprule
+	\textbf{Komponen} & \textbf{Versi}    & \textbf{Sumber}                                                                                   \\
+	\midrule
+	\endhead
+	PHP               & 8.4.25            & Metadata dump. Kode memakai \texttt{str\_contains} dan \texttt{mb\_strlen}, jadi minimal PHP 8.0. \\
+	MySQL             & 8.0.30            & Metadata server pada dump.                                                                        \\
+	Midtrans PHP SDK  & 2.6.2             & \texttt{composer.lock}.                                                                           \\
+	Tailwind CSS      & CDN               & \texttt{layout/assets.php}; versi tidak dikunci.                                                  \\
+	Font Awesome      & 6.4.0             & URL CDN di layout.                                                                                \\
+	Plus Jakarta Sans & Google Fonts      & URL di layout.                                                                                    \\
+	Cloudinary        & layanan eksternal & Kredensial tidak ada di arsip.                                                                    \\
+	\bottomrule
 \end{longtable}
 
-\section{Catatan Kompatibilitas Midtrans}
+\section{Dokumentasi yang Relevan}
 
-Source archive yang diperiksa menghitung signature webhook menggunakan Server Key melalui konfigurasi \path{Midtrans/Config}. Dokumentasi Midtrans menyatakan bahwa sejak 28 Oktober 2026, verifikasi \path{signature_key} menggunakan Signature Secret Key yang terpisah dari Server Key. Untuk integrasi lama, kedua nilai dapat tetap sama sampai salah satunya diganti atau dibuat ulang. Jika kunci sudah terpisah, handler \path{action/midtrans_webhook.php} harus diverifikasi dan disesuaikan agar memakai Signature Secret Key. Server Key tetap digunakan untuk otorisasi permintaan API server.
+Hanya dokumen yang dipakai langsung oleh kode atau relevan saat troubleshooting:
 
-Sebelum penggunaan Production, cocokkan konfigurasi dengan halaman Access Keys dan dokumentasi webhook resmi. Endpoint notifikasi harus menggunakan HTTPS, memverifikasi signature, serta menangani notifikasi berulang secara idempoten. Jangan menyimpan Server Key atau Signature Secret Key di frontend, repositori publik, maupun manual book.
+\begin{itemize}
+	\item \textbf{PHP}: \href{https://www.php.net/manual/en/}{manual resmi}, \href{https://www.php.net/manual/en/book.session.php}{Session}, \href{https://www.php.net/manual/en/book.mysqli.php}{MySQLi}, \href{https://www.php.net/manual/en/book.curl.php}{cURL}, \href{https://www.php.net/manual/en/function.password-hash.php}{\texttt{password\_hash()}}, \href{https://www.php.net/manual/en/function.session-regenerate-id.php}{\texttt{session\_regenerate\_id()}}.
+	\item \textbf{MySQL 8.0}: \href{https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html}{\texttt{SELECT ... FOR UPDATE}} dipakai saat checkout.
+	\item \textbf{Composer}: \href{https://getcomposer.org/doc/}{dokumentasi}.
+	\item \textbf{Midtrans}: \href{https://docs.midtrans.com/}{dokumentasi}, \href{https://docs.midtrans.com/docs/access-keys}{Access Keys}, \href{https://docs.midtrans.com/docs/https-notification-webhooks}{Webhook}, \href{https://docs.midtrans.com/reference/best-practices-to-handle-notification}{best practices notifikasi}, \href{https://github.com/Midtrans/midtrans-php}{PHP SDK 2.6.2}.
+	\item \textbf{Cloudinary}: \href{https://cloudinary.com/documentation/php_integration}{integrasi PHP}.
+	\item \textbf{Frontend CDN}: \href{https://cdn.tailwindcss.com}{Tailwind CDN}, \href{https://docs-v6.fontawesome.com/web}{Font Awesome 6}, \href{https://fonts.google.com/specimen/Plus+Jakarta+Sans}{Plus Jakarta Sans}.
+\end{itemize}
 
-\section{Batas Referensi}
+\section{Perubahan Kunci Midtrans 28 Oktober 2026}
 
-Versi pada lampiran ini berasal dari source archive dan metadata dump, bukan pemeriksaan langsung terhadap server produksi. Perbarui manual book apabila versi PHP, MySQL, CDN, atau layanan eksternal berubah.
+Kode memverifikasi \texttt{signature\_key} webhook dengan \texttt{Server Key} --- kunci yang sama dengan untuk otorisasi API. Sejak 28 Oktober 2026, Midtrans memisahkan keduanya: \texttt{Server Key} untuk API server, \texttt{Signature Secret Key} untuk verifikasi signature webhook.
+
+Selama dashboard Midtrans belum memisahkan kedua kunci, kode berjalan tanpa perubahan. Setelah dipisah, \texttt{action/midtrans\_webhook.php} akan menolak notifikasi (HTTP 403) sampai signature diverifikasi dengan \texttt{Signature Secret Key}. Handler perlu diubah; \texttt{Server Key} tetap dipakai untuk \texttt{getSnapToken()}.
+
+Sebelum pindah ke Production:
+
+\begin{itemize}
+	\item Cocokkan nama kunci di \href{https://docs.midtrans.com/docs/access-keys}{halaman Access Keys} dengan yang dipakai di \texttt{midtrans\_config.php}.
+	\item Daftarkan URL webhook di dashboard Midtrans ke \texttt{https://<domain>/action/midtrans\_webhook.php} dengan HTTPS valid.
+	\item Handler menolak notifikasi tanpa signature yang benar (HTTP 403) dan memproses notifikasi berulang secara idempoten.
+	\item Jangan menyimpan \texttt{Server Key}, \texttt{Client Key}, atau \texttt{Signature Secret Key} di frontend maupun repositori publik.
+\end{itemize}

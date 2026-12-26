@@ -2,7 +2,7 @@
 
 \section{Struktur Proyek}
 
-Berikut struktur direktori dan file utama pada source archive GalonKu yang diperiksa.
+Struktur source archive GalonKu yang diperiksa:
 
 \begin{verbatim}
 galonku/
@@ -52,11 +52,12 @@ galonku/
 |-- layout/
 |   |-- assets.php
 |   |-- footer.php
-|   |-- navbar.php
+|   `-- navbar.php
 |-- poto/
 |   `-- galon.png
 |-- vendor/
 |   |-- autoload.php
+|   |-- composer/
 |   `-- midtrans/midtrans-php/
 |-- anti-slop/
 |   |-- audit-001-2026-11-17.md
@@ -75,33 +76,42 @@ galonku/
 `-- zed-red.json
 \end{verbatim}
 
+Direktori \texttt{poto/} pada arsip lengkap masih memuat sisa gambar sebelum migrasi Cloudinary (\texttt{prod\_14\_*.jpg} dan \texttt{user\_*.jpg}). Gambar produk dan foto profil saat ini dikelola melalui Cloudinary; database hanya menyimpan URL dan public ID.
+
 \section{Fungsi Komponen}
 
-\begin{longtable}{p{3.4cm}p{10.1cm}}
-\toprule
-\textbf{Komponen} & \textbf{Fungsi} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Komponen} & \textbf{Fungsi} \\
-\midrule
-\endhead
-\texttt{action/} & Memproses autentikasi, registrasi, keranjang, profil, dan notifikasi pembayaran. \\
-\texttt{admin/} & Menyediakan dashboard, pengelolaan pengguna, dan pemeriksaan pengajuan agent. \\
-\texttt{agent/} & Menangani produk, stok, pesanan, invoice, riwayat, profil, dan tiket. \\
-\texttt{user/} & Menyediakan katalog, checkout, pesanan, profil, reminder, pengajuan agent, dan tiket. \\
-\texttt{layout/} & Menyimpan komponen tampilan bersama, aset CSS/JavaScript, navigasi, dan footer. \\
-\texttt{poto/} & Menyimpan aset lokal seperti \texttt{galon.png} dan sisa media dari proses migrasi. Gambar produk serta foto profil pada implementasi yang diperiksa dikelola melalui Cloudinary. \\
-\texttt{vendor/} & Menyimpan autoloader Composer dan pustaka pihak ketiga, termasuk Midtrans PHP SDK. \\
-\texttt{anti-slop/} & Menyimpan catatan audit internal pengembangan. \\
-\texttt{media\_helper.php} & Menyediakan wrapper Cloudinary berbasis cURL untuk mengunggah media dalam format WebP dan menghapus aset. \\
-\path{migrate_cloudinary.php} & Menjalankan migrasi aset media lokal ke Cloudinary. \\
-\texttt{AGENTS.md}, \texttt{CLAUDE.md} & Berisi instruksi pendukung proses pengembangan. \\
-\bottomrule
+\begin{longtable}{p{3.6cm}p{9.9cm}}
+	\toprule
+	\textbf{Komponen}                      & \textbf{Fungsi}                                                                                                  \\
+	\midrule
+	\endfirsthead
+	\toprule
+	\textbf{Komponen}                      & \textbf{Fungsi}                                                                                                  \\
+	\midrule
+	\endhead
+	\texttt{action/} (9 file)              & Handler form, AJAX, dan webhook Midtrans: autentikasi, registrasi, keranjang, profil, dan notifikasi pembayaran. \\
+	\texttt{admin/} (4 file)               & Dashboard, pengelolaan pengguna, pengajuan agent, dan logout.                                                    \\
+	\texttt{agent/} (9 file)               & Produk, stok, pesanan, riwayat, invoice, tiket, profil, dan logout.                                              \\
+	\texttt{user/} (17 file)               & Katalog, keranjang, checkout, pesanan, riwayat, invoice, reminder, pengajuan agent, tiket, profil, dan logout.   \\
+	\texttt{layout/} (3 file)              & \texttt{assets.php} (Tailwind CDN, Font Awesome 6.4.0), \texttt{navbar.php}, dan \texttt{footer.php}.            \\
+	\texttt{poto/}                         & Aset statis \texttt{galon.png} dan sisa gambar sebelum migrasi Cloudinary.                                       \\
+	\texttt{vendor/}                       & \texttt{autoload.php}, direktori \texttt{composer/} (infrastruktur Composer), dan Midtrans PHP SDK 2.6.2.        \\
+	\texttt{anti-slop/}                    & Catatan audit internal pengembangan.                                                                             \\
+	\texttt{media\_helper.php}             & Wrapper Cloudinary berbasis cURL: \texttt{cloudinary\_upload\_webp()} dan \texttt{cloudinary\_destroy()}.        \\
+	\texttt{migrate\_cloudinary.php}       & Skrip sekali jalan: pindahkan gambar dari \texttt{poto/} ke Cloudinary.                                          \\
+	\texttt{AGENTS.md}, \texttt{CLAUDE.md} & Instruksi untuk AI coding agent.                                                                                 \\
+	\bottomrule
 \end{longtable}
 
 \section{Konfigurasi dan Batas Arsip}
 
-Source code memanggil \texttt{midtrans\_config.php} dan \texttt{cloudinary\_config.php}, tetapi kedua file tidak disertakan dalam arsip yang diperiksa. Konfigurasi harus disediakan sesuai lingkungan aplikasi dan disimpan dengan hak akses terbatas.
+Dua file dipanggil oleh source code tetapi tidak disertakan dalam arsip yang diperiksa:
 
-Arsip source tidak menyertakan dump database. Struktur database pada Lampiran B dan C merujuk pada dump \texttt{db\_toko} yang dianalisis secara terpisah. File \texttt{galonku.tar.gz} dan \texttt{zed-red.json} merupakan artefak pengembangan, bukan komponen runtime aplikasi. Direktori seperti \texttt{.agents/}, \texttt{.claude/}, dan \texttt{.github/} tidak dicantumkan karena tidak ditemukan sebagai direktori pada source tree yang diperiksa.
+\begin{itemize}
+	\item \texttt{midtrans\_config.php}: \texttt{Server Key}, \texttt{Client Key}, \texttt{isProduction}.
+	\item \texttt{cloudinary\_config.php}: \texttt{cloud\_name}, \texttt{API key}, \texttt{API secret}, dan definisi \texttt{cloudinary\_upload\_webp()} serta \texttt{cloudinary\_destroy()}.
+\end{itemize}
+
+Keduanya harus disediakan sesuai lingkungan aplikasi dan disimpan dengan hak akses terbatas; jangan masuk repository publik. Dump database \texttt{db\_toko} juga tidak disertakan; struktur database pada Lampiran B dan C merujuk pada dump yang dianalisis terpisah.
+
+File \texttt{galonku.tar.gz} dan \texttt{zed-red.json} merupakan artefak pengembangan, bukan komponen runtime. \texttt{AGENTS.md} dan \texttt{CLAUDE.md} merujuk path \texttt{.agents/skills/} dan \texttt{.claude/skills/}; direktori tersebut tidak ditemukan pada arsip yang diperiksa.
